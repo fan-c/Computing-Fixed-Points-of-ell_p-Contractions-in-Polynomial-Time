@@ -7,7 +7,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We give a deterministic polynomial-time algorithm for computing approximate fixed points of non-expansive maps on the cube in the Manhattan norm. The inner algorithm computes a concentrated distribution with approximately zero mean residual by repeatedly shifting its support along the signed coordinate directions and solving a linear program that keeps the support sparse. The outer algorithm runs multiplicative weights on one-dimensional densities, one per coordinate, to locate the fixed point.
+We give a deterministic polynomial-time algorithm for computing approximate fixed points of non-expansive maps on the cube in the Manhattan norm. The inner algorithm computes a concentrated distribution with approximately zero mean residual by repeatedly shifting its support along the signed coordinate directions and solving a linear program that keeps the support sparse. The outer algorithm runs exponential weights with uniform exploration on one-dimensional densities, one per coordinate, to locate the fixed point.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -17,6 +17,8 @@ While computing a fixed point of a general Lipschitz function is known to be PPA
 provide algorithms with polynomial query complexity for computing fixed points of $\ell_p$-contractions, drawing a sharp contrast to other PPAD-hard (or CLS-hard) problems, for which exponential query lower bounds are known. Recent works by Daskalakis, Farina, and Zhang~\cite{DFZ26} and by OpenAI~\cite{OpenAI26} (see also~\cite{Fea26}) give polynomial-time algorithms for computing fixed points of $\ell_p$-contractions for even $p$ and for $p=\infty$, respectively. Separately, Fan and Kim~\cite{FK26} recently gave a polynomial-time algorithm for the ARRIVAL problem, which is known to reduce to $\ell_1$-contraction~\cite{Has25}. These advances give hope for a general polynomial-time algorithm for any $\ell_p$-contraction. In this work, we give a polynomial-time algorithm for the case $p=1$, taking the first steps towards this general goal.
 
 \section{Preliminaries}\label{sec:prelim}
+[TODO: use $v[j]$ for $j$-th index; reserve $i$ for the homotopy]
+
 A map $F:\X\to\X$ is $L$-Lipschitz in $\ell_p$ if
 \begin{equation}
   \norm[p]{F(x)-F(y)}\le L\,\norm[p]{x-y}\qquad\forall x,y\in\X,
@@ -37,37 +39,44 @@ We write $[d]\deq\{1,\ldots,d\}$, $\X\deq[0,1]^d$, and $e_1,\ldots,e_d$ for the 
 
 \section{Subroutine: computing a concentrated expected fixed point}\label{sec:inner}
 
-In this section, we study how to compute an expected fixed point whose support is concentrated along every coordinate. Throughout this section, $F:\X\to\X$ is $1$-Lipschitz.
+[todo use $k=0,1,\cdots,K$ for homotopy ]
 
-For a map $G:\R^d\to \R^d$ and a distribution $P$ over $\R^d$, we say that $P$ is an expected $\eps$-fixed point of $G$ if
+In this section, we study how to compute an expected fixed point whose support is concentrated along every coordinate. Throughout this section, $G:\R^d\to \R^d$ is $1$-Lipschitz. [TODO: change to $G$ for this section]
+
+For a distribution $P$ over $\R^d$, we say that $P$ is an expected $\eps$-fixed point of $G$ if
 \begin{equation}
   \norm{\E_{X\sim P}[G(X)-X]}\leq \eps\,,
 \end{equation}
 and we say $P$ is an expected fixed point of $G$ if it is an expected $0$-fixed point.
 Further, we define the \emph{width} of $P$ as
 \begin{equation}
-  \width(P)\deq \max_{i\in [d]} \left(\max_{x\in\supp P}x_i-\min_{x\in\supp P}x_i\right).
+  \width(P)\deq \max_{j\in [d]} \left(\max_{x\in\supp P}x[j]-\min_{x\in\supp P}x[j]\right).
 \end{equation}
 
-In the following, we consider the homotopy $G_i(x)\deq t_i\,F(x)$ with an appropriately chosen sequence $0=t_0<t_1<\cdots<t_m\leq 1$. Note that the map $G_i$ is $t_i$-Lipschitz, since $\clip$ is $1$-Lipschitz. 
+In the following, we consider the homotopy $G_i(x)\deq t_i\,F(x)$ with an appropriately chosen sequence $0=\lambda_0<\lambda_1<\cdots<\lambda_m\leq 1$. Note that the map $G_i$ is $\lambda_i$-Lipschitz, since $\clip$ is $1$-Lipschitz. [TODO: $t\to \lambda$]
 
 \paragraph{The algorithm.} 
 Our algorithm computes an expected $\eps$-fixed point $P_i$ of $G_i$ for $i=0,1,\ldots,m$, starting from $P_0=\dirac_0$, while guaranteeing that every such distribution has small width. 
 
 \begin{algorithm}[ht]
-\caption{\textsc{Homotopy}: concentrated expected fixed point}\label{alg:homotopy}
+\caption{\textsc{Homotopy}: computing expected fixed point with small width}\label{alg:homotopy}
 \begin{algorithmic}[1]
-\Require $1$-Lipschitz map $F:\R^d\to\X$, step size $h>0$, schedule $0=t_0<t_1<\cdots<t_m<1$, parameter $\lambda>0$, target accuracy $\eps\in(0,1]$
+\Require $1$-Lipschitz map $G:\R^d\to\X$, step size $h>0$, schedule $0=t_0<t_1<\cdots<t_m<1$, parameter $\lambda>0$, target accuracy $\eps\in(0,1]$
 \State Initialize $S_0^*\gets\{0\}$, $P_0\gets\dirac_0$
 \For{$i=0,1,\ldots,m-1$}
   \State $S_{i}\gets S_i^*+\{\pm he_1,\ldots,\pm he_d\}$ as in~\eqref{eq:enlarge}, and set
 \begin{equation}\label{eq:polytope}
   \cQ_i\deq\bigl\{Q\in\Delta(S_i):\E_{X\sim Q}[G_{i+1}(X)-X]=0\bigr\}\,.
 \end{equation}
-  \State $P_{i+1}\gets$ a basic optimal solution of the linear program $\min_{Q\in\cQ_i}\ L_i(Q)$ with loss $L_i$ as in~\eqref{eq:linear-objective}
+  \State $P_{i+1}\gets$ a basic feasible point of the linear program with loss $L_i$ as in~\eqref{eq:linear-objective}\label{line:lp}
+  \begin{equation}
+    Q\in\cQ_i:\qquad \ L_i(Q)\leq 2(\lambda h)^2\,.
+  \end{equation}
   \State $S_{i+1}^*\gets\supp P_{i+1}$
 \EndFor
-\State \Return $P\gets$ the law $P_m$ conditioned on $\{x\in S_m^*:P_m(x)\ge\zeta\}$ ($\zeta$ is defined in~\eqref{eq:zeta})
+\State $P\gets$ the law $P_m$ conditioned on $\{x\in S_m^*:P_m(x)\ge\zeta\}$ ($\zeta$ is defined in~\eqref{eq:zeta})
+\State $I[j]\gets [\max_{x\in\supp P}x[j], \min_{x\in\supp P}x[j]]$
+\State \Return $P$ and $I=(I[1],\cdots,I[d])$.
 \end{algorithmic}
 \end{algorithm}
 
@@ -76,24 +85,35 @@ To pass from $G_i$ to $G_{i+1}$, the algorithm enlarges $S_i^*$ to
 \begin{equation}\label{eq:enlarge}
   S_{i}\deq \{x\pm he_j:x\in S_i^*,\ j\in[d]\}\,,
 \end{equation}
-which has at most $2d\lvert S_i^*$ points. The expected fixed points of $G_{i+1}$ supported on $S_{i}$ form a polytope $\cQ_{i}\subseteq \Delta(S_{i})$ defined by $d+1$ linear equations: 
-\begin{equation}\label{eq:polytope}
+which has at most $2d\lvert S_i^*\rvert$ points. The expected fixed points of $G_{i+1}$ supported on $S_{i}$ form a polytope $\cQ_{i}\subseteq \Delta(S_{i})$ defined by $d+1$ linear equations: 
+\begin{equation}\label{eq:cQ_i}
   \cQ_i\deq\bigl\{Q\in\Delta(S_i):\E_{X\sim Q}[G_{i+1}(X)-X]=0\bigr\}\,.
 \end{equation}
 We first argue that this set is nonempty. Then \cref{alg:homotopy} computes an exact expected fixed point $P_{i+1}$ of $G_{i+1}$ supported on at most $d+1$ points of $S_{i}$ by solving an LP. 
 
 \begin{lemma}[Feasibility]\label{lem:feasible}
-Let $h>0$ and $0\le i<m$ satisfy $d\,(t_{i+1}-t_i)\le h\,(1-t_{i+1})$. 
+Let $h>0$ and $0\le i<m$ satisfy $d\,(t_{i+1}-t_i)\le h\,(1-t_{i+1})$, $P_i$ is an expected fixed point of $G_i$ with support $S_i^*$.
 
-Then there is $Q\in\cQ_i$ induced by $\pi\in\Delta(\D)$ such that $Q$ is the law of $X+hE$, for independent $X\sim P_i$ and $E\sim\pi$. 
+As in Algorithm~\ref{alg:homotopy}, we enlarge $S_i^*$ to $S_i=S_{i}^*+h\D$ as in \eqref{eq:enlarge} with $\D=...$, and take $\cQ_i$ defined in \eqref{eq:cQ_i}.
+
+Then there is $Q_i\in\cQ_i$ induced by $\pi\in\Delta(\D)$ such that $Q$ is the law of $X+hE$, for independent $X\sim P_i$ and $E\sim\pi$. Such a distribution $\pi$ can be solving a LP.
 \end{lemma}
 
 \begin{proof}
+For any vector $e$, let $r(e)\deq\E_{X\sim P_i}[G_{i+1}(X+he)-(X+he)]$.
+As stated, we only need to prove that the following LP is feasible:
+\begin{equation}
+  \pi\in\Delta(\D):\qquad \sum_{e\in\D} \pi_e r(e)=0.
+\end{equation}
+To this end, by .. lemma, it is sufficient to argue that for any vector $u\in\R^d$, it must hold that ...? [TODO: continue the proof]
+
 Since $\E_{X\sim P_i}[G_i(X)-X]=0$ and $F$ is cube-valued, the residual $r\deq\E_{X\sim P_i}[G_{i+1}(X)-X]=(t_{i+1}-t_i)\,\E_{X\sim P_i}F(X)$ satisfies
 \begin{equation*}
   \norm{r}\le d\,(t_{i+1}-t_i)\le h\,(1-t_{i+1})\,.
 \end{equation*}
-For $e\in\D$, let $r_e\deq\E_{X\sim P_i}[G_{i+1}(X+he)-(X+he)]$. Then $r_e=r-he+\xi_e$, where $\xi_e\deq\E_{X\sim P_i}[G_{i+1}(X+he)-G_{i+1}(X)]$ satisfies $\norm{\xi_e}\le t_{i+1}h$, since $G_{i+1}$ is $t_{i+1}$-Lipschitz. For every $a\in\R^d$, choose $e\in\D$ with $a^\top e=\norm[\infty]{a}$. Then
+ Then $r(e)=r(0)-he+\xi(e)$, where $\xi(e)\deq\E_{X\sim P_i}[G_{i+1}(X+he)-G_{i+1}(X)]$ satisfies $\norm{\xi_e}\le t_{i+1}h\norm{e}$ by the $t_{i+1}$-Lipschitzness of the map $G_{i+1}$. To prove 
+
+For every $a\in\R^d$, choose $e\in\D$ with $a^\top e=\norm[\infty]{a}$. Then
 \begin{equation*}
   a^\top(he-\xi_e)\ge(1-t_{i+1})\,h\,\norm[\infty]{a}\ge\norm{r}\,\norm[\infty]{a}\ge a^\top r\,.
 \end{equation*}
@@ -106,19 +126,24 @@ Hence no hyperplane strictly separates $r$ from the convex hull of $\{he-\xi_e:e
 % [TODO: merge alg 2 to alg 1]
 
 
-\paragraph{Enforcing low width.} Since $\cQ_i$ is defined by $d+1$ linear equations, each vertex of $\cQ_{i}$ is supported on at most $d+1$ points. To keep the width small, we aim at choosing a distribution $Q\in\cQ_{i}$ with small potential 
+\paragraph{Enforcing low width.} Since $\cQ_i$ is defined by $d+1$ linear equations, each vertex of $\cQ_{i}$ is supported on at most $d+1$ points. Our goal is to choose a vertex $P_{i+1}\in \cQ_i$ such that $\width(P_{i+1})$ is also small. To this end, we aim at choosing a distribution $Q\in\cQ_{i}$ with small sub-Gaussian potential 
 \begin{equation}\label{eq:potential}
   \Phi(Q)\deq\sum_{j=1}^d\sum_{\sigma\in\{-1,1\}}\ln\E_{X\sim Q}\exp(\sigma\cdot \lambda X_j)\,,
 \end{equation}
-where $\lambda>0$ is a parameter. This potential is concave in $Q$ and therefore hard to minimize. Instead, we minimize the following surrogate loss:
+where $\lambda>0$ is a parameter. This potential is concave in $Q$ and therefore hard to minimize. Instead, we consider the following surrogate loss:
 \begin{equation}\label{eq:linear-objective}
-  L_{i}(Q)\deq\sum_{j=1}^d\sum_{\sigma\in\{-1,1\}}\frac{\E_{X\sim Q}\exp(\sigma\lambda X_j)}{\E_{X\sim P_i}\exp(\sigma\lambda X_j)}\,.
+  L_{i}(Q)\deq -2d+\sum_{j=1}^d\sum_{\sigma\in\{-1,1\}}\frac{\E_{X\sim Q}\exp(\sigma\lambda X_j)}{\E_{X\sim P_i}\exp(\sigma\lambda X_j)}\,.
 \end{equation}
 Since $\ln y\le y-1$, it holds that
 \begin{equation}\label{eq:linearization}
-  \Phi(Q)-\Phi(P_i)=\sum_{j,\sigma}\ln\frac{\E_{X\sim Q}\exp(\sigma\lambda X_j)}{\E_{X\sim P_i}\exp(\sigma\lambda X_j)}\le L_i(Q)-2d\,, \qquad Q\in\cQ_i.
+  \Phi(Q)-\Phi(P_i)=\sum_{j,\sigma}\ln\frac{\E_{X\sim Q}\exp(\sigma\lambda X_j)}{\E_{X\sim P_i}\exp(\sigma\lambda X_j)}\le L_i(Q)\,, \qquad Q\in\cQ_i.
 \end{equation}
-The resulting problem~\eqref{eq:lp} is a linear program, and its basic optimal solutions are vertices of $\cQ_i$.
+The resulting problem $\min_{Q\in\cQ_i}L_i(Q)$ in Line~\ref{line:lp} of \cref{alg:homotopy} is a linear program, and its basic optimal solutions are vertices of $\cQ_i$. Note that from Lemma~\ref{lem:feasible}, we have a feasible distribution $Q_i\in \cQ_i$ induced by $\pi\in\Delta(\D)$ such that $Q$ is the law of $X+hE$, for independent $X\sim P_i$ and $E\sim\pi$. In particular, as long as $\lambda\leq 1$,
+\begin{equation}
+  L_i(Q_i)=&-2d+\sum_{j,\sigma} \frac{\E_{X\sim P_i, E\sim \pi}\exp(\sigma\lambda (X_j+hE_j))}{\E_{X\sim P_i}\exp(\sigma\lambda X_j)} \\
+  =&-2d+\sum_{j,\sigma} \brk*{ 1+\pi(+e_j)[\exp(\sigma\lambda h)-1] +\pi(-e_j) [\exp(-\sigma\lambda h)-1] } \\
+  =&e^{\lambda h}+e^{-\lambda h}\leq 2(\lambda h)^2.
+\end{equation}
 
 \paragraph{Truncation.} The potential does not control the positions of points of small weight. Hence the algorithm returns $P_m$ conditioned on its points of weight at least
 \begin{equation}\label{eq:zeta}
@@ -133,7 +158,7 @@ Let $F:\R^d\to\X$ be $1$-Lipschitz. Suppose that the step size $h>0$ and the sch
 \begin{equation}\label{eq:schedule}
   d\,(t_{i+1}-t_i)\le h\,(1-t_{i+1})\qquad\text{for }0\le i<m\,.
 \end{equation}
-Let $\lambda>0$ satisfy $\lambda h\le1$, and let $\eps\in(0,1]$, so that $\zeta$ in~\eqref{eq:zeta} lies in $(0,\frac{1}{2(d+1)}]$ [todo: choose $\zeta$ according to input target $\eps$]. Then every linear program~\eqref{eq:lp} in \cref{alg:homotopy} is feasible, and \cref{alg:homotopy} returns a distribution $P$ supported on at most $d+1$ points of $h\Z^d$ that is an expected $\eps$-fixed point of the final map $G_m=t_mF$, and such that
+Let $\lambda>0$ satisfy $\lambda h\le1$, and let $\eps\in(0,1]$, so that $\zeta$ in~\eqref{eq:zeta} lies in $(0,\frac{1}{2(d+1)}]$ [todo: choose $\zeta$ according to input target $\eps$]. Then every linear program in Line~\ref{line:lp} of \cref{alg:homotopy} is feasible, and \cref{alg:homotopy} returns a distribution $P$ supported on at most $d+1$ points of $h\Z^d$ that is an expected $\eps$-fixed point of the final map $G_m=t_mF$, and such that
 [TODO: use $X$ and $x$ instead of $z$]
 \begin{equation}\label{eq:width}
   \width(P)\le\frac{2\ln(1/\zeta)}{\lambda}+2m\lambda h^2\,.
@@ -144,12 +169,12 @@ Let $\lambda>0$ satisfy $\lambda h\le1$, and let $\eps\in(0,1]$, so that $\zeta$
 \begin{proof}[Proof of \cref{thm:inner}]
 We show by induction on $i$ that $P_i$ is an expected fixed point of $G_i$, that $\lvert S_i^*\rvert\le d+1$, that every $x\in S_i^*$ satisfies $x\in h\Z^d$ and $\norm{x}\le ih$, and that $\Phi(P_i)\le2i(\lambda h)^2$. This holds for $P_0=\dirac_0$, since $G_0=0$ and $\Phi(\dirac_0)=0$. Fix $i<m$.
 
-\noindent\textbf{Feasibility.}\enspace By~\eqref{eq:schedule} and the induction hypothesis, \cref{lem:feasible} gives $\pi\in\Delta(\D)$ such that the law $Q$ of $X+hE$, for independent $X\sim P_i$ and $E\sim\pi$, belongs to $\cQ_i$. In particular, the linear program~\eqref{eq:lp} is feasible. By independence, $\E_{Y\sim Q}\exp(\sigma\lambda Y_j)=\E_{X\sim P_i}\exp(\sigma\lambda X_j)\cdot\E\exp(\sigma\lambda hE_j)$. Since $E$ has exactly one nonzero coordinate, equal to $\pm1$, and $e^y+e^{-y}-2\le2y^2$ for $\lvert y\rvert\le1$,
+\noindent\textbf{Feasibility.}\enspace By~\eqref{eq:schedule} and the induction hypothesis, \cref{lem:feasible} gives $\pi\in\Delta(\D)$ such that the law $Q$ of $X+hE$, for independent $X\sim P_i$ and $E\sim\pi$, belongs to $\cQ_i$. In particular, the linear program $\min_{Q\in\cQ_i}L_i(Q)$ is feasible. By independence, $\E_{Y\sim Q}\exp(\sigma\lambda Y_j)=\E_{X\sim P_i}\exp(\sigma\lambda X_j)\cdot\E\exp(\sigma\lambda hE_j)$. Since $E$ has exactly one nonzero coordinate, equal to $\pm1$, and $e^y+e^{-y}-2\le2y^2$ for $\lvert y\rvert\le1$,
 \begin{equation}\label{eq:shift-objective}
   L_i(Q)=\E\sum_{j,\sigma}\exp(\sigma\lambda hE_j)=2d+e^{\lambda h}+e^{-\lambda h}-2\le2d+2(\lambda h)^2\,.
 \end{equation}
 
-\noindent\textbf{Sparsity and potential.}\enspace The objective of~\eqref{eq:lp} is bounded on the simplex, so the linear program has a basic optimal solution $P_{i+1}$, which is a vertex of $\cQ_i$. Hence $P_{i+1}$ is an expected fixed point of $G_{i+1}$ supported on at most $d+1$ points. These points lie in $S_i$, so they belong to $h\Z^d$ and have norm at most $(i+1)h$. By~\eqref{eq:linearization}, the optimality of $P_{i+1}$, and~\eqref{eq:shift-objective},
+\noindent\textbf{Sparsity and potential.}\enspace The objective $L_i$ is bounded on the simplex, so the linear program has a basic optimal solution $P_{i+1}$, which is a vertex of $\cQ_i$. Hence $P_{i+1}$ is an expected fixed point of $G_{i+1}$ supported on at most $d+1$ points. These points lie in $S_i$, so they belong to $h\Z^d$ and have norm at most $(i+1)h$. By~\eqref{eq:linearization}, the optimality of $P_{i+1}$, and~\eqref{eq:shift-objective},
 \begin{equation*}
   \Phi(P_{i+1})\le\Phi(P_i)+L_i(P_{i+1})-2d\le\Phi(P_i)+L_i(Q)-2d\le\Phi(P_i)+2(\lambda h)^2\,.
 \end{equation*}
@@ -219,31 +244,33 @@ The map $\clip$ is non-decreasing and $1$-Lipschitz in every coordinate, so it d
 \end{equation*}
 The first term is at most $\delta$ by~\eqref{eq:cor-fp}. The sum is non-positive, since $s_i\,(x_i-(\clip x)_i)\le0$ for every $x\in\supp P$ and $i\in[d]$. Indeed, if $x_i<0$, then $(\clip x)_i=0$ lies in the range of $U$ on axis $i$, so $y_i\in[0,1]$ lies above this range, which gives $s_i=1$ and $s_i\,(x_i-(\clip x)_i)=x_i<0$. The case $x_i>1$ is symmetric, and otherwise $x_i=(\clip x)_i$. Since $\clip X\in U$, the minimum in~\eqref{eq:oneside} is at most the expectation on the left-hand side, which is at most $\delta$.
 
-\noindent\textbf{Counts.}\enspace We have $m=2d\Lambda/h=2^{14}d^4\Lambda^3$. Each linear program~\eqref{eq:lp} has one variable per point of $S_i$, of which there are at most $2d(d+1)$, and its constraints use the values of $G$ at these points.
+\noindent\textbf{Counts.}\enspace We have $m=2d\Lambda/h=2^{14}d^4\Lambda^3$. Each linear program in Line~\ref{line:lp} of \cref{alg:homotopy} has one variable per point of $S_i$, of which there are at most $2d(d+1)$, and its constraints use the values of $G$ at these points.
 \end{proof}
 
-\paragraph{Multiplicative weights on coordinate densities.} For every coordinate $i$, the algorithm maintains a piecewise-constant weight function $a_i:[0,1]\to[1,\infty)$ and the distribution $\mu_i$ on $[0,1]$ with density proportional to $a_i$. Its cumulative distribution function $H_i$ maps physical coordinates to rank coordinates, in which $\mu_i$ is uniform. Each round runs the inner algorithm in rank coordinates. By \cref{lem:config}, the physical span $J_i$ of the returned points on axis $i$ has $\mu_i(J_i)=H_i(\max J_i)-H_i(\min J_i)\le1/(8d)$. If no returned point is an approximate fixed point, \eqref{eq:oneside} forces some $J_i$ to contain a neighborhood of $v_i$, and doubling $a_i$ on $J_i$ increases the $\mu_i$-mass of this neighborhood by a constant factor.
+[TODO: $a\to w$ to match exponential weights]
+
+\paragraph{Exponential weights with uniform exploration.} For every coordinate $i$, the algorithm maintains a piecewise-constant weight function $a_i:[0,1]\to[1,\infty)$, updated by exponential weights, and the distribution $\mu_i$ on $[0,1]$ with density $a_i/W_i$, where $W_i\deq\int_0^1a_i(y)\,dy$. The rank map $H_i$ is the cumulative distribution function of the mixture $\frac12\,\mathrm{Unif}[0,1]+\frac12\,\mu_i$:
+\begin{equation}\label{eq:rank}
+  H_i(x)\deq\frac12\,x+\frac1{2W_i}\int_0^xa_i(y)\,dy\,.
+\end{equation}
+The uniform half gives $H_i'\ge1/2$, so $X_i\deq H_i^{-1}$ has slope at most $2$, and the map $G$ below, which uses the fixed step $1/2$, is $1$-Lipschitz and cube-valued. The $\mu_i$ half gives $H_i'\ge a_i/(2W_i)$, so an interval whose rank length is small has small $\mu_i$-mass. Each round runs the inner algorithm in rank coordinates. If no returned point is an approximate fixed point, \eqref{eq:oneside} forces the physical span $J_i$ of the returned points to contain a neighborhood of $v_i$ for some $i$, and doubling $a_i$ on $J_i$ increases the $\mu_i$-mass of this neighborhood by a constant factor.
 
 \begin{algorithm}[ht]
-\caption{\textsc{MultiplicativeWeights}$(f,\tau)$: fixed point by multiplicative weights on coordinate densities}\label{alg:outer}
+\caption{\textsc{ExponentialWeights}$(f,\tau)$: fixed point by exponential weights with uniform exploration}\label{alg:outer}
 \begin{algorithmic}[1]
 \Require $(1-\gamma)$-Lipschitz map $f:\X\to\X$, tolerance $\tau\in(0,1]$
 \State $a_i(x)\gets1$ for all $i\in[d]$ and $x\in[0,1]$
 \For{$t=0,1,2,\ldots$}
-  \State for every $i\in[d]$, define $H_i:[0,1]\to[0,1]$ and $X_i\deq H_i^{-1}$ by
-  \begin{equation}\label{eq:rank}
-    H_i(x)\deq\frac{\int_0^xa_i(y)\,dy}{\int_0^1a_i(y)\,dy}\,,
-  \end{equation}
-  \State define $X,G_t:\X\to\X$ by
+  \State for every $i\in[d]$, define $H_i$ by~\eqref{eq:rank} and $X_i\deq H_i^{-1}:[0,1]\to[0,1]$; define $X,G:\X\to\X$ by
   \begin{equation}\label{eq:map}
-    X(u)\deq(X_i(u_i))_{i\in[d]}\,,\qquad G_t(u)\deq u+2^{-t}\bigl(f(X(u))-X(u)\bigr)
+    X(u)\deq(X_i(u_i))_{i\in[d]}\,,\qquad G(u)\deq u+\frac12\,\bigl(f(X(u))-X(u)\bigr)
   \end{equation}
-  \State $U_t\gets$ the set $U$ of \cref{lem:config} for $G=G_t$ and $\delta=\delta_t\deq2^{-t}\gamma\tau/8$
-  \If{$\norm{f(X(u))-X(u)}\le\tau$ for some $u\in U_t$}
+  \State $U\gets$ the set of \cref{lem:config} for $G$ and $\delta\deq\gamma\tau/8$
+  \If{$\norm{f(X(u))-X(u)}\le\tau$ for some $u\in U$}
     \State \Return $X(u)$
   \EndIf
   \For{$i\in[d]$}
-    \State $J_i\gets\bigl[\min_{u\in U_t}X_i(u_i),\,\max_{u\in U_t}X_i(u_i)\bigr]$
+    \State $J_i\gets\bigl[\min_{u\in U}X_i(u_i),\,\max_{u\in U}X_i(u_i)\bigr]$
     \State $a_i(x)\gets2^{\indicator\{x\in J_i\}}\,a_i(x)$ for all $x\in[0,1]$
   \EndFor
 \EndFor
@@ -251,34 +278,34 @@ The first term is at most $\delta$ by~\eqref{eq:cor-fp}. The sum is non-positive
 \end{algorithm}
 
 \begin{proposition}\label{prop:outer}
-\Cref{alg:outer} returns a point $x$ with $\norm{f(x)-x}\le\tau$ within $2d\ln(8d/(\gamma\tau))+1$ rounds. It evaluates $f$ at $\poly(d,1+\log(1/\gamma),1+\log(1/\tau))$ points, solves as many linear programs with $\poly(d)$ variables and constraints, and performs as many other arithmetic operations.
+\Cref{alg:outer} returns a point $x$ with $\norm{f(x)-x}\le\tau$ within $3d\ln(8d/(\gamma\tau))+1$ rounds. It evaluates $f$ at $\poly(d,1+\log(1/\gamma),1+\log(1/\tau))$ points, solves as many linear programs with $\poly(d)$ variables and constraints, and performs as many other arithmetic operations.
 \end{proposition}
 \begin{proof}
-\noindent\textbf{The change of coordinates.}\enspace Fix a round $t$. Every update multiplies $a_i$ by $1$ or $2$ pointwise, so $1\le a_i\le2^t$ and $1\le\int_0^1a_i\le2^t$. Hence the density $H_i'$ of $\mu_i$ takes values in $[2^{-t},2^t]$, so $H_i$ is an increasing bijection of $[0,1]$, and every slope of $X_i=H_i^{-1}$ lies in $[2^{-t},2^t]$. If $u$ increases by $be_i$ with $b>0$, and $X(u)$ increases by $ce_i$, then $2^{-t}b\le c\le2^tb$. By~\eqref{eq:map}, the change of $G_t$ has $\ell_1$ norm at most
+\noindent\textbf{The change of coordinates.}\enspace By~\eqref{eq:rank}, $H_i(0)=0$, $H_i(1)=1$ and $H_i'=\frac12+\frac{a_i}{2W_i}\ge\frac12$. Hence $H_i$ is an increasing bijection of $[0,1]$, and every slope of $X_i=H_i^{-1}$ lies in $(0,2]$. If $u$ increases by $be_i$ with $b>0$, and $X(u)$ increases by $ce_i$, then $0<c\le2b$. By~\eqref{eq:map}, the change of $G$ has $\ell_1$ norm at most
 \begin{equation*}
-  (b-2^{-t}c)+2^{-t}(1-\gamma)c=b-2^{-t}\gamma c\le b\,.
+  \Bigl(b-\frac c2\Bigr)+\frac{1-\gamma}2\,c=b-\frac{\gamma c}2\le b\,.
 \end{equation*}
-Changing one coordinate at a time shows that $G_t$ is $1$-Lipschitz. Also $2^{-t}X_i(u_i)\le u_i$ and $2^{-t}(1-X_i(u_i))\le1-u_i$, by the upper slope bound and $X_i(0)=0$, $X_i(1)=1$, so $G_t$ is cube-valued. Thus \cref{lem:config} applies to $G_t$.
+Changing one coordinate at a time shows that $G$ is $1$-Lipschitz. Also $X_i(u_i)/2\le u_i$ and $(1-X_i(u_i))/2\le1-u_i$, by the slope bound and $X_i(0)=0$, $X_i(1)=1$, so $G$ is cube-valued. Thus \cref{lem:config} applies to $G$.
 
-\noindent\textbf{Progress on a failed round.}\enspace Let $\rho\deq\gamma\tau/(8d)$ and $C_i^*\deq[v_i-\rho,v_i+\rho]\cap[0,1]$. Every $y\in\prod_iC_i^*$ satisfies $\norm{y-v}\le d\rho=\gamma\tau/8$. If round $t$ does not return, then every tested point $x=X(u)$, $u\in U_t$, satisfies $\norm{f(x)-x}>\tau$, and hence $\norm{x-v}>\tau/2$, since $\norm{f(x)-x}\le\norm{f(x)-f(v)}+\norm{v-x}\le2\norm{x-v}$. Suppose that no $C_i^*$ is contained in $J_i$. Choose $y_i\in C_i^*\setminus J_i$ for every $i$. Since $X_i$ is strictly increasing, $s\deq\sgn(y-x)$ is constant across the tested points and equals $\sgn(H(y)-u)$, where $H(y)\deq(H_i(y_i))_{i\in[d]}$. By $f(v)=v$, the Lipschitz bound and the triangle inequality,
+\noindent\textbf{Progress on a failed round.}\enspace Let $\rho\deq\gamma\tau/(8d)$ and $C_i^*\deq[v_i-\rho,v_i+\rho]\cap[0,1]$. Every $y\in\prod_iC_i^*$ satisfies $\norm{y-v}\le d\rho=\gamma\tau/8$. If the round does not return, then every tested point $x=X(u)$, $u\in U$, satisfies $\norm{f(x)-x}>\tau$, and hence $\norm{x-v}>\tau/2$, since $\norm{f(x)-x}\le\norm{f(x)-f(v)}+\norm{v-x}\le2\norm{x-v}$. Suppose that no $C_i^*$ is contained in $J_i$. Choose $y_i\in C_i^*\setminus J_i$ for every $i$. Since $X_i$ is strictly increasing, $s\deq\sgn(y-x)$ is constant across the tested points and equals $\sgn(H(y)-u)$, where $H(y)\deq(H_i(y_i))_{i\in[d]}$. By $f(v)=v$, the Lipschitz bound and the triangle inequality,
 \begin{align*}
   s^\top(f(x)-x)
   &=\norm{y-x}+s^\top(f(x)-v)+s^\top(v-y)\\
   &\ge\gamma\norm{x-v}-2\norm{y-v}>\frac{\gamma\tau}2-\frac{\gamma\tau}4=\frac{\gamma\tau}4\,.
 \end{align*}
-By~\eqref{eq:map}, $s^\top(G_t(u)-u)=2^{-t}s^\top(f(x)-x)>2^{-t}\gamma\tau/4>\delta_t$ for every $u\in U_t$. The point $H(y)$ lies outside the range of $U_t$ on every axis, so this contradicts~\eqref{eq:oneside}. Thus $C_i^*\subseteq J_i$ for some $i$.
+By~\eqref{eq:map}, $s^\top(G(u)-u)=\frac12\,s^\top(f(x)-x)>\gamma\tau/8=\delta$ for every $u\in U$. The point $H(y)$ lies outside the range of $U$ on every axis, so this contradicts~\eqref{eq:oneside}. Thus $C_i^*\subseteq J_i$ for some $i$.
 
-\noindent\textbf{Number of rounds.}\enspace Since $H_i$ is the cumulative distribution function of $\mu_i$, \cref{lem:config} gives
+\noindent\textbf{Number of rounds.}\enspace Since $a_i/W_i\le2H_i'$ and $H_i(X_i(u_i))=u_i$, \cref{lem:config} gives
 \begin{equation*}
-  \mu_i(J_i)=\max_{u\in U_t}u_i-\min_{u\in U_t}u_i\le\frac1{8d}\,,\qquad\text{so}\qquad\sum_{i=1}^d\mu_i(J_i)\le\frac18\,.
+  \mu_i(J_i)\le2\bigl(H_i(\max J_i)-H_i(\min J_i)\bigr)=2\Bigl(\max_{u\in U}u_i-\min_{u\in U}u_i\Bigr)\le\frac1{4d}\,,\qquad\text{so}\qquad\sum_{i=1}^d\mu_i(J_i)\le\frac14\,.
 \end{equation*}
-Let $\Psi\deq\prod_i\mu_i(C_i^*)$. Initially $\mu_i$ is uniform, so $\Psi\ge\rho^d$, and always $\Psi\le1$. On a failed round, the update multiplies $\int_0^1a_i$ by $1+\mu_i(J_i)$, and multiplies $\int_{C_i^*}a_i$ by at least $1$, and by $2$ for some $i$. Hence the new value $\Psi'$ satisfies
+Let $\Psi\deq\prod_i\mu_i(C_i^*)$. Initially $\mu_i$ is uniform, so $\Psi\ge\rho^d$, and always $\Psi\le1$. On a failed round, the update multiplies $W_i$ by $1+\mu_i(J_i)$, and multiplies $\int_{C_i^*}a_i$ by at least $1$, and by $2$ for some $i$. Hence the new value $\Psi'$ satisfies
 \begin{equation*}
-  \frac{\Psi'}{\Psi}\ge\frac2{\prod_i(1+\mu_i(J_i))}\ge2e^{-1/8}\,.
+  \frac{\Psi'}{\Psi}\ge\frac2{\prod_i(1+\mu_i(J_i))}\ge2e^{-1/4}\,.
 \end{equation*}
-So the number $K$ of failed rounds satisfies $\rho^d(2e^{-1/8})^K\le1$, that is, $K\le d\ln(1/\rho)/(\ln2-1/8)\le2d\ln(8d/(\gamma\tau))$. On acceptance, the returned point has residual at most $\tau$ by the test.
+So the number $K$ of failed rounds satisfies $\rho^d(2e^{-1/4})^K\le1$, that is, $K\le d\ln(1/\rho)/(\ln2-1/4)\le3d\ln(8d/(\gamma\tau))$. On acceptance, the returned point has residual at most $\tau$ by the test.
 
-\noindent\textbf{Counts.}\enspace Each round runs \cref{alg:homotopy} once, and every evaluation of $G_t$ is one evaluation of $f$. It then evaluates $f$ at most $d+1$ more times. For $t\le2d\ln(8d/(\gamma\tau))$, we have $\log(1/\delta_t)=O(d\log(d/(\gamma\tau)))$, so \cref{lem:config} gives the claimed counts of evaluations and linear programs. In round $t$, every $a_i$ is constant on at most $2t+1$ intervals, since each update adds at most two breakpoints. Hence $H_i$ and $X_i$ can be evaluated with $O(t)$ arithmetic operations.
+\noindent\textbf{Counts.}\enspace Each round runs \cref{alg:homotopy} once with the parameters of \cref{lem:config} for $\delta=\gamma\tau/8$, and every evaluation of $G$ is one evaluation of $f$. It then evaluates $f$ at most $d+1$ more times. Since $\log(1/\delta)=O(\log(1/\gamma)+\log(1/\tau))$, \cref{lem:config} gives the claimed counts of evaluations and linear programs. In round $t$, every $a_i$ is constant on at most $2t+1$ intervals, since each update adds at most two breakpoints. Hence $H_i$ and $X_i$ can be evaluated with $O(t)$ arithmetic operations.
 \end{proof}
 
 \begin{proof}[Proof of \cref{thm:main}]
