@@ -37,13 +37,7 @@ We write $[d]\deq\{1,\ldots,d\}$, $\X\deq[0,1]^d$, and $e_1,\ldots,e_d$ for the 
 %   \norm{F(x)-x}\le\norm{f(x)-x}+\gamma\,\norm{F(x)}\le\tau+\gamma d\le\varepsilon\,.
 % \end{equation*}
 
-\section{Subroutine: computing a concentrated expected fixed point}\label{sec:inner}
-
-% [todo use $k=0,1,\cdots,K$ for homotopy ]
-
-In this section, we study how to compute an expected fixed point whose support is concentrated along every coordinate. Throughout this section, $G:\R^d\to\X$ is $1$-Lipschitz. 
-% [TODO: change to $G$ for this section]
-
+\paragraph{Key: concentrated expected fixed point}
 For a distribution $P$ over $\R^d$, we say that $P$ is an expected $\eps$-fixed point of $G$ if
 \begin{equation}
   \norm{\E_{X\sim P}[G(X)-X]}\leq \eps\,,
@@ -53,10 +47,26 @@ Further, we define the \emph{width} of $P$ as
 \begin{equation}
   \width(P)\deq \sum_{j=1}^d \left(\max_{x\in\supp P}x[j]-\min_{x\in\supp P}x[j]\right).
 \end{equation}
-A distribution $P$ with $\width(P)\lesssim 1$ is ``concentrated'' because average across the $d$ coordinates, $P$ is supported on a small box. [todo: polish this sentence]
+Specifically, we may consider the smallest box $I$ that contains $P$:
+\begin{equation}
+  I[j]\deq ..., \qquad I\deq \prod_{j=1}^d I[j],
+\end{equation}
+and $\width(P)=\sum_{j=1}^d |I[j]|$.
+A distribution $P$ with $\width(P)\lesssim 1$ is ``concentrated'': its support lies in box $I$ whose side lengths $I[j]$ is bounded by $\lesssim1/d$ in an average sense.
 
-% In the following, 
-% [TODO: $t\to \lambda$]
+More importantly, we have the following lemma for expected fixed points of an $\ell_1$-contraction $G$.
+\begin{lemma}
+Suppose ... and $x^\star$ is the unique fixed point of $G$. Let $P$ be ... Then either ... or ....
+\end{lemma}
+
+
+
+\section{Subroutine: computing a concentrated expected fixed point}\label{sec:inner}
+
+% [todo use $k=0,1,\cdots,K$ for homotopy ]
+
+In this section, we study how to compute an expected fixed point whose support is concentrated along every coordinate. Throughout this section, $G:\R^d\to\X$ is $1$-Lipschitz. 
+% [TODO: change to $G$ for this section]
 
 \paragraph{The algorithm.} We consider the homotopy $G_k(x)\deq \lambda_k\,G(x)$ with an appropriately chosen sequence $0=\lambda_0<\lambda_1<\cdots<\lambda_K\leq 1$. Note that the map $G_k$ is $\lambda_k$-Lipschitz, since $G$ is $1$-Lipschitz. 
 Our algorithm computes an expected $\eps$-fixed point $P_k$ of $G_k$ for $k=0,1,\ldots,K$, starting from $P_0=\dirac_0$, while guaranteeing that every such distribution has small width.
@@ -97,11 +107,12 @@ Let $h>0$ and $0\le k<K$ satisfy $d\,(\lambda_{k+1}-\lambda_k)\le h\,(1-\lambda_
 
 As in \cref{alg:homotopy}, we enlarge $S_k^*$ to $S_k=S_{k}^*+h\D$ as in \eqref{eq:enlarge} with $\D=\{\pm e_1,\ldots,\pm e_d\}$, and take $\cQ_k$ defined in \eqref{eq:cQ_k}.
 
-Then there is $\pi\in\Delta(\D)$ such that the law $Q_k$ of $X+hE$, for independent $X\sim P_k$ and $E\sim\pi$, belongs to $\cQ_k$. Such a distribution $\pi$ can be computed by solving an LP.
+Then there is $\pi_k\in\Delta(\D)$ such that the law $Q_k$ of $X+hE$, for independent $X\sim P_k$ and $E\sim\pi_k$, belongs to $\cQ_k$. Such a distribution $\pi$ can be computed by solving an LP. 
 \end{lemma}
 
 \begin{proof}
-For any vector $e\in\R^d$, let $r(e)\deq\E_{X\sim P_k}[G_{k+1}(X+he)-(X+he)]$. For $\pi\in\Delta(\D)$, the law $Q_k$ of $X+hE$ is supported on $S_k$ and satisfies $\E_{Y\sim Q_k}[G_{k+1}(Y)-Y]=\sum_{e\in\D}\pi_e\,r(e)$.
+For any vector $e\in\R^d$, let $r(e)\deq\E_{X\sim P_k}[G_{k+1}(X+he)-(X+he)]$. For $\pi\in\Delta(\D)$, the law $Q$ of $X+hE$ is supported on $S_k$ and satisfies $\E_{Y\sim Q_k}[G_{k+1}(Y)-Y]=\sum_{e\in\D}\pi_e\,r(e)$.
+
 As stated, we only need to prove that the following LP is feasible:
 \begin{equation}\label{eq:pi-lp}
   \pi\in\Delta(\D):\qquad \sum_{e\in\D} \pi_e\, r(e)=0.
@@ -168,7 +179,7 @@ Collecting the arguments above and upper bounding the error of $P$ gives the fol
 % [TODO:  use the algorithm box following a similar paper in game theory (see attached). ]
 
 \begin{theorem}[Concentrated expected fixed point]\label{thm:inner}
-Let $G:\R^d\to\X$ be $1$-Lipschitz, $\eps, W\in(0,1]$, and $W>0$. Suppose that the step size $h>0$ and rounds $K$ are chosen as 
+Let $G:\R^d\to\X$ be $1$-Lipschitz, and let $\eps, W\in(0,1]$. Suppose that the step size $h>0$ and rounds $K$ are chosen as 
 \begin{equation}\label{eq:steps}
   \Lambda\deq\Bigl\lceil\log_2\frac{2d}\eps\Bigr\rceil\,,\qquad h\deq\frac{W^2}{256\,d^2\Lambda^2}\,,\qquad K\deq\Bigl\lceil\frac{2d\Lambda}h\Bigr\rceil\,.
 \end{equation}
@@ -196,65 +207,41 @@ Moreover, $1-\lambda_K=(1-h/(2d))^K\le e^{-Kh/(2d)}\le e^{-\Lambda}\le\eps/(2d)$
 
 \section{Iterative refinement with concentrated expected fixed point}\label{sec:outer}
 
-In this section, with $f:\X\to\X$ being $(1-\gamma)$-Lipschitz for a known $\gamma\in(0,1/2]$, we describe how we may use \cref{alg:homotopy} as a subroutine to approximate the fixed point of $f$. Let $x^\star$ be the unique fixed point of $f$, and $\eps\in(0,1]$ is the tolerance. [todo: use $\eps_0$ for the tolarance of the subroutine in this section]
+In this section, with $f:\X\to\X$ being $(1-\gamma)$-Lipschitz for a known $\gamma\in(0,1/2]$, we describe how we may use \cref{alg:homotopy} as a subroutine to approximate the fixed point of $f$. Let $x^\star$ be the unique fixed point of $f$, and $\eps\in(0,1]$ is the tolerance. 
+% [todo: use $\eps_0$ for the tolarance of the subroutine in this section]
 
-\paragraph{Intuition.} We may attempt to apply \cref{alg:homotopy} directly to the map $f$ and get an $\eps_0$-expected fixed $P$ of $f$, with support contained in the box $I$ and width $\width(P)\leq W$. However, the parameter $W$ cannot be too small as the complexity of \cref{alg:homotopy} scales with $W^{-2}$. Then, we cannot guarantee that $x^\star\in I$. However, ...
-
-\paragraph{Continuous exponential weights.} Motivated by the observation above, the key idea is to maintain continuous exponential weights $w^{t,j}:[0,1]\to \R_+$ for each coordinate $j\in[d]$, so that roughly speaking the expert $w^{t,j}(a)$ gets reward when $a$ is close to $x^\star_j$. With 
-
-
-
-The output of \cref{alg:homotopy} may have points outside the cube. The outer algorithm only uses the projection of its support onto the cube. For this set, we control the residual only along the sign vectors $\sgn(y-u)$ of points $y$ that lie outside its coordinate ranges.
-
-\begin{lemma}[One-sided guarantee]\label{lem:config}
-Let $G:\X\to\X$ be $1$-Lipschitz, extended to $\R^d$ as in \cref{sec:prelim}, and let $0<\delta\le1$. Let $(P,I)$ be the output of \cref{alg:homotopy} on $G$ with target error $\eps=\delta$ and width $W=1/8$, and let $U\deq\{\clip x:x\in\supp P\}$. Then $\lvert U\rvert\le d+1$, and
-\begin{equation}\label{eq:U-width}
-  \sum_{j=1}^d\Bigl(\max_{u\in U}u[j]-\min_{u\in U}u[j]\Bigr)\le\frac18\,.
-\end{equation}
-Moreover, let $y\in\X$ satisfy
+\paragraph{Intuition.} We may attempt to apply \cref{alg:homotopy} directly to the map $f$ and get an expected $\eps_0$-fixed point $P$ of $f$, with support contained in the box $I$ and width $\width(P)\leq W$. However, the parameter $W$ cannot be too small as the complexity of \cref{alg:homotopy} scales with $W^{-2}$. Then, we cannot guarantee that $x^\star\in I$. However, unless some point of $\supp P$ is already an approximate fixed point, the box $I$ must contain $x^\star$ in at least one coordinate. Indeed, suppose that $x^\star[j]\notin I[j]$ for every $j\in[d]$. Then the sign vector $s\deq\sgn(x^\star-x)$ is the same for all $x\in\supp P$, and since $f$ is $(1-\gamma)$-Lipschitz with $f(x^\star)=x^\star$,
 \begin{equation*}
-  y[j]\notin\Bigl[\min_{u\in U}u[j],\,\max_{u\in U}u[j]\Bigr]\qquad\text{for all }j\in[d]\,.
+  s^\top(f(x)-x)=\norm{x^\star-x}+s^\top\bigl(f(x)-f(x^\star)\bigr)\ge\gamma\,\norm{x-x^\star}\qquad\text{for all }x\in\supp P\,.
 \end{equation*}
-Then the vector $s\deq\sgn(y-u)$ is the same for all $u\in U$, and
-\begin{equation}\label{eq:oneside}
-  \min_{u\in U}\,s^\top(G(u)-u)\le\delta\,.
-\end{equation}
-\end{lemma}
+Taking the expectation over $X\sim P$ gives $\gamma\,\E\norm{X-x^\star}\le s^\top\E[f(X)-X]\le\eps_0$, so some $x\in\supp P$ satisfies $\norm{x-x^\star}\le\eps_0/\gamma$, and then $\clip x$ is a $(2\eps_0/\gamma)$-approximate fixed point of $f$. In other words, each call of \cref{alg:homotopy} either finds an approximate fixed point, or returns $d$ intervals $I[1],\ldots,I[d]$ of total length at most $W$, at least one of which contains the corresponding coordinate of $x^\star$, but we do not know which one.
 
-\begin{proof}
-By \cref{thm:inner}, $P$ is an expected $\delta$-fixed point of $G$ supported on at most $d+1$ points, with $\width(P)\le1/8$. Hence $\lvert U\rvert\le d+1$. The map $\clip$ is non-decreasing and $1$-Lipschitz in every coordinate, so it does not increase the coordinate spans, which gives~\eqref{eq:U-width}.
+\paragraph{Continuous exponential weights.} Motivated by the observation above, the key idea is to maintain continuous exponential weights $w^{t,j}:[0,1]\to \R_+$ for each coordinate $j\in[d]$, so that roughly speaking the expert $w^{t,j}(a)$ gets reward when $a$ is close to $x^\star[j]$. With the intervals $I[j]$ as reward sets, every expert $a\in I[j]$ doubles its weight. By the observation above, in every round that does not find an approximate fixed point, the experts near $x^\star[j]$ are rewarded for at least one coordinate $j$. If, in addition, the rewarded intervals carry little total mass under the current normalized weights, then the product over $j$ of the normalized weights near $x^\star[j]$ grows by a constant factor in every such round. This product starts at about $(\gamma\eps/d)^d$ and never exceeds $1$, so there are only $O(d\log(d/(\gamma\eps)))$ such rounds. The intervals $I[j]$ have small total length, but not necessarily small mass under the weights. We therefore run \cref{alg:homotopy} in rescaled coordinates, in which the normalized weights become close to uniform, so that small length translates into small mass. In \cref{alg:outer}, we drop the superscript $t$ and update $w_j\deq w^{t,j}$ in place.
 
-Let $y$ be as in the statement. For every $j$, $y[j]$ lies either above or below every $u[j]$ with $u\in U$, so $s[j]=\sgn(y[j]-u[j])\in\{\pm1\}$ does not depend on $u$. Let $X\sim P$. Since $G(\clip X)=G(X)$,
-\begin{equation*}
-  s^\top\E[G(\clip X)-\clip X]=s^\top\E[G(X)-X]+\sum_{j=1}^d\E\bigl[s[j]\,(X[j]-(\clip X)[j])\bigr]\,.
-\end{equation*}
-The first term is at most $\norm{\E[G(X)-X]}\le\delta$. The sum is non-positive, since $s[j]\,(x[j]-(\clip x)[j])\le0$ for every $x\in\supp P$ and $j\in[d]$. Indeed, if $x[j]<0$, then $(\clip x)[j]=0$ lies in the range of $U$ on axis $j$, so $y[j]\in[0,1]$ lies above this range, which gives $s[j]=1$ and $s[j]\,(x[j]-(\clip x)[j])=x[j]<0$. The case $x[j]>1$ is symmetric, and otherwise $x[j]=(\clip x)[j]$. Since $\clip X\in U$, the minimum in~\eqref{eq:oneside} is at most the expectation on the left-hand side, which is at most $\delta$.
-\end{proof}
-
-[TODO: $a\to w$ to match exponential weights]
+% [TODO: $a\to w$ to match exponential weights]
 
 \paragraph{Exponential weights with uniform exploration.} For every coordinate $j$, the algorithm maintains a piecewise-constant weight function $w_j:[0,1]\to[1,\infty)$, updated by exponential weights, and the distribution $\mu_j$ on $[0,1]$ with density $w_j/W_j$, where $W_j\deq\int_0^1w_j$. The rank map $H_j$ is the cumulative distribution function of the mixture $\frac12\,\mathrm{Unif}[0,1]+\frac12\,\mu_j$:
 \begin{equation}\label{eq:rank}
   H_j(z)\deq\frac12\,z+\frac1{2W_j}\int_0^zw_j\,,\qquad z\in[0,1]\,.
 \end{equation}
-The uniform half gives $H_j'\ge1/2$, so $X_j\deq H_j^{-1}$ has slope at most $2$, and the map $G$ below, which uses the fixed step $1/2$, is $1$-Lipschitz and cube-valued. The $\mu_j$ half gives $H_j'\ge w_j/(2W_j)$, so an interval whose rank length is small has small $\mu_j$-mass. Each round runs the inner algorithm in rank coordinates. If no returned point is an approximate fixed point, \eqref{eq:oneside} forces the physical span $J[j]$ of the returned points to contain a neighborhood of $v[j]$ for some $j$, and doubling $w_j$ on $J[j]$ increases the $\mu_j$-mass of this neighborhood by a constant factor.
+The uniform half gives $H_j'\ge1/2$, so $X_j\deq H_j^{-1}$ has slope at most $2$, and the map $G$ below, which uses the fixed step $1/2$, is $1$-Lipschitz and cube-valued. The $\mu_j$ half gives $H_j'\ge w_j/(2W_j)$, so an interval whose rank length is small has small $\mu_j$-mass. Each round runs \cref{alg:homotopy} on $G$, extended to $\R^d$ as in \cref{sec:prelim}. If no returned point is an approximate fixed point, the argument above forces the physical span $J[j]$ of the returned box to contain a neighborhood of $x^\star[j]$ for some $j$, and doubling $w_j$ on $J[j]$ increases the $\mu_j$-mass of this neighborhood by a constant factor.
 
 \begin{algorithm}[ht]
-\caption{\textsc{ExponentialWeights}$(f,\tau)$: fixed point by exponential weights with uniform exploration}\label{alg:outer}
+\caption{\textsc{ExponentialWeights}$(f,\eps)$}\label{alg:outer}
 \begin{algorithmic}[1]
-\Require $(1-\gamma)$-Lipschitz map $f:\X\to\X$, tolerance $\tau\in(0,1]$
+\Require $(1-\gamma)$-Lipschitz map $f:\X\to\X$, tolerance $\eps\in(0,1]$
 \State $w_j(z)\gets1$ for all $j\in[d]$ and $z\in[0,1]$
 \For{$t=0,1,2,\ldots$}
   \State for every $j\in[d]$, define $H_j$ by~\eqref{eq:rank} and $X_j\deq H_j^{-1}:[0,1]\to[0,1]$; define $X,G:\X\to\X$ by
   \begin{equation}\label{eq:map}
     X(u)\deq(X_j(u[j]))_{j\in[d]}\,,\qquad G(u)\deq u+\frac12\,\bigl(f(X(u))-X(u)\bigr)
   \end{equation}
-  \State $U\gets$ the set of \cref{lem:config} for $G$ and $\delta\deq\gamma\tau/8$
-  \If{$\norm{f(X(u))-X(u)}\le\tau$ for some $u\in U$}
-    \State \Return $X(u)$
+  \State $(P,I)\gets$ the output of \cref{alg:homotopy} on $G$ with target error $\eps_0\deq\gamma\eps/8$ and width $W\deq1/8$
+  \If{$\norm{f(x)-x}\le\eps$ for $x=X(\clip u)$ with some $u\in\supp P$}
+    \State \Return $x$
   \EndIf
   \For{$j\in[d]$}
-    \State $J[j]\gets\bigl[\min_{u\in U}X_j(u[j]),\,\max_{u\in U}X_j(u[j])\bigr]$
+    \State $J[j]\gets X_j(I[j]\cap[0,1])$
     \State $w_j(z)\gets2^{\indicator\{z\in J[j]\}}\,w_j(z)$ for all $z\in[0,1]$
   \EndFor
 \EndFor
@@ -262,44 +249,44 @@ The uniform half gives $H_j'\ge1/2$, so $X_j\deq H_j^{-1}$ has slope at most $2$
 \end{algorithm}
 
 \begin{proposition}\label{prop:outer}
-\Cref{alg:outer} returns a point $x$ with $\norm{f(x)-x}\le\tau$ within $3d\ln(8d/(\gamma\tau))+1$ rounds. It evaluates $f$ at $\poly(d,1+\log(1/\gamma),1+\log(1/\tau))$ points, solves as many linear programs with $\poly(d)$ variables and constraints, and performs as many other arithmetic operations.
+\Cref{alg:outer} returns a point $x$ with $\norm{f(x)-x}\le\eps$ within $3d\ln(8d/(\gamma\eps))+1$ rounds. It evaluates $f$ at $\poly(d,1+\log(1/\gamma),1+\log(1/\eps))$ points, solves as many linear programs with $\poly(d)$ variables and constraints, and performs as many other arithmetic operations.
 \end{proposition}
 \begin{proof}
 \noindent\textbf{The change of coordinates.}\enspace By~\eqref{eq:rank}, $H_j(0)=0$, $H_j(1)=1$ and $H_j'=\frac12+\frac{w_j}{2W_j}\ge\frac12$. Hence $H_j$ is an increasing bijection of $[0,1]$, and every slope of $X_j=H_j^{-1}$ lies in $(0,2]$. If $u$ increases by $be_j$ with $b>0$, and $X(u)$ increases by $ce_j$, then $0<c\le2b$. By~\eqref{eq:map}, the change of $G$ has $\ell_1$ norm at most
 \begin{equation*}
   \Bigl(b-\frac c2\Bigr)+\frac{1-\gamma}2\,c=b-\frac{\gamma c}2\le b\,.
 \end{equation*}
-Changing one coordinate at a time shows that $G$ is $1$-Lipschitz. Also $X_j(u[j])/2\le u[j]$ and $(1-X_j(u[j]))/2\le1-u[j]$, by the slope bound and $X_j(0)=0$, $X_j(1)=1$, so $G$ is cube-valued. Thus \cref{lem:config} applies to $G$.
+Changing one coordinate at a time shows that $G$ is $1$-Lipschitz. Also $X_j(u[j])/2\le u[j]$ and $(1-X_j(u[j]))/2\le1-u[j]$, by the slope bound and $X_j(0)=0$, $X_j(1)=1$, so $G$ is cube-valued. Thus \cref{thm:inner} applies to $G$: $P$ is an expected $\eps_0$-fixed point of $G$ with $\width(P)\le1/8$.
 
-\noindent\textbf{Progress on a failed round.}\enspace Let $\rho\deq\gamma\tau/(8d)$ and $C^*[j]\deq[v[j]-\rho,v[j]+\rho]\cap[0,1]$. Every $y\in\prod_jC^*[j]$ satisfies $\norm{y-v}\le d\rho=\gamma\tau/8$. If the round does not return, then every tested point $x=X(u)$, $u\in U$, satisfies $\norm{f(x)-x}>\tau$, and hence $\norm{x-v}>\tau/2$, since $\norm{f(x)-x}\le\norm{f(x)-f(v)}+\norm{v-x}\le2\norm{x-v}$. Suppose that no $C^*[j]$ is contained in $J[j]$. Choose $y[j]\in C^*[j]\setminus J[j]$ for every $j$. Since $X_j$ is strictly increasing, $s\deq\sgn(y-x)$ is constant across the tested points and equals $\sgn(H(y)-u)$, where $H(y)\deq(H_j(y[j]))_{j\in[d]}$. By $f(v)=v$, the Lipschitz bound and the triangle inequality,
+\noindent\textbf{Progress on a failed round.}\enspace Let $\rho\deq\gamma\eps/(8d)$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$. Every $y\in\prod_jC^\star[j]$ satisfies $\norm{y-x^\star}\le d\rho=\gamma\eps/8$. If the round does not return, then every tested point $x=X(\clip u)$, $u\in\supp P$, satisfies $\norm{f(x)-x}>\eps$, and hence $\norm{x-x^\star}>\eps/2$, since $\norm{f(x)-x}\le2\norm{x-x^\star}$. Suppose that no $C^\star[j]$ is contained in $J[j]$. Choose $y[j]\in C^\star[j]\setminus J[j]$ for every $j$, and let $y'\deq(H_j(y[j]))_{j\in[d]}\in\X$. Since $H_j(J[j])=I[j]\cap[0,1]$, we have $y'[j]\notin I[j]$, so $s\deq\sgn(y'-u)$ is the same for all $u\in\supp P$. For $u\in\supp P$, clipping moves every coordinate of $u$ towards $y'$, so $s^\top(\clip u-u)\ge0$, and $s[j]=\sgn(y[j]-x[j])$ whenever $y[j]\neq x[j]$, where $x=X(\clip u)$. By $f(x^\star)=x^\star$, the Lipschitz bound and the triangle inequality,
 \begin{align*}
   s^\top(f(x)-x)
-  &=\norm{y-x}+s^\top(f(x)-v)+s^\top(v-y)\\
-  &\ge\gamma\norm{x-v}-2\norm{y-v}>\frac{\gamma\tau}2-\frac{\gamma\tau}4=\frac{\gamma\tau}4\,.
+  &=\norm{y-x}+s^\top(f(x)-x^\star)+s^\top(x^\star-y)\\
+  &\ge\gamma\norm{x-x^\star}-2\norm{y-x^\star}>\frac{\gamma\eps}2-\frac{\gamma\eps}4=\frac{\gamma\eps}4\,.
 \end{align*}
-By~\eqref{eq:map}, $s^\top(G(u)-u)=\frac12\,s^\top(f(x)-x)>\gamma\tau/8=\delta$ for every $u\in U$. The point $H(y)$ lies outside the range of $U$ on every axis, so this contradicts~\eqref{eq:oneside}. Thus $C^*[j]\subseteq J[j]$ for some $j$.
-
-\noindent\textbf{Number of rounds.}\enspace Since $w_j/W_j\le2H_j'$ and $H_j(X_j(u[j]))=u[j]$, we have
+Since $G(u)=G(\clip u)$, \eqref{eq:map} gives
 \begin{equation*}
-  \mu_j(J[j])\le2\bigl(H_j(\max J[j])-H_j(\min J[j])\bigr)=2\Bigl(\max_{u\in U}u[j]-\min_{u\in U}u[j]\Bigr)\,.
+  s^\top(G(u)-u)=s^\top\bigl(G(\clip u)-\clip u\bigr)+s^\top(\clip u-u)\ge\frac12\,s^\top(f(x)-x)>\frac{\gamma\eps}8=\eps_0
 \end{equation*}
-Summing over $j$, \eqref{eq:U-width} gives
+for every $u\in\supp P$. Taking the expectation over $U\sim P$ contradicts $\norm{\E[G(U)-U]}\le\eps_0$. Thus $C^\star[j]\subseteq J[j]$ for some $j$.
+
+\noindent\textbf{Number of rounds.}\enspace Since $w_j/W_j\le2H_j'$ and $H_j(J[j])=I[j]\cap[0,1]$, we have $\mu_j(J[j])\le2\,\lvert I[j]\rvert$. Summing over $j$ and using $\width(P)\le1/8$,
 \begin{equation}\label{eq:cheap-bets}
   \sum_{j=1}^d\mu_j(J[j])\le\frac14\,.
 \end{equation}
-Let $\Psi\deq\prod_j\mu_j(C^*[j])$. Initially $\mu_j$ is uniform, so $\Psi\ge\rho^d$, and always $\Psi\le1$. On a failed round, the update multiplies $W_j$ by $1+\mu_j(J[j])$, multiplies $\int_{C^*[j]}w_j$ by at least $1$, and by $2$ for some $j$. Hence the new value $\Psi'$ satisfies, by $\ln(1+y)\le y$ and~\eqref{eq:cheap-bets},
+Let $\Psi\deq\prod_j\mu_j(C^\star[j])$. Initially $\mu_j$ is uniform, so $\Psi\ge\rho^d$, and always $\Psi\le1$. On a failed round, the update multiplies $W_j$ by $1+\mu_j(J[j])$, multiplies $\int_{C^\star[j]}w_j$ by at least $1$, and by $2$ for some $j$. Hence the new value $\Psi'$ satisfies, by $\ln(1+y)\le y$ and~\eqref{eq:cheap-bets},
 \begin{equation*}
   \ln\frac{\Psi'}{\Psi}\ge\ln2-\sum_{j=1}^d\ln\bigl(1+\mu_j(J[j])\bigr)\ge\ln2-\frac14\,.
 \end{equation*}
-So the number $N$ of failed rounds satisfies $N(\ln2-1/4)\le\ln(1/\rho^d)$, that is, $N\le d\ln(8d/(\gamma\tau))/(\ln2-1/4)<3d\ln(8d/(\gamma\tau))$. On acceptance, the returned point has residual at most $\tau$ by the test.
+So the number $N$ of failed rounds satisfies $N(\ln2-1/4)\le\ln(1/\rho^d)$, that is, $N\le d\ln(8d/(\gamma\eps))/(\ln2-1/4)<3d\ln(8d/(\gamma\eps))$. On acceptance, the returned point has residual at most $\eps$ by the test.
 
-\noindent\textbf{Counts.}\enspace Each round runs \cref{alg:homotopy} once with $\eps=\gamma\tau/8$ and $W=1/8$, and every evaluation of $G$ is one evaluation of $f$. It then evaluates $f$ at most $d+1$ more times. By~\eqref{eq:steps}, this call solves $K=O(d^3\log^3(d/(\gamma\tau)))$ linear programs, each with at most $2d(d+1)$ variables, which gives the claimed counts of evaluations and linear programs. In round $t$, every $w_j$ is constant on at most $2t+1$ intervals, since each update adds at most two breakpoints. Hence $H_j$ and $X_j$ can be evaluated with $O(t)$ arithmetic operations.
+\noindent\textbf{Counts.}\enspace Each round runs \cref{alg:homotopy} once with $\eps_0=\gamma\eps/8$ and $W=1/8$, and every evaluation of $G$ is one evaluation of $f$. It then evaluates $f$ at most $d+1$ more times. By~\eqref{eq:steps}, this call solves $K=O(d^3\log^3(d/(\gamma\eps)))$ linear programs, each with at most $2d(d+1)$ variables, which gives the claimed counts of evaluations and linear programs. In round $t$, every $w_j$ is constant on at most $2t+1$ intervals, since each update adds at most two breakpoints. Hence $H_j$ and $X_j$ can be evaluated with $O(t)$ arithmetic operations.
 \end{proof}
 
 \begin{proof}[Proof of \cref{thm:main}]
-For the given $\ell_1$-contraction $F$ and $\varepsilon\in(0,1]$, let $\gamma\deq\varepsilon/(4d)$, $\tau\deq\varepsilon/2$, and $f\deq(1-\gamma)F$. Then $f$ is cube-valued and $(1-\gamma)$-Lipschitz, and $\gamma\le1/2$. By \cref{prop:outer}, \cref{alg:outer} returns $x$ with $\norm{f(x)-x}\le\tau$, using the claimed numbers of evaluations, linear programs and arithmetic operations. Then
+For the given $\ell_1$-contraction $F$ and $\varepsilon\in(0,1]$, let $\gamma\deq\varepsilon/(4d)$ and $f\deq(1-\gamma)F$. Then $f$ is cube-valued and $(1-\gamma)$-Lipschitz, and $\gamma\le1/2$. By \cref{prop:outer} with tolerance $\varepsilon/2$, \cref{alg:outer} returns $x$ with $\norm{f(x)-x}\le\varepsilon/2$, using the claimed numbers of evaluations, linear programs and arithmetic operations. Then
 \begin{equation*}
-  \norm{F(x)-x}\le\norm{f(x)-x}+\gamma\,\norm{F(x)}\le\tau+\gamma d\le\varepsilon\,.\qedhere
+  \norm{F(x)-x}\le\norm{f(x)-x}+\gamma\,\norm{F(x)}\le\frac\varepsilon2+\gamma d\le\varepsilon\,.\qedhere
 \end{equation*}
 \end{proof}
 
