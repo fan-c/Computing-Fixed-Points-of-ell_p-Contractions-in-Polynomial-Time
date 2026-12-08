@@ -196,9 +196,15 @@ Moreover, $1-\lambda_K=(1-h/(2d))^K\le e^{-Kh/(2d)}\le e^{-\Lambda}\le\eps/(2d)$
 
 \section{Iterative refinement with concentrated expected fixed point}\label{sec:outer}
 
-Throughout this section, $f:\X\to\X$ is $(1-\gamma)$-Lipschitz for a known $\gamma\in(0,1/2]$, $v$ is its unique fixed point, and $\tau\in(0,1]$ is the residual tolerance.
+In this section, with $f:\X\to\X$ being $(1-\gamma)$-Lipschitz for a known $\gamma\in(0,1/2]$, we describe how we may use \cref{alg:homotopy} as a subroutine to approximate the fixed point of $f$. Let $x^\star$ be the unique fixed point of $f$, and $\eps\in(0,1]$ is the tolerance. [todo: use $\eps_0$ for the tolarance of the subroutine in this section]
 
-\paragraph{One-sided guarantee.} The output of \cref{alg:homotopy} may have points outside the cube. The outer algorithm only uses the projection of its support onto the cube. For this set, we control the residual only along the sign vectors $\sgn(y-u)$ of points $y$ that lie outside its coordinate ranges.
+\paragraph{Intuition.} We may attempt to apply \cref{alg:homotopy} directly to the map $f$ and get an $\eps_0$-expected fixed $P$ of $f$, with support contained in the box $I$ and width $\width(P)\leq W$. However, the parameter $W$ cannot be too small as the complexity of \cref{alg:homotopy} scales with $W^{-2}$. Then, we cannot guarantee that $x^\star\in I$. However, ...
+
+\paragraph{Continuous exponential weights.} Motivated by the observation above, the key idea is to maintain continuous exponential weights $w^{t,j}:[0,1]\to \R_+$ for each coordinate $j\in[d]$, so that roughly speaking the expert $w^{t,j}(a)$ gets reward when $a$ is close to $x^\star_j$. With 
+
+
+
+The output of \cref{alg:homotopy} may have points outside the cube. The outer algorithm only uses the projection of its support onto the cube. For this set, we control the residual only along the sign vectors $\sgn(y-u)$ of points $y$ that lie outside its coordinate ranges.
 
 \begin{lemma}[One-sided guarantee]\label{lem:config}
 Let $G:\X\to\X$ be $1$-Lipschitz, extended to $\R^d$ as in \cref{sec:prelim}, and let $0<\delta\le1$. Let $(P,I)$ be the output of \cref{alg:homotopy} on $G$ with target error $\eps=\delta$ and width $W=1/8$, and let $U\deq\{\clip x:x\in\supp P\}$. Then $\lvert U\rvert\le d+1$, and
