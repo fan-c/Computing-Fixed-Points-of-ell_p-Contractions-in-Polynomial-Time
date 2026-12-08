@@ -27,8 +27,8 @@ where $\norm[p]{v}\deq\bigl(\sum_{i=1}^d\lvert v_i\rvert^p\bigr)^{1/p}$ (and $\n
 Let $F:\X\to\X$ be an $\ell_1$-contraction. For $0<\varepsilon\le 1$, there is a deterministic algorithm that returns a point $x\in\X$ satisfying $\norm{F(x)-x}\le\varepsilon$. It evaluates $F$ at $\poly(d,\log(1/\varepsilon))$ points, solves $\poly(d,\log(1/\varepsilon))$ linear programs with $\poly(d)$ variables and constraints, and performs $\poly(d,\log(1/\varepsilon))$ other arithmetic operations.
 \end{theorem}
 
-\paragraph{Notation}
-We define ... $(\clip x)_i\deq\min\{1,\max\{0,x_i\}\}$. For simplicity of presentation, we extend $F$ to a map from $\R^d$ to $\X\subseteq \R^d$ by setting $F(x)\deq F(\clip x)$ for $x\not\in \X$.
+\paragraph{Notation.}
+We write $[d]\deq\{1,\ldots,d\}$, $\X\deq[0,1]^d$, and $e_1,\ldots,e_d$ for the standard basis of $\R^d$. Let $\D\deq\{\pm e_1,\ldots,\pm e_d\}$ be the set of signed coordinate directions. For a finite set $S$, $\Delta(S)$ denotes the set of distributions on $S$, and $\dirac_x$ denotes the point mass at $x$. We define $\clip:\R^d\to\X$ by $(\clip x)_i\deq\min\{1,\max\{0,x_i\}\}$. For simplicity of presentation, we extend every map $F:\X\to\X$ to a map from $\R^d$ to $\X\subseteq \R^d$ by setting $F(x)\deq F(\clip x)$ for $x\not\in \X$. Since $\clip$ is $1$-Lipschitz, the extension of a $1$-Lipschitz map is $1$-Lipschitz.
 
 % We first solve the problem for a map $f:\X\to\X$ with Lipschitz constant at most $1-\gamma$, for known $0<\gamma\le 1/2$, to residual tolerance $\tau\in(0,1]$. Let $v$ denote its unique fixed point. It suffices to obtain a bound polynomial in $d$, $1+\log(1/\gamma)$ and $1+\log(1/\tau)$. For the original problem, choose $\gamma\deq\varepsilon/(4d)$ and $\tau\deq\varepsilon/2$, and let $f\deq(1-\gamma)F$. Then $f$ is cube-valued and $(1-\gamma)$-Lipschitz, and any point $x$ satisfying $\norm{f(x)-x}\le\tau$ satisfies
 % \begin{equation*}
@@ -60,76 +60,80 @@ Our algorithm computes an expected $\eps$-fixed point $P_i$ of $G_i$ for $i=0,1,
 \Require $1$-Lipschitz map $F:\R^d\to\X$, step size $h>0$, schedule $0=t_0<t_1<\cdots<t_m<1$, parameter $\lambda>0$, target accuracy $\eps\in(0,1]$
 \State Initialize $S_0^*\gets\{0\}$, $P_0\gets\dirac_0$
 \For{$i=0,1,\ldots,m-1$}
-  \State $S_{i}\gets S_i^*+\{\pm he_1,\ldots,\pm he_d\}$ as in~\eqref{eq:enlarge}
-  \State $P_{i+1}\gets\textsc{Sparsify}(P_i,S_{i},t_{i+1})$ and $S_{i+1}^*\gets\supp P_{i+1}$ [todo: update notation]
+  \State $S_{i}\gets S_i^*+\{\pm he_1,\ldots,\pm he_d\}$ as in~\eqref{eq:enlarge}, and set
+\begin{equation}\label{eq:polytope}
+  \cQ_i\deq\bigl\{Q\in\Delta(S_i):\E_{X\sim Q}[G_{i+1}(X)-X]=0\bigr\}\,.
+\end{equation}
+  \State $P_{i+1}\gets$ a basic optimal solution of the linear program $\min_{Q\in\cQ_i}\ L_i(Q)$ with loss $L_i$ as in~\eqref{eq:linear-objective}
+  \State $S_{i+1}^*\gets\supp P_{i+1}$
 \EndFor
-\State \Return $P\gets$ the law $P_m$ conditioned on $\{x\in S_m:P_m(x)\ge\zeta\}$ ($\zeta$ is defined in eqref...)
+\State \Return $P\gets$ the law $P_m$ conditioned on $\{x\in S_m^*:P_m(x)\ge\zeta\}$ ($\zeta$ is defined in~\eqref{eq:zeta})
 \end{algorithmic}
 \end{algorithm}
 
-Importantly, for every $i\geq 0$, $P_i$ is an expected $\eps_i$-fixed point of $G_{i+1}$ with $\eps_i\deq d(t_{i+1}-t_i)$, i.e., $P_ii$ serves as a ``warm start'' for the expected fixed point problem of $G_{i+1}$.
+Importantly, if $P_i$ is an expected fixed point of $G_i$, then it is an expected $\eps_i$-fixed point of $G_{i+1}$ with $\eps_i\deq d(t_{i+1}-t_i)$; i.e., $P_i$ serves as a ``warm start'' for the expected fixed point problem of $G_{i+1}$.
 To pass from $G_i$ to $G_{i+1}$, the algorithm enlarges $S_i^*$ to
 \begin{equation}\label{eq:enlarge}
-  S_{i+1}\deq \{x\pm he_j:x\in S_i^*,\ j\in[d]\}\,,
+  S_{i}\deq \{x\pm he_j:x\in S_i^*,\ j\in[d]\}\,,
 \end{equation}
-which has at most $2d(d+1)$ points. Expected fixed points supported on $S_{i}$ form a polytope $\cQ_{i}\subseteq \Delta(S_{i+1})$ defined by $d+1$ linear equations (with the linear constraint $\E_{X\sim Q}[G_{i+1}(X)-X]=0$). We first argue that this set is feasible.
+which has at most $2d\lvert S_i^*$ points. The expected fixed points of $G_{i+1}$ supported on $S_{i}$ form a polytope $\cQ_{i}\subseteq \Delta(S_{i})$ defined by $d+1$ linear equations: 
+\begin{equation}\label{eq:polytope}
+  \cQ_i\deq\bigl\{Q\in\Delta(S_i):\E_{X\sim Q}[G_{i+1}(X)-X]=0\bigr\}\,.
+\end{equation}
+We first argue that this set is nonempty. Then \cref{alg:homotopy} computes an exact expected fixed point $P_{i+1}$ of $G_{i+1}$ supported on at most $d+1$ points of $S_{i}$ by solving an LP. 
+
 \begin{lemma}[Feasibility]\label{lem:feasible}
-  [TODO: argue with $t_i, G_i$, etc. also define $\cQ_{i}$ here]
-Let $F:\R^d\to\X$ be $1$-Lipschitz, let $h>0$, and let $0\le t<t'<1$ satisfy $d\,(t'-t)\le h\,(1-t')$. Let $P$ be a distribution with finite support that is an expected fixed point of $tF$. Then there is $\pi\in\Delta(\D)$ such that the law $Q$ of $X+hE$, for independent $X\sim P$ and $E\sim\pi$, is an expected fixed point of $t'F$.
+Let $h>0$ and $0\le i<m$ satisfy $d\,(t_{i+1}-t_i)\le h\,(1-t_{i+1})$. 
+
+Then there is $Q\in\cQ_i$ induced by $\pi\in\Delta(\D)$ such that $Q$ is the law of $X+hE$, for independent $X\sim P_i$ and $E\sim\pi$. 
 \end{lemma}
-[TODO: merge alg 2 to alg 1]
-
-Then \cref{alg:sparsify} computes an exact expected fixed point $P_{i+1}$ of $G_{i+1}$ supported on at most $d+1$ points of $S_{i}$ by solving an LP. 
-
 
 \begin{proof}
-Since $\E_{X\sim P}[tF(X)-X]=0$ and $F$ is cube-valued, the residual $r\deq\E_{X\sim P}[t'F(X)-X]=(t'-t)\,\E_{X\sim P}F(X)$ satisfies
+Since $\E_{X\sim P_i}[G_i(X)-X]=0$ and $F$ is cube-valued, the residual $r\deq\E_{X\sim P_i}[G_{i+1}(X)-X]=(t_{i+1}-t_i)\,\E_{X\sim P_i}F(X)$ satisfies
 \begin{equation*}
-  \norm{r}\le d\,(t'-t)\le h\,(1-t')\,.
+  \norm{r}\le d\,(t_{i+1}-t_i)\le h\,(1-t_{i+1})\,.
 \end{equation*}
-For $e\in\D$, let $r_e\deq\E_{X\sim P}[t'F(X+he)-(X+he)]$. Then $r_e=r-he+\xi_e$, where $\xi_e\deq t'\,\E_{X\sim P}[F(X+he)-F(X)]$ satisfies $\norm{\xi_e}\le t'h$, since $F$ is $1$-Lipschitz. For every $a\in\R^d$, choose $e\in\D$ with $a^\top e=\norm[\infty]{a}$. Then
+For $e\in\D$, let $r_e\deq\E_{X\sim P_i}[G_{i+1}(X+he)-(X+he)]$. Then $r_e=r-he+\xi_e$, where $\xi_e\deq\E_{X\sim P_i}[G_{i+1}(X+he)-G_{i+1}(X)]$ satisfies $\norm{\xi_e}\le t_{i+1}h$, since $G_{i+1}$ is $t_{i+1}$-Lipschitz. For every $a\in\R^d$, choose $e\in\D$ with $a^\top e=\norm[\infty]{a}$. Then
 \begin{equation*}
-  a^\top(he-\xi_e)\ge(h-t'h)\,\norm[\infty]{a}\ge\norm{r}\,\norm[\infty]{a}\ge a^\top r\,.
+  a^\top(he-\xi_e)\ge(1-t_{i+1})\,h\,\norm[\infty]{a}\ge\norm{r}\,\norm[\infty]{a}\ge a^\top r\,.
 \end{equation*}
-Hence no hyperplane strictly separates $r$ from the convex hull of $\{he-\xi_e:e\in\D\}$, so $r=\sum_e\pi_e(he-\xi_e)$ for some $\pi\in\Delta(\D)$. Then
+Hence no hyperplane strictly separates $r$ from the convex hull of $\{he-\xi_e:e\in\D\}$, so $r=\sum_e\pi_e(he-\xi_e)$ for some $\pi\in\Delta(\D)$. The law $Q$ of $X+hE$ is supported on $S_i$, and
 \begin{equation*}
-  \E_{Y\sim Q}[t'F(Y)-Y]=\sum_{e\in\D}\pi_e\,r_e=\sum_{e\in\D}\pi_e\,(r-he+\xi_e)=0\,.\qedhere
+  \E_{Y\sim Q}[G_{i+1}(Y)-Y]=\sum_{e\in\D}\pi_e\,r_e=\sum_{e\in\D}\pi_e\,(r-he+\xi_e)=0\,.\qedhere
 \end{equation*}
 \end{proof}
 
-\paragraph{Sparsification.}  Hence each vertex of $\cQ_{i+1}$ is supported at most $d+1$ points [use points for element from $\X$]. To keep the width small, we aim at choosing a distribution $Q\in\cQ_{i+1}$ with small potential 
+% [TODO: merge alg 2 to alg 1]
+
+
+\paragraph{Enforcing low width.} Since $\cQ_i$ is defined by $d+1$ linear equations, each vertex of $\cQ_{i}$ is supported on at most $d+1$ points. To keep the width small, we aim at choosing a distribution $Q\in\cQ_{i}$ with small potential 
 \begin{equation}\label{eq:potential}
   \Phi(Q)\deq\sum_{j=1}^d\sum_{\sigma\in\{-1,1\}}\ln\E_{X\sim Q}\exp(\sigma\cdot \lambda X_j)\,,
 \end{equation}
-where $\lambda>0$ is a parameter. This potential is concave in $Q$ and therefore hard to optimize. Instead, we minimize the linearization of $\Phi$ at the current distribution $P$, that is, the linear function
+where $\lambda>0$ is a parameter. This potential is concave in $Q$ and therefore hard to minimize. Instead, we minimize the following surrogate loss:
 \begin{equation}\label{eq:linear-objective}
-  L_{i+1(Q)\deq\sum_{j=1}^d\sum_{\sigma\in\{-1,1\}}\frac{\E_{X\sim Q}\exp(\sigma\lambda X_j)}{\E_{X\sim P}\exp(\sigma\lambda X_j)}\,.
+  L_{i}(Q)\deq\sum_{j=1}^d\sum_{\sigma\in\{-1,1\}}\frac{\E_{X\sim Q}\exp(\sigma\lambda X_j)}{\E_{X\sim P_i}\exp(\sigma\lambda X_j)}\,.
 \end{equation}
-Since $\ln y\le y-1$, every distribution $Q$ satisfies
+Since $\ln y\le y-1$, it holds that
 \begin{equation}\label{eq:linearization}
-  \Phi(Q)-\Phi(P)=\sum_{j,\sigma}\ln\frac{\E_{X\sim Q}\exp(\sigma\lambda X_j)}{\E_{X\sim P}\exp(\sigma\lambda X_j)}\le L_P(Q)-2d\,.
+  \Phi(Q)-\Phi(P_i)=\sum_{j,\sigma}\ln\frac{\E_{X\sim Q}\exp(\sigma\lambda X_j)}{\E_{X\sim P_i}\exp(\sigma\lambda X_j)}\le L_i(Q)-2d\,, \qquad Q\in\cQ_i.
 \end{equation}
-The resulting problem~\eqref{eq:lp} is a linear program, and its basic optimal solutions are vertices of the polytope.
+The resulting problem~\eqref{eq:lp} is a linear program, and its basic optimal solutions are vertices of $\cQ_i$.
+
+\paragraph{Truncation.} The potential does not control the positions of points of small weight. Hence the algorithm returns $P_m$ conditioned on its points of weight at least
+\begin{equation}\label{eq:zeta}
+  \zeta\deq\frac{\eps}{2(d+1)(d+mh)}\,,
+\end{equation}
+where $\eps\in(0,1]$ is the target accuracy.
 
 % [TODO:  use the algorithm box following a similar paper in game theory (see attached). ]
-
-\begin{algorithm}[ht]
-\caption{\textsc{Sparsify}$(P,S,t)$: sparse expected fixed point on a given set}\label{alg:sparsify}
-\begin{algorithmic}[1]
-\Require distribution $P$ with finite support, finite set $S\subseteq\R^d$, $t\in[0,1]$; the map $F$ and the parameter $\lambda$ of \cref{alg:homotopy}
-\State \Return a basic optimal solution $Q$ of the linear program
-\begin{equation}\label{eq:lp}
-  \min_{Q\in\Delta(S)}\ L_P(Q)\qquad\text{subject to}\qquad\E_{X\sim Q}[tF(X)-X]=0\,.
-\end{equation}
-\end{algorithmic}
-\end{algorithm}
 
 \begin{theorem}[Concentrated expected fixed point]\label{thm:inner}
 Let $F:\R^d\to\X$ be $1$-Lipschitz. Suppose that the step size $h>0$ and the schedule $0=t_0<t_1<\cdots<t_m<1$ satisfy
 \begin{equation}\label{eq:schedule}
   d\,(t_{i+1}-t_i)\le h\,(1-t_{i+1})\qquad\text{for }0\le i<m\,.
 \end{equation}
-Let $\lambda>0$ satisfy $\lambda h\le1$, and let $\eps\in(0,1]$, so that $\zeta=\eps/(2(d+1)(d+mh))\in(0,\frac{1}{2(d+1)}]$ [todo: choose $\zeta$ according to input target $\eps$]. Then every linear program~\eqref{eq:lp} in \cref{alg:homotopy} is feasible, and \cref{alg:homotopy} returns a distribution $P$ on at most $d+1$ points of $h\Z^d$ that is an expected $\eps$-fixed point of the final map $G_m=t_mF$, and such that
+Let $\lambda>0$ satisfy $\lambda h\le1$, and let $\eps\in(0,1]$, so that $\zeta$ in~\eqref{eq:zeta} lies in $(0,\frac{1}{2(d+1)}]$ [todo: choose $\zeta$ according to input target $\eps$]. Then every linear program~\eqref{eq:lp} in \cref{alg:homotopy} is feasible, and \cref{alg:homotopy} returns a distribution $P$ supported on at most $d+1$ points of $h\Z^d$ that is an expected $\eps$-fixed point of the final map $G_m=t_mF$, and such that
 [TODO: use $X$ and $x$ instead of $z$]
 \begin{equation}\label{eq:width}
   \width(P)\le\frac{2\ln(1/\zeta)}{\lambda}+2m\lambda h^2\,.
@@ -140,14 +144,14 @@ Let $\lambda>0$ satisfy $\lambda h\le1$, and let $\eps\in(0,1]$, so that $\zeta=
 \begin{proof}[Proof of \cref{thm:inner}]
 We show by induction on $i$ that $P_i$ is an expected fixed point of $G_i$, that $\lvert S_i^*\rvert\le d+1$, that every $x\in S_i^*$ satisfies $x\in h\Z^d$ and $\norm{x}\le ih$, and that $\Phi(P_i)\le2i(\lambda h)^2$. This holds for $P_0=\dirac_0$, since $G_0=0$ and $\Phi(\dirac_0)=0$. Fix $i<m$.
 
-\noindent\textbf{Feasibility.}\enspace By~\eqref{eq:schedule}, \cref{lem:feasible} applies with $P=P_i$, $t=t_i$ and $t'=t_{i+1}$. It gives $\pi\in\Delta(\D)$ such that the law $Q$ of $X+hE$, for independent $X\sim P_i$ and $E\sim\pi$, is an expected fixed point of $G_{i+1}$. Since $Q\in\Delta(S_{i+1})$, it is feasible for~\eqref{eq:lp} with $P=P_i$, $S=S_{i+1}$ and $t=t_{i+1}$. By independence, $\E_{Y\sim Q}\exp(\sigma\lambda Y_j)=\E_{X\sim P_i}\exp(\sigma\lambda X_j)\cdot\E\exp(\sigma\lambda hE_j)$. Since $E$ has exactly one nonzero coordinate, equal to $\pm1$, and $e^y+e^{-y}-2\le2y^2$ for $\lvert y\rvert\le1$,
+\noindent\textbf{Feasibility.}\enspace By~\eqref{eq:schedule} and the induction hypothesis, \cref{lem:feasible} gives $\pi\in\Delta(\D)$ such that the law $Q$ of $X+hE$, for independent $X\sim P_i$ and $E\sim\pi$, belongs to $\cQ_i$. In particular, the linear program~\eqref{eq:lp} is feasible. By independence, $\E_{Y\sim Q}\exp(\sigma\lambda Y_j)=\E_{X\sim P_i}\exp(\sigma\lambda X_j)\cdot\E\exp(\sigma\lambda hE_j)$. Since $E$ has exactly one nonzero coordinate, equal to $\pm1$, and $e^y+e^{-y}-2\le2y^2$ for $\lvert y\rvert\le1$,
 \begin{equation}\label{eq:shift-objective}
-  L_{P_i}(Q)=\E\sum_{j,\sigma}\exp(\sigma\lambda hE_j)=2d+e^{\lambda h}+e^{-\lambda h}-2\le2d+2(\lambda h)^2\,.
+  L_i(Q)=\E\sum_{j,\sigma}\exp(\sigma\lambda hE_j)=2d+e^{\lambda h}+e^{-\lambda h}-2\le2d+2(\lambda h)^2\,.
 \end{equation}
 
-\noindent\textbf{Sparsity and potential.}\enspace The linear program~\eqref{eq:lp} is feasible and its objective is bounded on the simplex, so it has a basic optimal solution $P_{i+1}$. Its constraints are the normalization and $d$ linear equations, so $P_{i+1}$ has at most $d+1$ atoms. They lie in $S_{i+1}$, so they belong to $h\Z^d$ and have norm at most $(i+1)h$. By~\eqref{eq:linearization}, the optimality of $P_{i+1}$, and~\eqref{eq:shift-objective},
+\noindent\textbf{Sparsity and potential.}\enspace The objective of~\eqref{eq:lp} is bounded on the simplex, so the linear program has a basic optimal solution $P_{i+1}$, which is a vertex of $\cQ_i$. Hence $P_{i+1}$ is an expected fixed point of $G_{i+1}$ supported on at most $d+1$ points. These points lie in $S_i$, so they belong to $h\Z^d$ and have norm at most $(i+1)h$. By~\eqref{eq:linearization}, the optimality of $P_{i+1}$, and~\eqref{eq:shift-objective},
 \begin{equation*}
-  \Phi(P_{i+1})\le\Phi(P_i)+L_{P_i}(P_{i+1})-2d\le\Phi(P_i)+L_{P_i}(Q)-2d\le\Phi(P_i)+2(\lambda h)^2\,.
+  \Phi(P_{i+1})\le\Phi(P_i)+L_i(P_{i+1})-2d\le\Phi(P_i)+L_i(Q)-2d\le\Phi(P_i)+2(\lambda h)^2\,.
 \end{equation*}
 This completes the induction.
 
@@ -157,7 +161,7 @@ This completes the induction.
 \end{equation*}
 Dividing by $\lambda$ gives $x^+_j-x^-_j\le2m\lambda h^2+2\ln(1/\zeta)/\lambda$ for every $j$, which is~\eqref{eq:width}.
 
-\noindent\textbf{Truncation.}\enspace Since $P_m$ has at most $d+1$ atoms, the removed mass $w$ satisfies $w\le(d+1)\zeta=\eps/(2(d+mh))\le1/2$. Every $x\in S_m^*$ satisfies $\norm{t_mF(x)-x}\le d+mh$. Since $\E_{X\sim P_m}[t_mF(X)-X]=0$,
+\noindent\textbf{Truncation.}\enspace Since $P_m$ is supported on at most $d+1$ points, the removed mass $w$ satisfies $w\le(d+1)\zeta=\eps/(2(d+mh))\le1/2$. Every $x\in S_m^*$ satisfies $\norm{t_mF(x)-x}\le d+mh$. Since $\E_{X\sim P_m}[t_mF(X)-X]=0$,
 \begin{align*}
   \norm{\E_{X\sim P}[t_mF(X)-X]}&=\frac1{1-w}\,\Bigl\lVert\sum_{x:P_m(x)<\zeta}P_m(x)\,(t_mF(x)-x)\Bigr\rVert_1\\
   &\le\frac w{1-w}\,(d+mh)\le2w\,(d+mh)\le\eps\,.\qedhere
@@ -168,10 +172,10 @@ Dividing by $\lambda$ gives $x^+_j-x^-_j\le2m\lambda h^2+2\ln(1/\zeta)/\lambda$ 
 
 Throughout this section, $f:\X\to\X$ is $(1-\gamma)$-Lipschitz for a known $\gamma\in(0,1/2]$, $v$ is its unique fixed point, and $\tau\in(0,1]$ is the residual tolerance.
 
-\paragraph{Configuring the inner algorithm.} The output of \cref{alg:homotopy} may have atoms outside the cube. The outer algorithm only uses the projection of its support onto the cube. For this set, we control the residual only along the sign vectors $\sgn(y-u)$ of points $y$ that lie outside its coordinate ranges.
+\paragraph{Configuring the inner algorithm.} The output of \cref{alg:homotopy} may have points outside the cube. The outer algorithm only uses the projection of its support onto the cube. For this set, we control the residual only along the sign vectors $\sgn(y-u)$ of points $y$ that lie outside its coordinate ranges.
 
 \begin{lemma}[One-sided guarantee]\label{lem:config}
-Let $G:\X\to\X$ be $1$-Lipschitz, extended to $\R^d$ by $G(x)\deq G(\clip x)$, and let $0<\delta\le1$. Run \cref{alg:homotopy} on $G$ with
+Let $G:\X\to\X$ be $1$-Lipschitz, extended to $\R^d$ as in \cref{sec:prelim}, and let $0<\delta\le1$. Run \cref{alg:homotopy} on $G$ with
 \begin{gather*}
   \Lambda\deq\lceil\log_2(2d/\delta)\rceil\,,\qquad h\deq\frac1{2^{13}d^3\Lambda^2}\,,\qquad m\deq\frac{2d\Lambda}h\,,\\
   t_i\deq1-\Bigl(1-\frac h{2d}\Bigr)^i\,,\qquad\lambda\deq128\,d\Lambda\,,\qquad\eps\deq\frac\delta2\,,
@@ -215,7 +219,7 @@ The map $\clip$ is non-decreasing and $1$-Lipschitz in every coordinate, so it d
 \end{equation*}
 The first term is at most $\delta$ by~\eqref{eq:cor-fp}. The sum is non-positive, since $s_i\,(x_i-(\clip x)_i)\le0$ for every $x\in\supp P$ and $i\in[d]$. Indeed, if $x_i<0$, then $(\clip x)_i=0$ lies in the range of $U$ on axis $i$, so $y_i\in[0,1]$ lies above this range, which gives $s_i=1$ and $s_i\,(x_i-(\clip x)_i)=x_i<0$. The case $x_i>1$ is symmetric, and otherwise $x_i=(\clip x)_i$. Since $\clip X\in U$, the minimum in~\eqref{eq:oneside} is at most the expectation on the left-hand side, which is at most $\delta$.
 
-\noindent\textbf{Counts.}\enspace We have $m=2d\Lambda/h=2^{14}d^4\Lambda^3$. Each linear program~\eqref{eq:lp} has one variable per point of $S_{i+1}$, of which there are at most $2d(d+1)$, and its constraints use the values of $G$ at these points.
+\noindent\textbf{Counts.}\enspace We have $m=2d\Lambda/h=2^{14}d^4\Lambda^3$. Each linear program~\eqref{eq:lp} has one variable per point of $S_i$, of which there are at most $2d(d+1)$, and its constraints use the values of $G$ at these points.
 \end{proof}
 
 \paragraph{Multiplicative weights on coordinate densities.} For every coordinate $i$, the algorithm maintains a piecewise-constant weight function $a_i:[0,1]\to[1,\infty)$ and the distribution $\mu_i$ on $[0,1]$ with density proportional to $a_i$. Its cumulative distribution function $H_i$ maps physical coordinates to rank coordinates, in which $\mu_i$ is uniform. Each round runs the inner algorithm in rank coordinates. By \cref{lem:config}, the physical span $J_i$ of the returned points on axis $i$ has $\mu_i(J_i)=H_i(\max J_i)-H_i(\min J_i)\le1/(8d)$. If no returned point is an approximate fixed point, \eqref{eq:oneside} forces some $J_i$ to contain a neighborhood of $v_i$, and doubling $a_i$ on $J_i$ increases the $\mu_i$-mass of this neighborhood by a constant factor.
