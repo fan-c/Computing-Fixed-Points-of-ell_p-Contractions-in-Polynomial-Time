@@ -1,221 +1,271 @@
 \documentclass[11pt]{article}
-\usepackage[margin=0.85in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage{microtype}
-\usepackage[hidelinks]{hyperref}
-\usepackage{cleveref}
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\newtheorem{proposition}{Proposition}
-\newcommand{\E}{\mathbb E}
-\newcommand{\R}{\mathbb R}
-\newcommand{\Z}{\mathbb Z}
-\newcommand{\deq}{\coloneqq}
-\newcommand{\norm}[1]{\lVert #1\rVert_1}
-\DeclareMathOperator{\clip}{clip}
-\DeclareMathOperator{\supp}{supp}
-\DeclareMathOperator{\sgn}{sgn}
-\newenvironment{procedure}[1]{\par\medskip\noindent\begin{minipage}{\linewidth}\hrule\smallskip\textbf{#1}\par\smallskip\hrule\smallskip}{\smallskip\hrule\end{minipage}\par\medskip}
-\title{Computing Fixed Points of $\ell_1$-Contraction in Polynomial Time}
+\usepackage{parskip}
+\input{macros}
+\title{Computing Fixed Points of $\ell_1$-Contractions in Polynomial Time}
 \author{}
 \date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-We give a deterministic polynomial-time algorithm for computing approximate fixed points of non-expansive maps on the cube in the Manhattan norm. The inner algorithm computes a concentrated distribution with approximately zero mean residual by solving a feasibility LP over signed coordinate shifts and sparsifying the distribution. The outer algorithm uses multiplicative weights on one-dimensional intervals to locate a fixed point.
+We give a deterministic polynomial-time algorithm for computing approximate fixed points of non-expansive maps on the cube in the Manhattan norm. The inner algorithm computes a concentrated distribution with approximately zero mean residual by repeatedly shifting its support along the signed coordinate directions and solving a linear program that keeps the support sparse. The outer algorithm uses multiplicative weights on one-dimensional intervals to locate a fixed point.
 \end{abstract}
 
+\section{Introduction}\label{sec:intro}
 
- While the complexity of computing a fixed point of a general smooth function is known to be PPAD-hard, the complexity of computing fixed points of contractive maps has long been an open question. In particular, recent breakthroughs (to do cite on paper) provide algorithms with polynomial query complexity of computing fixed points of $\ell_p$ contraction, drawing a sharp contrast between fixed points of projective maps and other PPAD-hard (or CLS-hard) problems, where exponential lower bounds are known.  Recent work by ... and OpenAI provides alg for computing fixed point of $\ell_p$-contraction for even $p$ and $p=\infty$, respectively. Separately, recent work by blah blah blah give poly-time alg for the ARRIVAL problem, which is known can be reduced to $\ell_1$-contraction.  these advancements gives hope of a general polynomial-time algorithm for any LP contraction. In this work, we show that we provide a polynomial-time algorithm for the case p = 1, taking the first steps towards the general this goal. 
+While computing a fixed point of a general Lipschitz function is known to be PPAD-hard, the complexity of computing fixed points of contractive maps has long been an open question. In particular, recent breakthroughs~\cite{CLY24,HLSW25}
+(to do cite on paper)
+provide algorithms with polynomial query complexity for computing fixed points of $\ell_p$-contractions, drawing a sharp contrast to other PPAD-hard (or CLS-hard) problems, for which exponential query lower bounds are known. Recent works by Daskalakis, Farina, and Zhang~\cite{DFZ26} and by OpenAI~\cite{OpenAI26} (see also~\cite{Fea26}) give polynomial-time algorithms for computing fixed points of $\ell_p$-contractions for even $p$ and for $p=\infty$, respectively. Separately, Fan and Kim~\cite{FK26} recently gave a polynomial-time algorithm for the ARRIVAL problem, which is known to reduce to $\ell_1$-contraction~\cite{Has25}. These advances give hope for a general polynomial-time algorithm for any $\ell_p$-contraction. In this work, we give a polynomial-time algorithm for the case $p=1$, taking the first steps towards this general goal.
 
- \newcommand{\X}{[0,1]^d}
-
-\section{Preliminaries}
+\section{Preliminaries}\label{sec:prelim}
 A map $F:\X\to\X$ is $L$-Lipschitz in $\ell_p$ if
 \begin{equation}
-    ... \forall x,y\in\X,
+  \norm[p]{F(x)-F(y)}\le L\,\norm[p]{x-y}\qquad\forall x,y\in\X,
 \end{equation}
-where $\norm{v}_p=...$ is the $\ell_p$ norm. We call $F$ is a $\ell_p$-contraction if $F$ is $1$-Lipschitz in $\ell_p$. In the remaining part of this paper, the Lipschitz maps and contractive maps are all in $\ell_1$ case.
-
+where $\norm[p]{v}\deq\bigl(\sum_{i=1}^d\lvert v_i\rvert^p\bigr)^{1/p}$ (and $\norm[\infty]{v}\deq\max_i\lvert v_i\rvert$) is the $\ell_p$ norm. We call $F$ an $\ell_p$-contraction if $F$ is $L$-Lipschitz in $\ell_p$ for some $L<1$. In the rest of this paper, all Lipschitz maps and contractive maps are with respect to the $\ell_1$ norm.
 
 \begin{theorem}\label{thm:main}
-For $0<\varepsilon\le 1$, there is a deterministic algorithm that returns a point $x\in[0,1]^d$ satisfying $\norm{F(x)-x}\le\varepsilon$. The number of evaluations, the number of additional bit operations, and the bit lengths of the queries and requested precisions are polynomial in $d$ and $1+\log(1/\varepsilon)$.
+Let $F:\X\to\X$ be an $\ell_1$-contraction. For $0<\varepsilon\le 1$, there is a deterministic algorithm that returns a point $x\in\X$ satisfying $\norm{F(x)-x}\le\varepsilon$. It evaluates $F$ at $\poly(d,\log(1/\varepsilon))$ points, solves $\poly(d,\log(1/\varepsilon))$ linear programs with $\poly(d)$ variables and constraints, and performs $\poly(d,\log(1/\varepsilon))$ other arithmetic operations.
 \end{theorem}
 
-We first solve the problem for a map $f:[0,1]^d\to[0,1]^d$ with Lipschitz constant at most $1-\gamma$, for known $0<\gamma\le 1/2$, to residual tolerance $\tau\in(0,1]$. Let $v$ denote its unique fixed point. It suffices to obtain a bound polynomial in $d$, $1+\log(1/\gamma)$ and $1+\log(1/\tau)$. For the original problem choose dyadic $\gamma\in[\varepsilon/(8d),\varepsilon/(4d)]$ and $\tau\in[\varepsilon/4,\varepsilon/2]$, and let $f=(1-\gamma)F$. Any point satisfying $\norm{f(x)-x}\le\tau$ satisfies $\norm{F(x)-x}\le\tau+\gamma d\le\varepsilon$.
+% We first solve the problem for a map $f:\X\to\X$ with Lipschitz constant at most $1-\gamma$, for known $0<\gamma\le 1/2$, to residual tolerance $\tau\in(0,1]$. Let $v$ denote its unique fixed point. It suffices to obtain a bound polynomial in $d$, $1+\log(1/\gamma)$ and $1+\log(1/\tau)$. For the original problem, choose $\gamma\deq\varepsilon/(4d)$ and $\tau\deq\varepsilon/2$, and let $f\deq(1-\gamma)F$. Then $f$ is cube-valued and $(1-\gamma)$-Lipschitz, and any point $x$ satisfying $\norm{f(x)-x}\le\tau$ satisfies
+% \begin{equation*}
+%   \norm{F(x)-x}\le\norm{f(x)-x}+\gamma\,\norm{F(x)}\le\tau+\gamma d\le\varepsilon\,.
+% \end{equation*}
 
-\section{Subroutine: Computing concentrated expected fixed point}
+\section{Subroutine: computing a concentrated expected fixed point}\label{sec:inner}
 
-In this section, we study how to compute an expected fixed point whose support is concentrated along every coordinate. 
+In this section, we study how to compute an expected fixed point whose support is concentrated along every coordinate. Throughout this section, $F:\X\to\X$ is an $\ell_1$-contraction.
 
-For a map $G:\R^d\to \R^d$ and a distribution $P$ over $\R^d$, we say $P$ is an expected $\eps$-fixed point of $F$ if
+For a map $G:\R^d\to \R^d$ and a distribution $P$ over $\R^d$, we say that $P$ is an expected $\eps$-fixed point of $G$ if
 \begin{equation}
-    ...\leq \eps.
+  \norm{\E_{X\sim P}[G(X)-X]}\leq \eps\,,
 \end{equation}
+and we say $P$ is an expected fixed point of $G$ if it is an expected $0$-fixed point.
 Further, we define the \emph{width} of $P$ as
 \begin{equation}
-    \width(P)\deq \max_{i\in [d]} \left(\max_{x\in\supp P}x_i-\min_{x\in\supp P}x_i\right).
+  \width(P)\deq \max_{i\in [d]} \left(\max_{x\in\supp P}x_i-\min_{x\in\supp P}x_i\right).
 \end{equation}
 
-In the following, we extend $F$ to a map from $\R^d$ to $\X\subseteq \R^d$ by setting $F(x)=F(\clip x)$ for $x\not\in \X$, and we consider the homotopy $G_i(x)=t_t\cdot F(x)$ with an appropriately chosen sequence $0=t_0<t_1<\cdots<t_m\leq 1$. Note that the map $G_i$ is $t_i$-Lipschitz. Our algorithm will compute an expected $\eps$-fixed point of $G_i$ for $i=0,1,\cdots$, starting from $P_0=\derac_{0}$, while guaranteeing that every such distribution has small width. Importantly, for any $i\geq 0$, $P_i$ is an expected $\eps_i$-fixed point for $G_{i+1}$ with $\eps_i=d(t_{i+1}-t_i)$.
+In the following, we extend $F$ to a map from $\R^d$ to $\X\subseteq \R^d$ by setting $F(x)\deq F(\clip x)$ for $x\not\in \X$, where $(\clip x)_i\deq\min\{1,\max\{0,x_i\}\}$, and we consider the homotopy $G_i(x)\deq t_i\,F(x)$ with an appropriately chosen sequence $0=t_0<t_1<\cdots<t_m\leq 1$. Note that the map $G_i$ is $t_i$-Lipschitz, since $\clip$ is $1$-Lipschitz. Our algorithm computes an expected $\eps$-fixed point $P_i$ of $G_i$ for $i=0,1,\ldots,m$, starting from $P_0=\dirac_0$, while guaranteeing that every such distribution has small width. Importantly, for every $i\geq 0$, $P_i$ is an expected $\eps_i$-fixed point of $G_{i+1}$ with $\eps_i\deq d(t_{i+1}-t_i)$.
 
-\begin{lemma}\label{lem:inner}
-Suppose $G:[0,1]^d\to[0,1]^d$ is contractive in $\ell_1$, where $0<g\le 1/2$. For $0<\delta\le 1$, one can compute a distribution $P$ on at most $d+1$ dyadic points in $[0,1]^d$ such that [TODO: use $X$ and $x$ instead of $z$]
-\begin{equation}
-  \sum_{i=1}^d\left(\max_{z\in\supp P}z_i-\min_{z\in\supp P}z_i\right)\le\frac18\,.
-  \label{eq:width}
+\begin{algorithm}[ht]
+\caption{\textsc{Homotopy}: concentrated expected fixed point}\label{alg:homotopy}
+\begin{algorithmic}[1]
+\Require $1$-Lipschitz map $F:\R^d\to\X$, step size $h>0$, schedule $0=t_0<t_1<\cdots<t_m<1$, parameters $\beta\in(0,1]$ and $\zeta\in(0,1/2]$
+\State $S_0^*\gets\{0\}$ and $P_0\gets\dirac_0$
+\For{$i=0,1,\ldots,m-1$}
+  \State $S_{i+1}\gets S_i^*+\{\pm he_1,\ldots,\pm he_d\}$ as in~\eqref{eq:enlarge}
+  \State $P_{i+1}\gets\textsc{Sparsify}(P_i,S_{i+1},t_{i+1})$ and $S_{i+1}^*\gets\supp P_{i+1}$
+\EndFor
+\State \Return $P\gets$ the law $P_m$ conditioned on $\{x\in S_m:P_m(x)\ge\zeta\}$
+\end{algorithmic}
+\end{algorithm}
+
+[TODO: update notation]
+
+\paragraph{The algorithm.} In \cref{alg:homotopy}, every $P_i$ is guaranteed to be an exact expected fixed point of $G_i$ (that is, $\eps=0$), so the last claim holds since $\norm{(t_{i+1}-t_i)\,\E_{X\sim P_i}F(X)}\le\eps_i$. Moreover, $P_i$ is supported on a set $S_i\subseteq h\Z^d$ with $\lvert S_i\rvert\le d+1$, where $h>0$ is a step size. Let $\D\deq\{\pm e_1,\ldots,\pm e_d\}$ be the set of signed coordinate directions. To pass from $G_i$ to $G_{i+1}$, the algorithm enlarges $S_i$ to
+\begin{equation}\label{eq:enlarge}
+  \widetilde S_{i+1}\deq S_i+h\D=\{x+he:x\in S_i,\ e\in\D\}\,,
 \end{equation}
-[The alg works for a general expected fixed point, but on the following restricted versions, you have to update it. Also, the current parameter choice is a little bit messy, so you just need to state in your lemma statement that when the sequence ti satisfies certain conditions (and also taking h, the step size, as the input, they are satisfying some conditions), then this process is going to produce an expected fixed point for the final map. Also, this has to be a sermon, not just a letter. ]
-For any $y\in[0,1]^d$ outside the closed coordinate range of $P$ on every axis, let $s\deq\sgn(y-z)$, which is the same for all $z\in\supp P$. Then
-\begin{equation}
-  s^\top\E_{Z\sim P}[G(Z)-Z]\le\delta\,.
-  \label{eq:oneside}
-\end{equation}
-The computational cost is polynomial in $d$, $1+\log(1/g)$, and $1+\log(1/\delta)$, in the evaluator model of \cref{thm:main}.
+which has at most $2d(d+1)$ points. Then \cref{alg:sparsify} computes an exact expected fixed point $P_{i+1}$ of $G_{i+1}$ supported on at most $d+1$ points of $\widetilde S_{i+1}$ by solving a LP. We first argue that the LP is feasible.
+\begin{lemma}
+  ...
 \end{lemma}
 
-\noindent\textbf{Parameters.}\enspace Without loss of generality take dyadic lower bounds for $g$ and $\delta$. Let
-\begin{align*}
-  D&\deq 16d(1+\lceil\log_2(1/g)\rceil), & \zeta&\deq\frac{\delta}{8(d+D)},\\
-  L&\deq\left\lceil\log_2\frac{d+1}{\zeta}\right\rceil, & \beta&\deq\frac{1}{32D},\qquad b\deq 1+\beta\,,
-\end{align*}
-and choose the largest dyadic power $h\le\beta/(64dL)$. Throughout use a deterministic cube-valued rounded evaluator $A$ on $h\Z^d$ with
-\begin{equation*}
-  \norm{A(z)-G(\clip z)}\le\nu\deq\min\{gh/8,\delta/8\}\,.
-\end{equation*}
-Use the same approximation rule on repeated inputs. Define $\kappa(t)\deq 1-t(1-g)$, $\mathcal S\deq\{\pm e_i:1\le i\le d\}$, and $R_t(P)\deq\E_{Z\sim P}[tA(Z)-Z]$. The following procedure maintains $R_t(P)=0$ before its final truncation.
-
-[TODO:  use the algorithm box following a similar paper in game theory (see attached). ]
-\begin{procedure}{Algorithm 1. Concentrated balance}
-Input: $G$
-\begin{enumerate}
-  \item Initialize $t\deq 0$ and $P\deq\delta_0$ (the point mass at the origin).
-  \item While $t<1$:
-  \begin{enumerate}
-    \item Set $t'\deq\min\{1,t+h\kappa(t)/(4d)\}$. For every $s\in\mathcal S$, evaluate
-    \begin{equation*}
-      r_s\deq\E_{Z\sim P}[t'A(Z+hs)-(Z+hs)]\,.
-    \end{equation*}
-    \item Solve the feasibility LP
-    \begin{equation}\label{eq:lp}
-      \pi_s\ge 0\,,\qquad \sum_{s\in\mathcal S}\pi_s=1\,,\qquad \sum_{s\in\mathcal S}\pi_s r_s=0\,.
-    \end{equation}
-    \item Form the law of $Z+hS$ for independent $Z\sim P$ and $S\sim\pi$. Sparsify it using the procedure described below, with residual vectors $t'A(y)-y$. Set $P$ to the resulting law and $t\deq t'$.
-  \end{enumerate}
-  \item Discard all atoms of weight below $\zeta/(d+1)$, renormalize, and clip the remaining points to the cube. Return the resulting law.
-\end{enumerate}
-\end{procedure}
-
-\noindent\textbf{Sparsification.}\enspace Given a balanced law $Q$ on the current pool, define
+\paragraph{Sparsification.} The distributions $Q\in\Delta(\widetilde S_{i+1})$ with $\E_{X\sim Q}[G_{i+1}(X)-X]=0$ form a polytope, which is cut out of the simplex by $d$ linear equations. Hence each of its vertices has at most $d+1$ atoms. To keep the support concentrated, we choose a vertex of small potential [replace b; todo: the upper bound would need to depend on $\lambda$ then]
 \begin{equation}\label{eq:potential}
-  \Phi(Q)\deq\sum_{i=1}^d\sum_{\sigma\in\{-1,1\}}\log\E_{Y\sim Q} b^{\sigma Y_i/h}\,.
+  \Phi(Q)\deq\sum_{j=1}^d\sum_{\sigma\in\{-1,1\}}\ln\E_{X\sim Q}\exp(\sigma\cdot \lambda X_j)\,,\qquad b\deq1+\beta\,,
 \end{equation}
-If the residual vectors $t'A(y)-y$ of its positive-weight atoms are affinely dependent, find a nonzero vector $c$ supported on those atoms with
-\begin{equation*}
-  \sum_y c_y=0\,,\qquad \sum_y c_y(t'A(y)-y)=0\,.
-\end{equation*}
-Move the weight vector along each of $c$ and $-c$ until a weight first hits zero. Both endpoints are balanced and have smaller support. Keep the endpoint with smaller $\Phi$, and repeat until affine independence. In the comparison we compute the product of the $2d$ moments in \eqref{eq:potential} by rational arithmetic. The logarithms only enter the analysis.
+where $\beta\in(0,1]$. The potential is concave in $Q$, so its minimum over the polytope is attained at a vertex, but minimizing a concave function over a polytope is hard in general. Instead, we minimize the linearization of $\Phi$ at the current distribution $P$, that is, the linear function
+\begin{equation}\label{eq:linear-objective}
+  L_P(Q)\deq\sum_{j=1}^d\sum_{\sigma\in\{-1,1\}}\frac{\E_{X\sim Q}b^{\sigma X_j/h}}{\E_{X\sim P}b^{\sigma X_j/h}}\,.
+\end{equation}
+Since $\ln y\le y-1$, every distribution $Q$ satisfies
+\begin{equation}\label{eq:linearization}
+  \Phi(Q)-\Phi(P)=\sum_{j,\sigma}\ln\frac{\E_{X\sim Q}b^{\sigma X_j/h}}{\E_{X\sim P}b^{\sigma X_j/h}}\le L_P(Q)-2d\,.
+\end{equation}
+The resulting problem~\eqref{eq:lp} is a linear program, and its basic optimal solutions are vertices of the polytope.
 
-\begin{proof}[Proof of \cref{lem:inner}]
-\noindent\textbf{Feasibility.}\enspace Suppose $R_t(P)=0$ and let $r\deq R_{t'}(P)$. As $A$ takes values in the cube, and $\kappa(t')\ge 3\kappa(t)/4$, we have
-\begin{equation*}
-  \norm{r}\le d(t'-t)\le h\kappa(t)/4\le h\kappa(t')/3\,.
-\end{equation*}
-For every $s\in\mathcal S$, write $r_s=r-hs+e_s$, where
-\begin{equation*}
-  \norm{e_s}\le t'((1-g)h+2\nu)\le (1-3\kappa(t')/4)h\,.
-\end{equation*}
-For any $a\in\R^d$, we can choose $s\in\mathcal S$ satisfying $a^\top s=\lVert a\rVert_\infty$. Then
-\begin{equation*}
-  a^\top(hs-e_s)\ge \tfrac34 h\kappa(t')\lVert a\rVert_\infty\,.
-\end{equation*}
-By separation, the convex hull of the vectors $hs-e_s$ contains the $\ell_1$ ball of radius $3h\kappa(t')/4$, and hence contains $r$. This proves feasibility of \eqref{eq:lp}. The independent shift and every subsequent sparsification preserve exact balance at $t'$.
+The linear program is feasible for the following reason. Suppose that every atom of $P_i$ is moved by the same random vector $hE$, with $E\in\D$. The shift by $he$ changes $X$ by $he$ but changes $G_{i+1}(X)$ by at most $t_{i+1}h$ in $\ell_1$, so suitable laws of $E$ move the residual in every direction by $(1-t_{i+1})h$. This offsets the residual of $P_i$ at $G_{i+1}$, whose norm is at most $\eps_i$, when $\eps_i\le(1-t_{i+1})h$. Such a shift increases $\Phi$ by at most $\beta^2$.
 
-\noindent\textbf{Number of steps.}\enspace Before the final truncated step, $\kappa(t')=(1-h(1-g)/(4d))\kappa(t)$. Since $1-g\ge1/2$, after $j$ untruncated steps the gap is at most $\exp(-jh/(8d))$. With $N\deq D/h$, this upper bound is strictly less than $g$ at $j=N$. Hence the schedule reaches $1$ within $N$ steps. Every reachable atom before clipping satisfies $\norm{z}\le Nh=D$. In particular $\norm{A(z)-z}\le d+D$.
+% [TODO:  use the algorithm box following a similar paper in game theory (see attached). ]
 
-\noindent\textbf{Concentration.}\enspace The function $\Phi$ is concave in the weights. The law in each pruning step is a convex combination of the two endpoint laws, so keeping the endpoint of smaller potential never increases $\Phi$. The remaining support consists of at most $d+1$ atoms. For an independent signed shift, its effect on the potential is
-\begin{align*}
-  \Phi(\mathcal L(Z+hS))-\Phi(P)
-  &=\sum_{i,\sigma}\log\E b^{\sigma S_i}\\
-  &\le\sum_{i,\sigma}(\E b^{\sigma S_i}-1)\le b+b^{-1}-2\le\beta^2\,.
-\end{align*}
-The penultimate inequality uses that each shift moves exactly one coordinate by a signed unit. Thus the final balanced law, before removing small weights, satisfies $\Phi(P)\le N\beta^2$.
 
-Let $\alpha\deq\zeta/(d+1)$. Each surviving atom has weight at least $\alpha$ in the unconditioned law. Writing $W_i$ for the coordinate span of the surviving atoms before clipping, we have
+
+\begin{algorithm}[ht]
+\caption{\textsc{Sparsify}$(P,\widetilde S,t)$: sparse expected fixed point on a given set}\label{alg:sparsify}
+\begin{algorithmic}[1]
+\Require distribution $P$ with finite support, finite set $\widetilde S\subseteq\R^d$, $t\in[0,1]$; the map $F$ and the parameters $h,\beta$ of \cref{alg:homotopy}
+\State \Return a basic optimal solution $Q$ of the linear program
+\begin{equation}\label{eq:lp}
+  \min_{Q\in\Delta(\widetilde S)}\ L_P(Q)\qquad\text{subject to}\qquad\E_{X\sim Q}[tF(X)-X]=0\,.
+\end{equation}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}[Concentrated expected fixed point]\label{thm:inner}
+Let $F:\R^d\to\X$ be $1$-Lipschitz. Suppose that the step size $h>0$ and the schedule $0=t_0<t_1<\cdots<t_m<1$ satisfy
+\begin{equation}\label{eq:schedule}
+  d\,(t_{i+1}-t_i)\le h\,(1-t_{i+1})\qquad\text{for }0\le i<m\,.
+\end{equation}
+Let $\beta\in(0,1]$ and $\zeta\in(0,\frac{1}{2(d+1)}]$ [todo: choose $\zeta$ according to input target $\eps$]. Then every linear program~\eqref{eq:lp} in \cref{alg:homotopy} is feasible, and \cref{alg:homotopy} returns a distribution $P$ on at most $d+1$ points of $h\Z^d$ that is an expected $2\zeta(d+mh)$-fixed point of the final map $G_m=t_mF$, and such that
+[TODO: use $X$ and $x$ instead of $z$]
+\begin{equation}\label{eq:width}
+  \width(P)\le\frac{4h\ln((d+1)/\zeta)}{\beta}+2mh\beta\,.
+\end{equation}
+% [The alg works for a general expected fixed point, but on the following restricted versions, you have to update it. Also, the current parameter choice is a little bit messy, so you just need to state in your lemma statement that when the sequence ti satisfies certain conditions (and also taking h, the step size, as the input, they are satisfying some conditions), then this process is going to produce an expected fixed point for the final map. Also, this has to be a sermon, not just a letter. ]
+\end{theorem}
+
+\begin{proof}[Proof of \cref{thm:inner}]
+We show by induction on $i$ that $\E_{X\sim P_i}[t_iF(X)-X]=0$, that $\lvert S_i\rvert\le d+1$, that every $x\in S_i$ satisfies $x\in h\Z^d$ and $\norm{x}\le ih$, and that $\Phi(P_i)\le i\beta^2$. This holds for $P_0=\dirac_0$, since $G_0=0$ and $\Phi(\dirac_0)=0$. Fix $i<m$, and write $t\deq t_i$ and $t'\deq t_{i+1}$.
+
+\noindent\textbf{Feasibility.}\enspace Since $\E_{X\sim P_i}[tF(X)-X]=0$ and $F$ is cube-valued, the residual $r\deq\E_{X\sim P_i}[t'F(X)-X]=(t'-t)\,\E_{X\sim P_i}F(X)$ satisfies, by~\eqref{eq:schedule},
 \begin{equation*}
-  b^{W_i/h}\alpha^2\le (\E_P b^{Z_i/h})(\E_P b^{-Z_i/h})\,.
+  \norm{r}\le d\,(t'-t)\le h\,(1-t')\,.
 \end{equation*}
-Taking logarithms and using $\log b\ge\beta/2$ gives
-\begin{align*}
-  \sum_i W_i
-  &\le\frac{h}{\log b}\left(2d\log(1/\alpha)+N\beta^2\right)\\
-  &\le 4hdL/\beta+2D\beta\le\tfrac18\,.
-\end{align*}
-Clipping can only decrease the spans, proving \eqref{eq:width}.
-
-\noindent\textbf{Balance after truncation.}\enspace At most $\zeta$ of the mass is removed in Step 3. For the conditioned law of an unprojected atom $Z$, exact balance before truncation gives
+For $e\in\D$, let $r_e\deq\E_{X\sim P_i}[t'F(X+he)-(X+he)]$. Then $r_e=r-he+\xi_e$, where $\xi_e\deq t'\,\E_{X\sim P_i}[F(X+he)-F(X)]$ satisfies $\norm{\xi_e}\le t'h$, since $F$ is $1$-Lipschitz. For every $a\in\R^d$, choose $e\in\D$ with $a^\top e=\norm[\infty]{a}$. Then
 \begin{equation*}
-  \norm{\E[G(\clip Z)-Z]}\le\frac{\zeta(d+D)}{1-\zeta}+\nu\le\delta\,.
+  a^\top(he-\xi_e)\ge(h-t'h)\,\norm[\infty]{a}\ge\norm{r}\,\norm[\infty]{a}\ge a^\top r\,.
 \end{equation*}
-For the $y$ in the statement, the vector $s\deq\sgn(y-\clip Z)$ is constant on the conditioned support. Coordinatewise, $s_i(Z_i-\clip Z_i)\le0$, since a clipped coordinate on the lower (upper) boundary has positive (negative) sign. Hence
-\begin{align*}
-  s^\top\E[G(\clip Z)-\clip Z]
-  &=s^\top\E[G(\clip Z)-Z]+s^\top\E[Z-\clip Z]\le\delta\,,
-\end{align*}
-which proves \eqref{eq:oneside}.
+Hence no hyperplane strictly separates $r$ from the convex hull of $\{he-\xi_e:e\in\D\}$, so $r=\sum_e\pi_e(he-\xi_e)$ for some $\pi\in\Delta(\D)$, that is, $\sum_e\pi_e\,r_e=0$. Let $Q_0$ be the law of $X+hE$ for independent $X\sim P_i$ and $E\sim\pi$. Then $Q_0\in\Delta(\widetilde S_{i+1})$, and
+\begin{equation*}
+  \E_{Y\sim Q_0}[t'F(Y)-Y]=\sum_{e\in\D}\pi_e\,r_e=0\,,
+\end{equation*}
+so $Q_0$ is feasible for~\eqref{eq:lp} with $P=P_i$, $\widetilde S=\widetilde S_{i+1}$ and $t=t'$. By independence, $\E_{Y\sim Q_0}b^{\sigma Y_j/h}=\E_{X\sim P_i}b^{\sigma X_j/h}\cdot\E\,b^{\sigma E_j}$. Since $E$ has exactly one nonzero coordinate, equal to $\pm1$,
+\begin{equation}\label{eq:shift-objective}
+  L_{P_i}(Q_0)=\E\sum_{j,\sigma}b^{\sigma E_j}=2d+b+b^{-1}-2=2d+\frac{\beta^2}{1+\beta}\le2d+\beta^2\,.
+\end{equation}
+
+\noindent\textbf{Sparsity and potential.}\enspace The linear program~\eqref{eq:lp} is feasible and its objective is bounded on the simplex, so it has a basic optimal solution $P_{i+1}$. Its constraints are the normalization and $d$ linear equations, so $P_{i+1}$ has at most $d+1$ atoms. They lie in $\widetilde S_{i+1}$, so they belong to $h\Z^d$ and have norm at most $(i+1)h$. By~\eqref{eq:linearization}, the optimality of $P_{i+1}$, and~\eqref{eq:shift-objective},
+\begin{equation*}
+  \Phi(P_{i+1})\le\Phi(P_i)+L_{P_i}(P_{i+1})-2d\le\Phi(P_i)+L_{P_i}(Q_0)-2d\le\Phi(P_i)+\beta^2\,.
+\end{equation*}
+This completes the induction.
+
+\noindent\textbf{Width.}\enspace For $j\in[d]$, let $\Phi_j(Q)\deq\ln\E_{X\sim Q}b^{X_j/h}+\ln\E_{X\sim Q}b^{-X_j/h}$, so that $\Phi=\sum_j\Phi_j$. By the Cauchy--Schwarz inequality, $1=\bigl(\E\,b^{X_j/(2h)}b^{-X_j/(2h)}\bigr)^2\le\E\,b^{X_j/h}\,\E\,b^{-X_j/h}$, so $\Phi_j\ge0$, and hence $\Phi_j(P_m)\le\Phi(P_m)\le m\beta^2$. Let $\alpha\deq\zeta/(d+1)$, so that $P_m(x)\ge\alpha$ for every $x\in\supp P$. For $j\in[d]$, let $x^+,x^-\in\supp P$ maximize and minimize the coordinate $x_j$. Then
+\begin{equation*}
+  m\beta^2\ge\Phi_j(P_m)\ge\ln\bigl(\alpha\,b^{x^+_j/h}\bigr)+\ln\bigl(\alpha\,b^{-x^-_j/h}\bigr)=\frac{\ln b}h\,(x^+_j-x^-_j)-2\ln\frac{d+1}\zeta\,.
+\end{equation*}
+Since $\ln b\ge\beta/2$ for $\beta\le1$, we get $x^+_j-x^-_j\le\frac{2h}\beta\,\bigl(m\beta^2+2\ln((d+1)/\zeta)\bigr)$ for every $j$, which is~\eqref{eq:width}.
+
+\noindent\textbf{Truncation.}\enspace Since $P_m$ has at most $d+1$ atoms, the removed mass $w$ satisfies $w\le(d+1)\alpha=\zeta\le1/2$. Every $x\in S_m$ satisfies $\norm{t_mF(x)-x}\le d+mh$. Since $\E_{X\sim P_m}[t_mF(X)-X]=0$,
+\begin{equation*}
+  \norm{\E_{X\sim P}[t_mF(X)-X]}=\frac1{1-w}\,\Bigl\lVert\sum_{x:P_m(x)<\alpha}P_m(x)\,(t_mF(x)-x)\Bigr\rVert_1\le\frac w{1-w}\,(d+mh)\le2\zeta(d+mh)\,.\qedhere
+\end{equation*}
 \end{proof}
 
-\noindent\textbf{Computational cost.}\enspace Both $1/h$ and $N$ are polynomial in the lemma parameters. Each step evaluates at most $2d(d+1)$ candidate atoms. The LP \eqref{eq:lp} has $2d$ variables and $d+1$ equalities. Use a basic feasible solution with rational weights. The schedule has polynomial bit length because its rational denominator grows by at most a fixed polynomial-bit factor per step. The balance coefficients on the pool have polynomial bit length, and the final affinely independent law after each sparsification has weights determined uniquely by its balance and normalization equations. By the determinant bound they have polynomial bit length independently of earlier weights. For intermediate pruning steps, choose an integer affine dependence with polynomial-size entries by clearing denominators in a dependence obtained by Gaussian elimination. With a common denominator for the current weights, an endpoint step multiplies that denominator by at most one nonzero entry of the dependence. There are at most $2d(d+1)$ such steps per pool. The candidate atom coordinates are lattice points of norm at most $D$, so the exponents in \eqref{eq:potential} are integers of magnitude at most $N$. Their rational powers also have polynomial bit length. All operations therefore take polynomial bit time.
+The output of \cref{alg:homotopy} may have atoms outside the cube. The outer algorithm uses its projection onto the cube, for which we control the residual only along the sign vectors $\sgn(y-x)$ of points $y$ that lie outside the coordinate ranges of the support. The following parameters suffice.
 
-\section{Outer algorithm}
-We apply \cref{lem:inner} in coordinatewise rank coordinates to identify intervals which contain fixed-point coordinates. We then increase their weights. Let $M$ be the smallest power of two at least $32d/(\gamma\tau)$. Use the $M$ closed grid cells $C_j\deq[(j-1)/M,j/M]$ on each axis ($j=1,\ldots,M$). Each cell has a positive weight $a_i(j)$ initialized to one. Define
+\begin{corollary}[One-sided guarantee]\label{cor:oneside}
+Let $F:\X\to\X$ be an $\ell_1$-contraction, extended to $\R^d$ by $F(x)\deq F(\clip x)$, and let $0<\delta\le1$. Run \cref{alg:homotopy} with
+\begin{gather*}
+  \Lambda\deq\lceil\log_2(2d/\delta)\rceil\,,\qquad h\deq\frac1{2^{15}d^3\Lambda^2}\,,\qquad m\deq\frac{2d\Lambda}h\,,\\
+  t_i\deq1-\Bigl(1-\frac h{2d}\Bigr)^i\,,\qquad\beta\deq\frac1{64\,d^2\Lambda}\,,\qquad\zeta\deq\frac\delta{12\,d\Lambda}\,,
+\end{gather*}
+and let $\widetilde P$ be the law of $\clip X$ for $X$ distributed as the output. Then $\widetilde P$ is supported on at most $d+1$ points of $\X$, and $\width(\widetilde P)\le1/(8d)$. Moreover, let $y\in\X$ satisfy
 \begin{equation*}
-  p_i(j)\deq\frac{a_i(j)}{\sum_k a_i(k)}\,,\qquad \widehat p_i(j)\deq\frac12 p_i(j)+\frac1{2M}\,.
+  y_i\notin\Bigl[\min_{x\in\supp\widetilde P}x_i,\,\max_{x\in\supp\widetilde P}x_i\Bigr]\qquad\text{for all }i\in[d]\,.
 \end{equation*}
-Let $X_i$ map the successive intervals of lengths $\widehat p_i(j)$ in rank coordinates linearly and increasingly to the physical cells $C_j$. Write $X(u)\deq(X_i(u_i))_{i=1}^d$ and
-\begin{equation}\label{eq:map}
-  G(u)\deq u+\frac12(f(X(u))-X(u))\,.
+Then the vector $s\deq\sgn(y-x)$ is the same for all $x\in\supp\widetilde P$, and
+\begin{equation}\label{eq:oneside}
+  s^\top\E_{X\sim\widetilde P}[F(X)-X]\le\delta\,.
+\end{equation}
+The algorithm solves $m=2^{16}d^4\Lambda^3$ linear programs, each with at most $2d(d+1)$ variables and $d+1$ equality constraints, and evaluates $F$ at most $2d(d+1)\,m$ times.
+\end{corollary}
+
+\begin{proof}[Proof of \cref{cor:oneside}]
+\noindent\textbf{Hypotheses of \cref{thm:inner}.}\enspace The extended map $F$ is $1$-Lipschitz on $\R^d$. Since $1-t_i=(1-h/(2d))^i$, we have $t_{i+1}-t_i=\frac h{2d}\,(1-t_i)$ and $1-t_{i+1}=\bigl(1-\frac h{2d}\bigr)(1-t_i)\ge\frac12\,(1-t_i)$. Hence
+\begin{equation*}
+  d\,(t_{i+1}-t_i)=\frac h2\,(1-t_i)\le h\,(1-t_{i+1})\,,
+\end{equation*}
+which is~\eqref{eq:schedule}. Also, $\beta\le1$ and $\zeta\le1/2$.
+
+\noindent\textbf{Expected fixed point.}\enspace Let $P$ be the output of \cref{alg:homotopy}. We have $mh=2d\Lambda$, so $d+mh\le3d\Lambda$ since $\Lambda\ge1$, and $1-t_m\le e^{-mh/(2d)}=e^{-\Lambda}\le\delta/(2d)$ since $2^\Lambda\ge2d/\delta$. By \cref{thm:inner} and $\norm{F(x)}\le d$,
+\begin{equation}\label{eq:cor-fp}
+  \norm{\E_{X\sim P}[F(X)-X]}\le2\zeta(d+mh)+(1-t_m)\,d\le\frac\delta2+\frac\delta2=\delta\,.
 \end{equation}
 
-\begin{procedure}{Algorithm 2. Fixed point by interval reweighting}
-\begin{enumerate}
-  \item Initialize $a_i(j)\deq 1$ for every axis and cell.
-  \item Repeat:
-  \begin{enumerate}
-    \item Construct $X$ and $G$ as in \eqref{eq:map}. Apply Algorithm 1 with $g=\gamma/(2M)$ and $\delta=\gamma\tau/32$ to obtain $P$.
-    \item For every $u\in\supp P$, form $x\deq X(u)$ and estimate $\norm{f(x)-x}$ to error at most $\tau/8$. If an estimate is at most $3\tau/4$, return a dyadic point within $\tau/16$ in $\ell_1$ of that $x$.
-    \item Let $J_i$ be the closed interval spanned by $X_i(u_i)$ over $u\in\supp P$. Double $a_i(j)$ for every cell $C_j\subseteq J_i$, for each $i=1,\ldots,d$.
-  \end{enumerate}
-\end{enumerate}
-\end{procedure}
+\noindent\textbf{Width.}\enspace From $2^\Lambda\ge2d/\delta$, we have $d\le d/\delta\le2^{\Lambda-1}$, and also $\Lambda\le2^{\Lambda-1}$. Hence
+\begin{equation*}
+  \frac{d+1}\zeta=\frac{12\,d(d+1)\Lambda}\delta\le24\,\Lambda\,d\cdot\frac d\delta\le3\cdot2^{3\Lambda}\le2^{5\Lambda}\,,
+\end{equation*}
+so $\ln((d+1)/\zeta)\le5\Lambda\ln2\le4\Lambda$. By~\eqref{eq:width},
+\begin{equation*}
+  \width(P)\le4h\cdot4\Lambda\cdot64\,d^2\Lambda+2\cdot2d\Lambda\cdot\frac1{64\,d^2\Lambda}=\frac{1024\,d^2\Lambda^2}{2^{15}d^3\Lambda^2}+\frac1{16d}=\frac3{32d}\le\frac1{8d}\,.
+\end{equation*}
+The map $\clip$ is non-decreasing and $1$-Lipschitz in every coordinate, so $\width(\widetilde P)\le\width(P)$.
+
+\noindent\textbf{One-sided guarantee.}\enspace Let $y$ be as in the statement. For every $i$, $y_i$ lies either above or below every $x_i$ with $x\in\supp\widetilde P$, so $s_i=\sgn(y_i-x_i)\in\{\pm1\}$ does not depend on $x$. Let $X\sim P$. Since $F(\clip X)=F(X)$,
+\begin{equation*}
+  s^\top\E[F(\clip X)-\clip X]=s^\top\E[F(X)-X]+\sum_{i=1}^d\E\bigl[s_i\,(X_i-(\clip X)_i)\bigr]\,.
+\end{equation*}
+The first term is at most $\delta$ by~\eqref{eq:cor-fp}. The sum is non-positive, since $s_i\,(x_i-(\clip x)_i)\le0$ for every $x\in\supp P$ and $i\in[d]$. Indeed, if $x_i<0$, then $(\clip x)_i=0$ lies in the range of $\supp\widetilde P$ on axis $i$, so $y_i\in[0,1]$ lies above this range, which gives $s_i=1$ and $s_i\,(x_i-(\clip x)_i)=x_i<0$. The case $x_i>1$ is symmetric, and otherwise $x_i=(\clip x)_i$. This proves~\eqref{eq:oneside}.
+
+\noindent\textbf{Counts.}\enspace We have $m=2d\Lambda/h=2^{16}d^4\Lambda^3$. Each linear program~\eqref{eq:lp} has one variable per point of $\widetilde S_{i+1}$, of which there are at most $2d(d+1)$, and its constraints use the values of $F$ at these points.
+\end{proof}
+
+\section{Outer algorithm}\label{sec:outer}
+We apply \cref{cor:oneside} in coordinatewise rank coordinates to identify intervals that contain the coordinates of the fixed point $v$. We then increase their weights. Let $M\deq\lceil8d/(\gamma\tau)\rceil$. Each axis is split into the $M$ closed cells $C_j\deq[(j-1)/M,j/M]$, $j\in[M]$, and the algorithm maintains a positive weight $a_i(j)$ for every axis $i\in[d]$ and cell $j\in[M]$. On axis $i$, the rank map $X_i$ maps an interval of length $\widehat p_i(j)$, which grows with the weight of $C_j$, affinely onto $C_j$. A cell of large weight is thus stretched in rank coordinates, so a distribution of small width in rank coordinates covers little weight on every axis.
+
+\begin{algorithm}[ht]
+\caption{\textsc{IntervalReweighting}$(f,\tau)$: fixed point by interval reweighting}\label{alg:outer}
+\begin{algorithmic}[1]
+\Require $(1-\gamma)$-Lipschitz map $f:\X\to\X$, tolerance $\tau\in(0,1]$
+\State $M\gets\lceil8d/(\gamma\tau)\rceil$, and $a_i(j)\gets1$ for all $i\in[d]$ and $j\in[M]$
+\Loop
+  \State for all $i\in[d]$ and $j\in[M]$, let
+  \begin{equation}\label{eq:rank-weights}
+    p_i(j)\deq\frac{a_i(j)}{\sum_{k=1}^Ma_i(k)}\,,\qquad\widehat p_i(j)\deq\frac12\,p_i(j)+\frac1{2M}\,,\qquad I_i(j)\deq\Bigl[\sum_{k<j}\widehat p_i(k),\,\sum_{k\le j}\widehat p_i(k)\Bigr]
+  \end{equation}
+  \State define $X_i:[0,1]\to[0,1]$ for $i\in[d]$, and $X,G:\X\to\X$, by
+  \begin{equation}\label{eq:rank}
+    X_i(u)\deq\frac{j-1}M+\frac{u-\sum_{k<j}\widehat p_i(k)}{M\,\widehat p_i(j)}\quad\text{for }u\in I_i(j)\,,\qquad X(u)\deq(X_i(u_i))_{i\in[d]}\,,
+  \end{equation}
+  \begin{equation}\label{eq:map}
+    G(u)\deq u+\frac12\,(f(X(u))-X(u))
+  \end{equation}
+  \State $\widetilde P\gets$ the law of $\clip U$ for $U$ distributed as the output of \cref{alg:homotopy} on $G$, with the parameters of \cref{cor:oneside} for $\delta=\gamma\tau/8$
+  \If{$\norm{f(X(u))-X(u)}\le\tau$ for some $u\in\supp\widetilde P$}
+    \State \Return $X(u)$
+  \EndIf
+  \For{$i\in[d]$}
+    \State $J_i\gets\bigl[\min_{u\in\supp\widetilde P}X_i(u_i),\,\max_{u\in\supp\widetilde P}X_i(u_i)\bigr]$
+    \State $a_i(j)\gets2a_i(j)$ for every $j\in[M]$ with $C_j\subseteq J_i$
+  \EndFor
+\EndLoop
+\end{algorithmic}
+\end{algorithm}
 
 \begin{proposition}\label{prop:outer}
-Algorithm 2 returns a point of residual at most $\tau$ after $O(d\log M)$ rounds. Its bit work and evaluations are polynomial in $d$, $1+\log(1/\gamma)$, and $1+\log(1/\tau)$.
+\Cref{alg:outer} returns a point $x$ with $\norm{f(x)-x}\le\tau$ after at most $2d\log_2M+1$ rounds. It evaluates $f$ at $\poly(d,1+\log(1/\gamma),1+\log(1/\tau))$ points, solves as many linear programs with $\poly(d)$ variables and constraints, and performs as many other arithmetic operations.
 \end{proposition}
 \begin{proof}
-\noindent\textbf{The change of coordinates.}\enspace Every slope of $X_i$ lies in $[1/M,2]$. If $u$ increases by $be_j$ and $X(u)$ increases by $ce_j$, then $b/M\le c\le2b$. By \eqref{eq:map}, the change of $G$ has $\ell_1$ norm at most
+\noindent\textbf{The change of coordinates.}\enspace Every slope of $X_i$ lies in $[1/M,2]$, since the slope on $I_i(j)$ is $1/(M\widehat p_i(j))$ and $1/(2M)\le\widehat p_i(j)\le1$. If $u$ increases by $be_i$ and $X(u)$ increases by $ce_i$, then $b/M\le c\le2b$. By \eqref{eq:map}, the change of $G$ has $\ell_1$ norm at most
 \begin{equation*}
   b-c/2+(1-\gamma)c/2=b-\gamma c/2\le(1-\gamma/(2M))b\,.
 \end{equation*}
-Changing one coordinate at a time gives the claimed global Lipschitz bound. Also $X_i(u_i)/2\le u_i$ and $(1-X_i(u_i))/2\le 1-u_i$, by the upper slope bound and the endpoints. Hence $G$ is cube-valued. Algorithm 1 applies with the stated gap.
+Changing one coordinate at a time shows that $G$ is $(1-\gamma/(2M))$-Lipschitz, and in particular an $\ell_1$-contraction. Also $X_i(u_i)/2\le u_i$ and $(1-X_i(u_i))/2\le 1-u_i$, by the upper slope bound and the endpoints. Hence $G$ is cube-valued. Thus \cref{cor:oneside} applies to $G$.
 
-\noindent\textbf{Progress on a failed round.}\enspace Fix any cell $C_i^*$ containing $v_i$ on axis $i$. Every $y\in\prod_i C_i^*$ satisfies $\norm{y-v}\le d/M\le\gamma\tau/32$. Failure gives $\norm{f(x)-x}>\tau/2$ and thus $\norm{x-v}>\tau/4$ at every tested point. Suppose no $C_i^*$ is contained in $J_i$. Choose $y_i\in C_i^*\setminus J_i$ for every $i$. Since $X_i$ is strictly increasing, $s\deq\sgn(y-x)$ is constant across the tested points and equals $\sgn(X^{-1}(y)-u)$. We have
+\noindent\textbf{Progress on a failed round.}\enspace Fix any cell $C_i^*$ containing $v_i$ on axis $i$. Every $y\in\prod_i C_i^*$ satisfies $\norm{y-v}\le d/M\le\gamma\tau/8$. If the round does not return, then every tested point $x=X(u)$, $u\in\supp\widetilde P$, satisfies $\norm{f(x)-x}>\tau$, and hence $\norm{x-v}>\tau/2$, since $\norm{f(x)-x}\le\norm{f(x)-f(v)}+\norm{v-x}\le2\norm{x-v}$. Suppose no $C_i^*$ is contained in $J_i$. Choose $y_i\in C_i^*\setminus J_i$ for every $i$. Since $X_i$ is strictly increasing, $s\deq\sgn(y-x)$ is constant across the tested points and equals $\sgn(X^{-1}(y)-u)$. By $f(v)=v$, the Lipschitz bound and the triangle inequality,
 \begin{align*}
   s^\top(f(x)-x)
   &=\norm{y-x}+s^\top(f(x)-v)+s^\top(v-y)\\
-  &\ge\gamma\norm{x-v}-2\norm{y-v}>\gamma\tau/8\,.
+  &\ge\gamma\norm{x-v}-2\norm{y-v}>\frac{\gamma\tau}2-\frac{\gamma\tau}4=\frac{\gamma\tau}4\,.
 \end{align*}
-By \eqref{eq:map}, this implies $s^\top\E_P[G(U)-U]>\gamma\tau/16$, contradicting \eqref{eq:oneside}. Thus at least one true cell $C_i^*$ is doubled.
+By \eqref{eq:map}, $s^\top(G(u)-u)=\frac12\,s^\top(f(x)-x)>\gamma\tau/8$ for every $u\in\supp\widetilde P$, so $s^\top\E_{U\sim\widetilde P}[G(U)-U]>\gamma\tau/8$. The point $X^{-1}(y)$ lies outside the range of $\supp\widetilde P$ on every axis, so this contradicts~\eqref{eq:oneside} with $\delta=\gamma\tau/8$. Thus at least one true cell $C_i^*$ is doubled.
 
-\noindent\textbf{Number of rounds.}\enspace Let $q_i$ be the total normalized weight $p_i$ of the cells doubled on axis $i$. Every such cell has its entire rank interval inside the coordinate span of $P$. Since $p_i(j)\le2\widehat p_i(j)$, \eqref{eq:width} implies $\sum_i q_i\le1/4$. Let $j_i^*$ denote the index of $C_i^*$ and define $\Psi\deq\prod_i p_i(j_i^*)$. Initially $\Psi=M^{-d}$ and always $\Psi\le1$. On a failed round,
+\noindent\textbf{Number of rounds.}\enspace Let $q_i\deq\sum_{j:C_j\subseteq J_i}p_i(j)$ be the total normalized weight of the cells doubled on axis $i$. Every such cell has its rank interval $I_i(j)$ inside the coordinate span of $\supp\widetilde P$, which has length at most $\width(\widetilde P)\le1/(8d)$. Since $p_i(j)\le2\widehat p_i(j)$, we get $q_i\le1/(4d)$, and hence $\sum_iq_i\le1/4$. Let $j_i^*$ denote the index of $C_i^*$ and define $\Psi\deq\prod_i p_i(j_i^*)$. Initially $\Psi=M^{-d}$ and always $\Psi\le1$. On a failed round, the normalizing sum on axis $i$ grows by the factor $1+q_i$, and $a_i(j_i^*)$ doubles for at least one $i$, so
 \begin{equation*}
   \frac{\Psi'}{\Psi}\ge\frac{2}{\prod_i(1+q_i)}\ge 2e^{-1/4}>\sqrt{2}\,.
 \end{equation*}
-There are at most $2d\log_2 M$ failures. On acceptance, the unrounded point has residual at most $7\tau/8$. The dyadic rounding increases the residual by at most $2(\tau/16)$ by non-expansiveness, proving correctness.
+There are at most $2d\log_2 M$ failures. On acceptance, the returned point has residual at most $\tau$ by the test.
 
-\noindent\textbf{Computational cost.}\enspace The grid need not be enumerated. On each axis the doubled cells form a consecutive range of indices. After $t$ rounds there are at most $2t+1$ constant-weight runs, each stored by its endpoints and its weight, which is a power of two at most $2^t$. Their weighted cumulative counts compute $X_i$ and the next range in polynomial bit time. Rank inputs are dyadic, and the physical images are rational of polynomial bit length. To evaluate $G$ or test $f$ at such images, round the physical query to a dyadic point at sufficiently high precision, using the Lipschitz bound to absorb this error in the requested tolerance. Exact rational images are used to update the cell weights. The gap and balance tolerance in each inner call have logarithmic inverse polynomial in the outer parameters. The cost bound of \cref{lem:inner} now proves the proposition.
+\noindent\textbf{Counts.}\enspace Each round runs \cref{alg:homotopy} once, and every evaluation of $G$ is one evaluation of $f$. It then evaluates $f$ at most $d+1$ more times. Since $\log(1/\delta)$ and $\log M$ are $O(\log d+\log(1/\gamma)+\log(1/\tau))$, \cref{cor:oneside} gives the claimed counts of evaluations and linear programs. The cells need not be enumerated: on each axis, the doubled cells form a consecutive range of indices, so after $k$ rounds the weights $a_i(\cdot)$ are constant on at most $2k+1$ runs of consecutive cells, and the other steps of a round take $\poly(d,k)$ arithmetic operations.
 \end{proof}
 
-\Cref{thm:main} follows from \cref{prop:outer} and the discounting reduction in Section 1.
+\Cref{thm:main} follows from \cref{prop:outer} and the discounting reduction in \cref{sec:prelim}.
+
+\bibliographystyle{alpha}
+\bibliography{main}
 
 \end{document}

@@ -1,0 +1,112 @@
+% ===========================================================================
+% macros.tex: packages, environments and macros for main.tex (\input in the preamble).
+%   * General macros are copied from the Sparse-CCE paper (Sparse-CCE/main.tex), so that
+%     both papers use the same commands. \norm takes an optional exponent:
+%     \norm{v} = ||v||_1 and \norm[p]{v} = ||v||_p.
+%   * The player notation of Sparse-CCE (\x, \y, \X, \Y, \UX, \UY) is listed but commented
+%     out, since \X is the cube [0,1]^d in this paper.
+%   * Macros specific to this paper are at the end.
+%   * \gedit, \gptcomment, \gcomment mark AI edits (strip the marks when accepted).
+% ===========================================================================
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,bbm,microtype}
+\usepackage[margin=1in,marginparwidth=0.85in]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[numbers,sort]{natbib}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage[textsize=scriptsize]{todonotes}
+\usepackage[
+    colorlinks=true,
+    linkcolor=BrickRed,
+    citecolor=PineGreen,
+    urlcolor=MidnightBlue
+]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+\usepackage{thmtools} % restatable
+\makeatletter
+\def\theHALG@line{\thealgorithm.\arabic{ALG@line}}  % distinct hyperref anchors for algorithm lines
+\makeatother
+
+% ---------------------------------------------------------------------------
+% Theorem environments (as in Sparse-CCE)
+% ---------------------------------------------------------------------------
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{example}[lemma]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\theoremstyle{plain}
+
+\crefname{assumption}{Assumption}{Assumptions}
+\crefname{algorithm}{Algorithm}{Algorithms}
+\crefname{figure}{Figure}{Figures}
+
+% ---------------------------------------------------------------------------
+% Markup for AI edits
+% ---------------------------------------------------------------------------
+\providecommand{\mathcolor}[2]{{\color{#1}#2}}
+\newcommand{\gedit}[1]{\ifmmode\expandafter\geditmath\else\expandafter\gedittext\fi{#1}}
+\newcommand{\geditmath}[1]{\mathcolor{blue}{#1}}  % keeps math spacing
+\newcommand{\gedittext}[1]{{\color{blue}#1}}
+\newcommand{\gptcomment}[1]{\todo[color=blue!15]{GPT: #1}}
+\newcommand{\gcomment}[1]{\todo[color=blue!10]{#1}}
+\pdfstringdefDisableCommands{\def\gedit#1{#1}}
+
+% ---------------------------------------------------------------------------
+% General macros (from Sparse-CCE)
+% ---------------------------------------------------------------------------
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Reg}{\operatorname{Reg}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\norm}[2][1]{\left\lVert#2\right\rVert_{#1}}   % \norm{v}: l1 norm; \norm[p]{v}: lp norm
+\newcommand{\nrm}[1]{\left\lVert#1\right\rVert_2}
+
+\newcommand{\indicator}{\mathbbm{1}}
+\newcommand{\iter}[1]{^{(#1)}}
+\makeatletter
+\DeclareRobustCommand{\ind}{\@ifnextchar\bgroup{\iter}{\indicator}}  % \ind{t} = ^{(t)}, \ind = indicator
+\makeatother
+
+\newcommand{\unif}{\mathrm{unif}}
+\newcommand{\enc}{\operatorname{enc}}
+\newcommand{\nat}{\operatorname{nat}}
+\newcommand{\gain}{\operatorname{gain}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\rank}{\operatorname{rank}}
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\Ram}{\operatorname{Ram}}
+\newcommand{\twr}{\operatorname{twr}}
+\newcommand{\CCEGap}{\operatorname{CCEGap}}
+\newcommand{\CEGap}{\operatorname{CEGap}}
+\newcommand{\poly}{\operatorname{poly}}
+
+% Player notation of Sparse-CCE (not loaded: \X is the cube here)
+% \newcommand{\x}{p_1}
+% \newcommand{\y}{p_2}
+% \newcommand{\X}{\mathcal{P}_1}
+% \newcommand{\Y}{\mathcal{P}_2}
+% \newcommand{\UX}{U_1}
+% \newcommand{\UY}{U_2}
+
+% ---------------------------------------------------------------------------
+% Macros of this paper
+% ---------------------------------------------------------------------------
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\deq}{\coloneqq}
+\newcommand{\X}{[0,1]^d}            % the cube
+\newcommand{\dirac}{\delta}         % point mass: \dirac_{x}
+\DeclareMathOperator{\clip}{clip}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\width}{width}
