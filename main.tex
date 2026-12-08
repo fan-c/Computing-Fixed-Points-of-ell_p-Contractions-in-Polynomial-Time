@@ -25,6 +25,7 @@
 We give a deterministic polynomial-time algorithm for computing approximate fixed points of non-expansive maps on the cube in the Manhattan norm. The inner algorithm computes a concentrated distribution with approximately zero mean residual by solving a feasibility LP over signed coordinate shifts and sparsifying the distribution. The outer algorithm uses multiplicative weights on one-dimensional intervals to locate a fixed point.
 \end{abstract}
 
+
  While the complexity of computing a fixed point of a general smooth function is known to be PPAD-hard, the complexity of computing fixed points of contractive maps has long been an open question. In particular, recent breakthroughs (to do cite on paper) provide algorithms with polynomial query complexity of computing fixed points of $\ell_p$ contraction, drawing a sharp contrast between fixed points of projective maps and other PPAD-hard (or CLS-hard) problems, where exponential lower bounds are known.  Recent work by ... and OpenAI provides alg for computing fixed point of $\ell_p$-contraction for even $p$ and $p=\infty$, respectively. Separately, recent work by blah blah blah give poly-time alg for the ARRIVAL problem, which is known can be reduced to $\ell_1$-contraction.  these advancements gives hope of a general polynomial-time algorithm for any LP contraction. In this work, we show that we provide a polynomial-time algorithm for the case p = 1, taking the first steps towards the general this goal. 
 
  \newcommand{\X}{[0,1]^d}
@@ -53,17 +54,18 @@ For a map $G:\R^d\to \R^d$ and a distribution $P$ over $\R^d$, we say $P$ is an 
 \end{equation}
 Further, we define the \emph{width} of $P$ as
 \begin{equation}
-    \width(P)\deq \max_{i\in d} \left(\max_{z\in\supp P}z_i-\min_{z\in\supp P}z_i\right).
+    \width(P)\deq \max_{i\in [d]} \left(\max_{x\in\supp P}x_i-\min_{x\in\supp P}x_i\right).
 \end{equation}
 
-In the following, we extend $F$ to a map from $\R^d$ to $\X\subseteq \R^d$ by setting $F(x)=F(\clip x)$ for $x\not\in \X$, and we consider the homotopy $G_i(x)=t_t\cdot G(x)$ with an appropriately chosen sequence $0=t_0<t_1<\cdots<t_m\leq 1$. Note that the map $G_i$ is $t_i$-Lipschitz. Our algorithm will compute an expected $\eps$-fixed point of $G_i$ for $i=0,1,\cdots$, starting from $P_0=\derac_{0}$, while guaranteeing that every such distribution has small width. Importantly, for any $i\geq 0$, $P_i$ is an expected $\eps_i$-fixed point for $G_{i+1}$ with $\eps_i=d(t_{i+1}-t_i)$.
+In the following, we extend $F$ to a map from $\R^d$ to $\X\subseteq \R^d$ by setting $F(x)=F(\clip x)$ for $x\not\in \X$, and we consider the homotopy $G_i(x)=t_t\cdot F(x)$ with an appropriately chosen sequence $0=t_0<t_1<\cdots<t_m\leq 1$. Note that the map $G_i$ is $t_i$-Lipschitz. Our algorithm will compute an expected $\eps$-fixed point of $G_i$ for $i=0,1,\cdots$, starting from $P_0=\derac_{0}$, while guaranteeing that every such distribution has small width. Importantly, for any $i\geq 0$, $P_i$ is an expected $\eps_i$-fixed point for $G_{i+1}$ with $\eps_i=d(t_{i+1}-t_i)$.
 
 \begin{lemma}\label{lem:inner}
-Suppose $G:[0,1]^d\to[0,1]^d$ is contractive in $\ell_1$, where $0<g\le 1/2$. For $0<\delta\le 1$, one can compute a distribution $P$ on at most $d+1$ dyadic points in $[0,1]^d$ such that
+Suppose $G:[0,1]^d\to[0,1]^d$ is contractive in $\ell_1$, where $0<g\le 1/2$. For $0<\delta\le 1$, one can compute a distribution $P$ on at most $d+1$ dyadic points in $[0,1]^d$ such that [TODO: use $X$ and $x$ instead of $z$]
 \begin{equation}
   \sum_{i=1}^d\left(\max_{z\in\supp P}z_i-\min_{z\in\supp P}z_i\right)\le\frac18\,.
   \label{eq:width}
 \end{equation}
+[The alg works for a general expected fixed point, but on the following restricted versions, you have to update it. Also, the current parameter choice is a little bit messy, so you just need to state in your lemma statement that when the sequence ti satisfies certain conditions (and also taking h, the step size, as the input, they are satisfying some conditions), then this process is going to produce an expected fixed point for the final map. Also, this has to be a sermon, not just a letter. ]
 For any $y\in[0,1]^d$ outside the closed coordinate range of $P$ on every axis, let $s\deq\sgn(y-z)$, which is the same for all $z\in\supp P$. Then
 \begin{equation}
   s^\top\E_{Z\sim P}[G(Z)-Z]\le\delta\,.
