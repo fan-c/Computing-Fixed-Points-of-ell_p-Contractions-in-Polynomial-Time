@@ -61,17 +61,18 @@ Our algorithm computes an expected $\eps$-fixed point $P_k$ of $G_k$ for $k=0,1,
 \begin{algorithm}[ht]
 \caption{\textsc{Homotopy}: computing expected fixed point with small width}\label{alg:homotopy}
 \begin{algorithmic}[1]
-\Require $1$-Lipschitz map $G:\R^d\to\X$, step size $h>0$, schedule $0=\lambda_0<\lambda_1<\cdots<\lambda_K<1$, potential parameter $\eta>0$, target accuracy $\eps\in(0,1]$
+\Require $1$-Lipschitz map $G:\R^d\to\X$, target error $\eps\in(0,1]$ and width $W>0$.
+\State Set the stepsize $h>0$, schedule $0=\lambda_0<\lambda_1<\cdots<\lambda_K<1$, parameters $\zeta, \eta>0$ as in ... 
 \State Initialize $S_0^*\gets\{0\}$, $P_0\gets\dirac_0$
 \For{$k=0,1,\ldots,K-1$}
   \State $S_{k}\gets S_k^*+\{\pm he_1,\ldots,\pm he_d\}$ as in~\eqref{eq:enlarge}, and set
 \begin{equation}\label{eq:polytope}
   \cQ_k\deq\bigl\{Q\in\Delta(S_k):\E_{X\sim Q}[G_{k+1}(X)-X]=0\bigr\}\,.
 \end{equation}
-  \State $P_{i+1}\gets$ a basic optimal solution of the linear program $\min_{Q\in\cQ_i}\ L_i(Q)$ with loss $L_i$ as in~\eqref{eq:linear-objective}
+  \State $P_{k+1}\gets$ a basic optimal solution of the linear program $\min_{Q\in\cQ_k}\ L_k(Q)$ with loss $L_k$ as in~\eqref{eq:linear-objective}\label{line:lp}
   \State $S_{k+1}^*\gets\supp P_{k+1}$
 \EndFor
-\State $P\gets$ the law $P_K$ conditioned on $\{x\in S_K^*:P_K(x)\ge\zeta\}$ ($\zeta$ is defined in~\eqref{eq:zeta})
+\State $P\gets$ the law $P_K$ conditioned on $\{x\in S_K^*:P_K(x)\ge\zeta\}$ ($\zeta$ is defined in~\eqref{eq:zeta})\label{line:truncate}
 \State $I[j]\gets [\min_{x\in\supp P}x[j], \max_{x\in\supp P}x[j]]$ for every $j\in[d]$
 \State \Return $P$ and $I=(I[1],\cdots,I[d])$.
 \end{algorithmic}
@@ -121,7 +122,7 @@ Then $r(e)=r(0)-he+\xi(e)$, where $\xi(e)\deq\E_{X\sim P_k}[G_{k+1}(X+he)-G_{k+1
 \begin{equation}\label{eq:potential}
   \Phi(Q)\deq\sum_{j=1}^d\sum_{\sigma\in\{-1,1\}}\ln\E_{X\sim Q}\exp(\sigma\cdot \eta X[j])\,,
 \end{equation}
-where $\eta>0$ is a parameter. This potential is concave in $Q$ and therefore hard to minimize. Instead, we consider the following surrogate loss:
+where $\eta>0$ is a parameter, chosen in~\eqref{eq:zeta} below. This potential is concave in $Q$ and therefore hard to minimize. Instead, we consider the following surrogate loss:
 \begin{equation}\label{eq:linear-objective}
   L_{k}(Q)\deq -2d+\sum_{j=1}^d\sum_{\sigma\in\{-1,1\}}\frac{\E_{X\sim Q}\exp(\sigma\eta X[j])}{\E_{X\sim P_k}\exp(\sigma\eta X[j])}\,.
 \end{equation}
@@ -139,61 +140,52 @@ The resulting problem $\min_{Q\in\cQ_k}L_k(Q)$ is a linear program, and its basi
 \end{equation}
 where the second equality uses the independence of $X$ and $E$, the third uses $\sum_j(\pi(+e_j)+\pi(-e_j))=1$, and the inequality uses $e^y+e^{-y}-2\le2y^2$ for $\lvert y\rvert\le1$. 
 
-As $P_{k+1}$ is chosen to be a basic optimal solution of $\min_{Q\in\cQ_k} L_k(Q)$, it must be supported on $d+1$ points, and $L_k(P_{k+1})\leq L_k(Q_k)\leq 2(\lambda h)^2$. Therefore, $\Phi(P_{k+1})-\Phi(P_k)\leq 2(\lambda h)^2$.
+As $P_{k+1}$ is chosen to be a basic optimal solution of $\min_{Q\in\cQ_k} L_k(Q)$, it is a vertex of $\cQ_k$, so it is supported on at most $d+1$ points, and $L_k(P_{k+1})\leq L_k(Q_k)\leq 2(\eta h)^2$. Therefore, by~\eqref{eq:linearization}, $\Phi(P_{k+1})-\Phi(P_k)\leq 2(\eta h)^2$.
 
-\paragraph{Truncation.} At step $K$, telescoping gives $\Phi(P_K)\leq \Phi(P_0)+2K(\lambda h)^2=2K(\lambda h)^2$. This allows us to argue that $X\sim P_K$ must belong to a small box with \emph{high probability}. Therefore, to produce a distribution with low width, we can simply truncate $P_K$ to $P$ as in Line .... To see how this work, we define
+\paragraph{Truncation.} At step $K$, telescoping gives $\Phi(P_K)\leq \Phi(P_0)+2K(\eta h)^2=2K(\eta h)^2$. This allows us to argue that $X\sim P_K$ must belong to a small box with \emph{high probability}. Therefore, to produce a distribution with low width, we can simply truncate $P_K$ to $P$ as in Line~\ref{line:truncate} of \cref{alg:homotopy}. To see how this works, we define
 \begin{equation}
-  x_-[j]=\min_{x\in\supp P}x[j], \qquad x_+[j]=\max_{x\in\supp P}x[j],
+  x_-[j]\deq\min_{x\in\supp P}x[j], \qquad x_+[j]\deq\max_{x\in\supp P}x[j],
 \end{equation}
-and then by $P_K(x_-[j])\geq \zeta, P_K(x_+[j])\geq \zeta$, we may argue
+and then, since every point of $\supp P$ has $P_K$-probability at least $\zeta$, we may argue
 \begin{equation*}
-  2K(\eta h)^2\ge\Phi(P_K)\ge \sum_{j=1}^d \brk*{\ln\bigl(\zeta\,e^{\eta x^+[j]}\bigr)+\ln\bigl(\zeta\,e^{-\eta x^-[j]}\bigr)}=\eta\sum_{j=1}^d \,(x_+[j]-x_-[j])-2d\ln\frac1\zeta\,.
+  2K(\eta h)^2\ge\Phi(P_K)\ge \sum_{j=1}^d \brk*{\ln\bigl(\zeta\,e^{\eta x_+[j]}\bigr)+\ln\bigl(\zeta\,e^{-\eta x_-[j]}\bigr)}=\eta\sum_{j=1}^d \,(x_+[j]-x_-[j])-2d\ln\frac1\zeta\,.
 \end{equation*}
 Therefore, this implies
 \begin{equation}\label{eq:up-width}
-  \sum_{j=1}^d \,(x_+[j]-x_-[j])\leq \frac{2d\ln\frac1\zeta}{\eta}+2K\eta h^2\,.
+  \width(P)=\sum_{j=1}^d \,(x_+[j]-x_-[j])\leq \frac{2d\ln\frac1\zeta}{\eta}+2K\eta h^2\,.
 \end{equation}
 Further, the truncation step only throws away at most $(d+1)\zeta$ probability mass from $P_K$. Thus, to ensure the thrown mass is small and to minimize the RHS of \eqref{eq:up-width}, we may choose
 \begin{equation}\label{eq:zeta}
-  \eta\deq..., \zeta\deq\frac{\eps}{2(d+1)(d+Kh)}\,,
+  \zeta\deq\frac{\eps}{2(d+1)(d+Kh)}\,,\qquad\eta\deq\frac1h\sqrt{\frac{d\ln(1/\zeta)}{K}}\,,
 \end{equation}
-where $\eps\in(0,1]$ is the target accuracy. 
+where $\eps\in(0,1]$ is the target accuracy. With this choice, $\eta h\le1$ holds as long as $K\ge d\ln(1/\zeta)$. Further, to ensure the condition ... of Lemma~\ref{lem:feasible}, we choose the schedule as 
+\begin{equation}\label{eq:schedule}
+  \lambda_k\deq1-\Bigl(1-\frac h{2d}\Bigr)^k\,.
+\end{equation}
+% Note that $P_K$ is an expected $(1-\lambda_K)d$-fixed point of $G$, and therefore $Kh\geq ...$ ensuring that $P$ is an $\eps$ expected
+Collecting the arguments above and upper bounding the error of $P$ gives the following theorem.
 
 % [TODO:  use the algorithm box following a similar paper in game theory (see attached). ]
 
 \begin{theorem}[Concentrated expected fixed point]\label{thm:inner}
-Let $G:\R^d\to\X$ be $1$-Lipschitz. Suppose that the step size $h>0$ and the schedule $0=\lambda_0<\lambda_1<\cdots<\lambda_K<1$ satisfy
-\begin{equation}\label{eq:schedule}
-  d\,(\lambda_{k+1}-\lambda_k)\le h\,(1-\lambda_{k+1})\qquad\text{for }0\le k<K\,.
+Let $G:\R^d\to\X$ be $1$-Lipschitz, $\eps\in(0,1]$, and $W>0$. Suppose that the step size $h>0$ and rounds $K$ are chosen as 
+\begin{equation}\label{eq:steps}
+  ...
 \end{equation}
-Let $\eta>0$ satisfy $\eta h\le1$, and let $\eps\in(0,1]$, so that $\zeta$ in~\eqref{eq:zeta} lies in $(0,\frac{1}{2(d+1)}]$ [todo: choose $\zeta$ according to input target $\eps$]. Then every step of \cref{alg:homotopy} is well defined, and \cref{alg:homotopy} returns a distribution $P$ supported on at most $d+1$ points of $h\Z^d$ that is an expected $\eps$-fixed point of the final map $G_K=\lambda_KG$, and such that
-[TODO: use $X$ and $x$ instead of $z$]
+Then \cref{alg:homotopy} returns a distribution $P$ supported on at most $d+1$ points with its support box $I$, so that $P$ is an expected $\eps$-fixed point of $G$, and such that
 \begin{equation}\label{eq:width}
-  \width(P)\le\frac{2\ln(1/\zeta)}{\eta}+2K\eta h^2\,.
+  \width(P)=\sum_{j=1}^d \lvert I[j]\rvert \le W\,.
 \end{equation}
 % [The alg works for a general expected fixed point, but on the following restricted versions, you have to update it. Also, the current parameter choice is a little bit messy, so you just need to state in your lemma statement that when the sequence ti satisfies certain conditions (and also taking h, the step size, as the input, they are satisfying some conditions), then this process is going to produce an expected fixed point for the final map. Also, this has to be a sermon, not just a letter. ]
 \end{theorem}
 
 \begin{proof}[Proof of \cref{thm:inner}]
-We show by induction on $k$ that $P_k$ is an expected fixed point of $G_k$, that $\lvert S_k^*\rvert\le d+1$, that every $x\in S_k^*$ satisfies $x\in h\Z^d$ and $\norm{x}\le kh$, and that $\Phi(P_k)\le2k(\eta h)^2$. This holds for $P_0=\dirac_0$, since $G_0=0$ and $\Phi(\dirac_0)=0$. Fix $k<K$.
+Since $K\ge d\ln(1/\zeta)$, the choice~\eqref{eq:zeta} gives $\eta h\le1$. By induction on $k$, using \cref{lem:feasible}, \eqref{eq:shift-objective} and~\eqref{eq:linearization} as explained above, every $P_k$ is an expected fixed point of $G_k$ supported on at most $d+1$ points of $h\Z^d$, all of norm at most $kh$, and $\Phi(P_K)\le2K(\eta h)^2$. Hence~\eqref{eq:up-width} holds, and its RHS equals the bound in~\eqref{eq:width}.
 
-\noindent\textbf{Induction step.}\enspace By~\eqref{eq:schedule} and the induction hypothesis, \cref{lem:feasible} applies, and~\eqref{eq:shift-objective} gives $L_k(Q_k)\le2(\eta h)^2$. As shown after~\eqref{eq:shift-objective}, a vertex $P_{k+1}$ of $\cQ_k$ with $L_k(P_{k+1})\le2(\eta h)^2$ exists. As a vertex of $\cQ_k$, it is an expected fixed point of $G_{k+1}$ supported on at most $d+1$ points of $S_k$, which belong to $h\Z^d$ and have norm at most $(k+1)h$. By~\eqref{eq:linearization},
+It remains to bound the residual of $P$. The removed mass $w$ satisfies $w\le(d+1)\zeta=\eps/(2(d+Kh))\le1/2$, every $x\in S_K^*$ satisfies $\norm{\lambda_KG(x)-x}\le d+Kh$, and $\E_{X\sim P_K}[\lambda_KG(X)-X]=0$. Hence
 \begin{equation*}
-  \Phi(P_{k+1})\le\Phi(P_k)+L_k(P_{k+1})\le\Phi(P_k)+2(\eta h)^2\,.
+  \norm{\E_{X\sim P}[\lambda_KG(X)-X]}=\frac1{1-w}\,\Bigl\lVert\sum_{x:P_K(x)<\zeta}P_K(x)\,(\lambda_KG(x)-x)\Bigr\rVert_1\le2w\,(d+Kh)\le\eps\,.\qedhere
 \end{equation*}
-This completes the induction.
-
-\noindent\textbf{Width.}\enspace For $j\in[d]$, let $\Phi_j(Q)\deq\ln\E_{X\sim Q}e^{\eta X[j]}+\ln\E_{X\sim Q}e^{-\eta X[j]}$, so that $\Phi=\sum_j\Phi_j$. By the Cauchy--Schwarz inequality, $1=\bigl(\E\,e^{\eta X[j]/2}e^{-\eta X[j]/2}\bigr)^2\le\E\,e^{\eta X[j]}\,\E\,e^{-\eta X[j]}$, so $\Phi_j\ge0$, and hence $\Phi_j(P_K)\le\Phi(P_K)\le2K(\eta h)^2$. Every $x\in\supp P$ satisfies $P_K(x)\ge\zeta$. For $j\in[d]$, let $x^+,x^-\in\supp P$ maximize and minimize the coordinate $x[j]$. Then
-\begin{equation*}
-  2K(\eta h)^2\ge\Phi_j(P_K)\ge\ln\bigl(\zeta\,e^{\eta x^+[j]}\bigr)+\ln\bigl(\zeta\,e^{-\eta x^-[j]}\bigr)=\eta\,(x^+[j]-x^-[j])-2\ln\frac1\zeta\,.
-\end{equation*}
-Dividing by $\eta$ gives $x^+[j]-x^-[j]\le2K\eta h^2+2\ln(1/\zeta)/\eta$ for every $j$, which is~\eqref{eq:width}.
-
-\noindent\textbf{Truncation.}\enspace Since $P_K$ is supported on at most $d+1$ points, the removed mass $w$ satisfies $w\le(d+1)\zeta=\eps/(2(d+Kh))\le1/2$. Every $x\in S_K^*$ satisfies $\norm{\lambda_KG(x)-x}\le d+Kh$. Since $\E_{X\sim P_K}[\lambda_KG(X)-X]=0$,
-\begin{align*}
-  \norm{\E_{X\sim P}[\lambda_KG(X)-X]}&=\frac1{1-w}\,\Bigl\lVert\sum_{x:P_K(x)<\zeta}P_K(x)\,(\lambda_KG(x)-x)\Bigr\rVert_1\\
-  &\le\frac w{1-w}\,(d+Kh)\le2w\,(d+Kh)\le\eps\,.\qedhere
-\end{align*}
 \end{proof}
 
 \section{Outer algorithm}\label{sec:outer}
@@ -205,10 +197,13 @@ Throughout this section, $f:\X\to\X$ is $(1-\gamma)$-Lipschitz for a known $\gam
 \begin{lemma}[One-sided guarantee]\label{lem:config}
 Let $G:\X\to\X$ be $1$-Lipschitz, extended to $\R^d$ as in \cref{sec:prelim}, and let $0<\delta\le1$. Run \cref{alg:homotopy} on $G$ with
 \begin{gather*}
-  \Lambda\deq\lceil\log_2(2d/\delta)\rceil\,,\qquad h\deq\frac1{2^{13}d^3\Lambda^2}\,,\qquad K\deq\frac{2d\Lambda}h\,,\\
-  \lambda_k\deq1-\Bigl(1-\frac h{2d}\Bigr)^k\,,\qquad\eta\deq128\,d\Lambda\,,\qquad\eps\deq\frac\delta2\,,
+  \Lambda\deq\lceil\log_2(2d/\delta)\rceil\,,\qquad h\deq\frac1{2^{13}d^2\Lambda^2}\,,\qquad K\deq\frac{2d\Lambda}h\,,\\
+  \lambda_k\deq1-\Bigl(1-\frac h{2d}\Bigr)^k\,,\qquad\eps\deq\frac\delta2\,,
 \end{gather*}
-and let $U\deq\{\clip x:x\in\supp P\}$ for its output $(P,I)$. Then $\lvert U\rvert\le d+1$, and $\max_{u,u'\in U}\lvert u[j]-u'[j]\rvert\le1/(8d)$ for every $j\in[d]$. Moreover, let $y\in\X$ satisfy
+and let $U\deq\{\clip x:x\in\supp P\}$ for its output $(P,I)$. Then $\lvert U\rvert\le d+1$, and
+\begin{equation}\label{eq:U-width}
+  \sum_{j=1}^d\Bigl(\max_{u\in U}u[j]-\min_{u\in U}u[j]\Bigr)\le\frac18\,.
+\end{equation} Moreover, let $y\in\X$ satisfy
 \begin{equation*}
   y[j]\notin\Bigl[\min_{u\in U}u[j],\,\max_{u\in U}u[j]\Bigr]\qquad\text{for all }j\in[d]\,.
 \end{equation*}
@@ -216,7 +211,7 @@ Then the vector $s\deq\sgn(y-u)$ is the same for all $u\in U$, and
 \begin{equation}\label{eq:oneside}
   \min_{u\in U}\,s^\top(G(u)-u)\le\delta\,.
 \end{equation}
-The algorithm solves $K=2^{14}d^4\Lambda^3$ linear programs, each with at most $2d(d+1)$ variables and $d+1$ equality constraints, and evaluates $G$ at most $2d(d+1)\,K$ times.
+The algorithm solves $K=2^{14}d^3\Lambda^3$ linear programs, each with at most $2d(d+1)$ variables and $d+1$ equality constraints, and evaluates $G$ at most $2d(d+1)\,K$ times.
 \end{lemma}
 
 \begin{proof}
@@ -224,7 +219,7 @@ The algorithm solves $K=2^{14}d^4\Lambda^3$ linear programs, each with at most $
 \begin{equation*}
   d\,(\lambda_{k+1}-\lambda_k)=\frac h2\,(1-\lambda_k)\le h\,(1-\lambda_{k+1})\,,
 \end{equation*}
-which is~\eqref{eq:schedule}. Also, $\eta h=1/(64d^2\Lambda)\le1$ and $\eps\le1$.
+which is~\eqref{eq:schedule}. Also, $\eps\le1$.
 
 \noindent\textbf{Expected fixed point.}\enspace We have $Kh=2d\Lambda$, and $1-\lambda_K\le e^{-Kh/(2d)}=e^{-\Lambda}\le\delta/(2d)$ since $2^\Lambda\ge2d/\delta$. By \cref{thm:inner} and $\norm{G(x)}\le d$,
 \begin{equation}\label{eq:cor-fp}
@@ -235,11 +230,11 @@ which is~\eqref{eq:schedule}. Also, $\eta h=1/(64d^2\Lambda)\le1$ and $\eps\le1$
 \begin{equation*}
   \frac1\zeta\le24\,\Lambda\,d\cdot\frac d\delta\le3\cdot2^{3\Lambda}\le2^{5\Lambda}\,,
 \end{equation*}
-so $\ln(1/\zeta)\le5\Lambda\ln2\le4\Lambda$. By~\eqref{eq:width} and $\eta h=1/(64d^2\Lambda)$,
+so $\ln(1/\zeta)\le5\Lambda\ln2\le4\Lambda$. In particular, $K=2^{14}d^3\Lambda^3\ge d\ln(1/\zeta)$. By~\eqref{eq:width} and $Kh=2d\Lambda$,
 \begin{equation*}
-  \width(P)\le\frac{8\Lambda}{128\,d\Lambda}+2\,(Kh)(\eta h)=\frac1{16d}+\frac{4d\Lambda}{64\,d^2\Lambda}=\frac1{8d}\,.
+  \width(P)\le4h\sqrt{dK\ln(1/\zeta)}\le4h\sqrt{\frac{8d^2\Lambda^2}{h}}=8\sqrt2\,d\Lambda\sqrt h=\frac18\,.
 \end{equation*}
-The map $\clip$ is non-decreasing and $1$-Lipschitz in every coordinate, so it does not increase the coordinate spans, and $U$ inherits this bound. Also, $\lvert U\rvert\le\lvert\supp P\rvert\le d+1$.
+The map $\clip$ is non-decreasing and $1$-Lipschitz in every coordinate, so it does not increase the coordinate spans, and $U$ satisfies~\eqref{eq:U-width}. Also, $\lvert U\rvert\le\lvert\supp P\rvert\le d+1$.
 
 \noindent\textbf{One-sided guarantee.}\enspace Let $y$ be as in the statement. For every $j$, $y[j]$ lies either above or below every $u[j]$ with $u\in U$, so $s[j]=\sgn(y[j]-u[j])\in\{\pm1\}$ does not depend on $u$. Let $X\sim P$. Since $G(\clip X)=G(X)$,
 \begin{equation*}
@@ -247,7 +242,7 @@ The map $\clip$ is non-decreasing and $1$-Lipschitz in every coordinate, so it d
 \end{equation*}
 The first term is at most $\delta$ by~\eqref{eq:cor-fp}. The sum is non-positive, since $s[j]\,(x[j]-(\clip x)[j])\le0$ for every $x\in\supp P$ and $j\in[d]$. Indeed, if $x[j]<0$, then $(\clip x)[j]=0$ lies in the range of $U$ on axis $j$, so $y[j]\in[0,1]$ lies above this range, which gives $s[j]=1$ and $s[j]\,(x[j]-(\clip x)[j])=x[j]<0$. The case $x[j]>1$ is symmetric, and otherwise $x[j]=(\clip x)[j]$. Since $\clip X\in U$, the minimum in~\eqref{eq:oneside} is at most the expectation on the left-hand side, which is at most $\delta$.
 
-\noindent\textbf{Counts.}\enspace We have $K=2d\Lambda/h=2^{14}d^4\Lambda^3$. Each linear program $\min_{Q\in\cQ_k}L_k(Q)$ has one variable per point of $S_k$, of which there are at most $2d(d+1)$, and its constraints use the values of $G$ at these points.
+\noindent\textbf{Counts.}\enspace We have $K=2d\Lambda/h=2^{14}d^3\Lambda^3$. Each linear program $\min_{Q\in\cQ_k}L_k(Q)$ has one variable per point of $S_k$, of which there are at most $2d(d+1)$, and its constraints use the values of $G$ at these points.
 \end{proof}
 
 [TODO: $a\to w$ to match exponential weights]
@@ -298,16 +293,19 @@ Changing one coordinate at a time shows that $G$ is $1$-Lipschitz. Also $X_j(u[j
 \end{align*}
 By~\eqref{eq:map}, $s^\top(G(u)-u)=\frac12\,s^\top(f(x)-x)>\gamma\tau/8=\delta$ for every $u\in U$. The point $H(y)$ lies outside the range of $U$ on every axis, so this contradicts~\eqref{eq:oneside}. Thus $C^*[j]\subseteq J[j]$ for some $j$.
 
-\noindent\textbf{Number of rounds.}\enspace Since $w_j/W_j\le2H_j'$ and $H_j(X_j(u[j]))=u[j]$, \cref{lem:config} gives
+\noindent\textbf{Number of rounds.}\enspace Since $w_j/W_j\le2H_j'$ and $H_j(X_j(u[j]))=u[j]$, we have
 \begin{equation*}
-  \mu_j(J[j])\le2\bigl(H_j(\max J[j])-H_j(\min J[j])\bigr)=2\Bigl(\max_{u\in U}u[j]-\min_{u\in U}u[j]\Bigr)\le\frac1{4d}\,,
+  \mu_j(J[j])\le2\bigl(H_j(\max J[j])-H_j(\min J[j])\bigr)=2\Bigl(\max_{u\in U}u[j]-\min_{u\in U}u[j]\Bigr)\,.
 \end{equation*}
-so $\sum_{j=1}^d\mu_j(J[j])\le1/4$.
-Let $\Psi\deq\prod_j\mu_j(C^*[j])$. Initially $\mu_j$ is uniform, so $\Psi\ge\rho^d$, and always $\Psi\le1$. On a failed round, the update multiplies $W_j$ by $1+\mu_j(J[j])$, and multiplies $\int_{C^*[j]}w_j$ by at least $1$, and by $2$ for some $j$. Hence the new value $\Psi'$ satisfies
+Summing over $j$, \eqref{eq:U-width} gives
+\begin{equation}\label{eq:cheap-bets}
+  \sum_{j=1}^d\mu_j(J[j])\le\frac14\,.
+\end{equation}
+Let $\Psi\deq\prod_j\mu_j(C^*[j])$. Initially $\mu_j$ is uniform, so $\Psi\ge\rho^d$, and always $\Psi\le1$. On a failed round, the update multiplies $W_j$ by $1+\mu_j(J[j])$, multiplies $\int_{C^*[j]}w_j$ by at least $1$, and by $2$ for some $j$. Hence the new value $\Psi'$ satisfies, by $\ln(1+y)\le y$ and~\eqref{eq:cheap-bets},
 \begin{equation*}
-  \frac{\Psi'}{\Psi}\ge\frac2{\prod_j(1+\mu_j(J[j]))}\ge2e^{-1/4}\,.
+  \ln\frac{\Psi'}{\Psi}\ge\ln2-\sum_{j=1}^d\ln\bigl(1+\mu_j(J[j])\bigr)\ge\ln2-\frac14\,.
 \end{equation*}
-So the number $N$ of failed rounds satisfies $\rho^d(2e^{-1/4})^N\le1$, that is, $N\le d\ln(1/\rho)/(\ln2-1/4)\le3d\ln(8d/(\gamma\tau))$. On acceptance, the returned point has residual at most $\tau$ by the test.
+So the number $N$ of failed rounds satisfies $N(\ln2-1/4)\le\ln(1/\rho^d)$, that is, $N\le d\ln(8d/(\gamma\tau))/(\ln2-1/4)<3d\ln(8d/(\gamma\tau))$. On acceptance, the returned point has residual at most $\tau$ by the test.
 
 \noindent\textbf{Counts.}\enspace Each round runs \cref{alg:homotopy} once with the parameters of \cref{lem:config} for $\delta=\gamma\tau/8$, and every evaluation of $G$ is one evaluation of $f$. It then evaluates $f$ at most $d+1$ more times. Since $\log(1/\delta)=O(\log(1/\gamma)+\log(1/\tau))$, \cref{lem:config} gives the claimed counts of evaluations and linear programs. In round $t$, every $w_j$ is constant on at most $2t+1$ intervals, since each update adds at most two breakpoints. Hence $H_j$ and $X_j$ can be evaluated with $O(t)$ arithmetic operations.
 \end{proof}
