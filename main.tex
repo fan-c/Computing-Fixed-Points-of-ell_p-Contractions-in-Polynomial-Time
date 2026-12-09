@@ -30,7 +30,7 @@ Let $F:\X\to\X$ be an $\ell_1$-contraction. For $0<\varepsilon\le 1$, there is a
 \end{theorem}
 
 \paragraph{Notation.}
-We write $[d]\deq\{1,\ldots,d\}$, $\X\deq[0,1]^d$, and $e_1,\ldots,e_d$ for the standard basis of $\R^d$. For a vector $v\in\R^d$, $v[j]$ denotes its $j$-th coordinate. Let $\D\deq\{\pm e_1,\ldots,\pm e_d\}$ be the set of signed coordinate directions. For a finite set $S$, $\Delta(S)$ denotes the set of distributions on $S$, and $\dirac_x$ denotes the point mass at $x$. We define $\clip:\R^d\to\X$ by $(\clip x)[j]\deq\min\{1,\max\{0,x[j]\}\}$. For simplicity of presentation, we extend every map $F:\X\to\X$ to a map from $\R^d$ to $\X\subseteq \R^d$ by setting $F(x)\deq F(\clip x)$ for $x\not\in \X$. Since $\clip$ is $1$-Lipschitz, the extension of a $L$-Lipschitz map is $L$-Lipschitz.
+We write $[d]\deq\{1,\ldots,d\}$, $\X\deq[0,1]^d$, and $e_1,\ldots,e_d$ for the standard basis of $\R^d$. For a vector $v\in\R^d$, $v[j]$ denotes its $j$-th coordinate. Let $\D\deq\{\pm e_1,\ldots,\pm e_d\}$ be the set of signed coordinate directions. For a finite set $S$, $\Delta(S)$ denotes the set of distributions on $S$, and $\dirac_x$ denotes the point mass at $x$. We define $\clip:\R^d\to\X$ by $(\clip x)[j]\deq\min\{1,\max\{0,x[j]\}\}$. For simplicity of presentation, we extend every map $F:\X\to\X$ to a map from $\R^d$ to $\X\subseteq \R^d$ by setting $F(x)\deq F(\clip x)$ for $x\not\in \X$. Since $\clip$ is $1$-Lipschitz, the extension of an $L$-Lipschitz map is $L$-Lipschitz.
 
 % We first solve the problem for a map $f:\X\to\X$ with Lipschitz constant at most $1-\gamma$, for known $0<\gamma\le 1/2$, to residual tolerance $\tau\in(0,1]$. Let $v$ denote its unique fixed point. It suffices to obtain a bound polynomial in $d$, $1+\log(1/\gamma)$ and $1+\log(1/\tau)$. For the original problem, choose $\gamma\deq\varepsilon/(4d)$ and $\tau\deq\varepsilon/2$, and let $f\deq(1-\gamma)F$. Then $f$ is cube-valued and $(1-\gamma)$-Lipschitz, and any point $x$ satisfying $\norm{f(x)-x}\le\tau$ satisfies
 % \begin{equation*}
@@ -64,7 +64,7 @@ Suppose that $G:\X\to\X$ is $(1-\gamma)$-Lipschitz for some $\gamma\in(0,1]$, an
 Suppose that $x^\star[j]\notin I[j]$ for every $j\in[d]$. Then the sign vector $s\deq\sgn(x^\star-x)\in\{\pm1\}^d$ is the same for all $x\in\supp P$, and $s^\top(x^\star-x)=\norm{x^\star-x}$. By $G(x^\star)=x^\star$, for any $x\in\supp P$,
 \begin{equation*}
   s^\top(G(x)-x)=\norm{x^\star-x}+s^\top\bigl(G(x)-G(x^\star)\bigr)
-  \geq \norm{x^\star-x}-\norm{G(x)-G(x^\star)}\ge\gamma\,\norm{x-x^\star}.
+  \geq \norm{x^\star-x}-\norm{G(x)-G(x^\star)}\ge\gamma\,\norm{x-x^\star}\,.
 \end{equation*}
 Taking the expectation over $X\sim P$, we get
 \begin{equation*}
@@ -239,9 +239,9 @@ Given a $1$-Lipschitz map $G:\X\to\X$, we construct
 \begin{equation}\label{eq:weighted-map}
   \Gtil(x)\deq x+\frac12\,\bigl(G(\phi(x))-\phi(x)\bigr)\,,
 \end{equation}
-and we extend both $\phi$ and $\Gtil$ to $\R^d$ as usual by $\phi(x)\deq\phi(\clip x)$ and $\Gtil(x)\deq\Gtil(\clip x)$. Importantly, $\Gtil(x^\star)=x^\star$ is equivalent to  $G(x^\star)=x^\star$.
+and we extend both $\phi$ and $\Gtil$ to $\R^d$ as usual by $\phi(x)\deq\phi(\clip x)$ and $\Gtil(x)\deq\Gtil(\clip x)$. Importantly, $\phi$ maps the fixed point of $\Gtil$ to the fixed point of $G$, and $\Gtil$ is also $1$-Lipschitz.
 \begin{lemma}\label{lem:Gtil}
-$\Gtil$ is $1$-Lipschitz and maps $\R^d$ to $\X$.
+Suppose $G$ is 1-Lipschitz. Then $\Gtil$ is $1$-Lipschitz and maps $\R^d$ to $\X$.
 \end{lemma}
 \begin{proof}
 Note that $\psi_j:[0,1]\to[0,1]$ is a bijection and strictly increasing for any $j\in[d]$. Therefore, we only need to prove that
@@ -274,7 +274,7 @@ since every $D_j$ is nondecreasing. Hence, by the $1$-Lipschitzness of $G$,
 \begin{corollary}\label{cor:weighted}
 Let $G:\X\to\X$ be $(1-\gamma)$-Lipschitz with fixed point $x^\star$, let $w=(w_1,\ldots,w_d)$ be piecewise linear probability densities on $[0,1]$, and let $\eps_0,W\in(0,1]$. Then \cref{alg:weighted} returns a distribution $P$ over $\X$ supported on at most $d+1$ points, with box $I$, such that $\width_w(P)\le2W$, and at least one of the following holds:
 \begin{itemize}
-  \item either $\E_{X\sim P}\norm{X-x^\star}\le4\eps_0/\gamma$, or
+  \item $\E_{X\sim P}\norm{X-x^\star}\le4\eps_0/\gamma$, or
   \item for some $j\in[d]$, it holds that $\bigl[x^\star[j]-\eps_0/d,\,x^\star[j]+\eps_0/d\bigr]\cap[0,1]\subseteq I[j]$.
 \end{itemize}
 \end{corollary}
@@ -282,7 +282,7 @@ Let $G:\X\to\X$ be $(1-\gamma)$-Lipschitz with fixed point $x^\star$, let $w=(w_
 \begin{proof}
 By \cref{lem:Gtil} and \cref{thm:inner}, $\Ptil$ is an expected $\eps_0$-fixed point of $\Gtil$, supported on at most $d+1$ points, with $\width(\Ptil)=\sum_j\lvert\Itil[j]\rvert\le W$. 
 
-Since $\phi$ maps $\R^d$ to $\X$, the distribution $P$ is supported on $\X$, and its box is $I=\phi(\Itil)\subseteq\X$. By $\psi_j'=\frac12+\frac12\,w_j\ge\frac12\,w_j$, we have $w_j(I[j])\le2\,\lvert\psi_j(I[j])\rvert\le\lvert\Itil[j]\rvert$. Summing over $j$ gives $\width_w(P)\le2\width(\Ptil)\le2W$.
+Since $\phi$ maps $\R^d$ to $\X$, the distribution $P$ is supported on $\X$, and its box is $I=\phi(\Itil)\subseteq\X$. By $\psi_j'=\frac12+\frac12\,w_j\ge\frac12\,w_j$, we have $w_j(I[j])\le2\,\lvert\psi_j(I[j])\rvert\le2\,\lvert\Itil[j]\rvert$. Summing over $j$ gives $\width_w(P)\le2\width(\Ptil)\le2W$.
 
 In the following, we prove the final statement. Let $\rho\deq\eps_0/d$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$. Suppose that no $C^\star[j]$ is contained in $I[j]$, and we argue that $\E_{X\sim P}\norm{X-x^\star}\le4\eps_0/\gamma$. Choose $y[j]\in C^\star[j]\setminus I[j]$ for every $j$. Then $\norm{y-x^\star}\le d\rho=\eps_0$, and $s\deq\sgn(y-x)$ is the same for all $x\in\supp P$, since $\supp P\subseteq I$. For $\xtil\in\supp\Ptil$ and $x\deq\phi(\xtil)$, we have 
 \begin{equation*}
@@ -303,71 +303,77 @@ Combining the two bounds gives $\gamma\,\E_{X\sim P}\norm{X-x^\star}\le4\eps_0$.
 
 \section{Iterative refinement with concentrated expected fixed point}\label{sec:outer}
 
-[TODO: $f\to F$]
-In this section, with $f:\X\to\X$ being $(1-\gamma)$-Lipschitz for a known $\gamma\in(0,1/2]$, we describe how we may use \cref{alg:homotopy} as a subroutine to approximate the fixed point of $f$. Let $x^\star$ be the unique fixed point of $f$, and $\eps\in(0,1]$ is the tolerance. 
+In this section, with $F:\X\to\X$ being a contraction, we describe how we may use \cref{alg:homotopy} as a subroutine to approximate the fixed point of $F$. Let $x^\star$ be the unique fixed point of $F$, and $\eps\in(0,1]$ is the tolerance. 
 % [todo: use $\eps_0$ for the tolarance of the subroutine in this section]
 
-\paragraph{Intuition.} We may attempt to apply \cref{alg:homotopy} directly to the map $f$ and get an expected $\eps_0$-fixed point $P$ of $f$, with support contained in the box $I$ and width $\width(P)\leq W$. However, this guarantee is too weak for locating the fixed point: the parameter $W$ cannot be too small, as the complexity of \cref{alg:homotopy} scales with $W^{-2}$. Nevertheless, as \cref{lem:box} indicates, the box $I$ must contain an approximate fixed point in \emph{at least one} coordinate. Indeed, if $x^\star[j]\notin I[j]$ for every $j\in[d]$, then \cref{lem:box} gives $\norm{x-x^\star}\le\eps_0/\gamma$ for some $x\in\supp P$. In other words, each call of \cref{alg:homotopy} either finds an approximate fixed point, or returns $d$ intervals $I[1],\ldots,I[d]$ of total length at most $W$, at least one of which contains the corresponding coordinate of $x^\star$ (though we do not know \emph{which} one). 
+\paragraph{Intuition.} We may attempt to apply \cref{alg:homotopy} directly to the map $F$ and get an expected $\eps_0$-fixed point $P$ of $F$, with support contained in the box $I$ and width $\width(P)\leq W$. However, this guarantee is too weak for locating the fixed point: the parameter $W$ cannot be too small, as the complexity of \cref{alg:homotopy} scales with $W^{-2}$. Nevertheless, as \cref{lem:box} indicates, the box $I$ must contain an approximate fixed point in \emph{at least one} coordinate. Indeed, if $x^\star[j]\notin I[j]$ for every $j\in[d]$, then \cref{lem:box} gives $\norm{x-x^\star}\le\eps_0/\gamma$ for some $x\in\supp P$. In other words, each call of \cref{alg:homotopy} either finds an approximate fixed point, or returns $d$ intervals $I[1],\ldots,I[d]$ of total length at most $W$, at least one of which contains the corresponding coordinate of $x^\star$ (though we do not know \emph{which} one). 
 
 \paragraph{Continuous exponential weights.} Motivated by the observation above, the key idea is to maintain continuous exponential weights $w_j^t:[0,1]\to \R_+$ for each coordinate $j\in[d]$, so that (ideally) the expert $z_j\in[0,1]$ gets rewarded when $z_j$ is close to $x^\star[j]$. We may attempt to extract more information of $x^\star$ by the following procedure: 
 \begin{itemize}
-  \item Construct a $1$-Lipschitz map $G^t$ (based on $f$ \emph{and} the weight $w^t$) so that $x^\star$ is also a fixed point of $G^t$.
+  \item Construct a $1$-Lipschitz map $G^t$ (based on $F$ \emph{and} the weight $w^t$) so that $x^\star$ is also a fixed point of $G^t$.
   \item Make one call to \cref{alg:homotopy} with certain contraction map $G^t$ and get an expected fixed point $P^t$ and intervals $I^t[1],\ldots,I^t[d]$.
   \item By \cref{lem:box}, either $x^\star$ is close to the $\supp P^t$ (\emph{success}), or there exists coordinate $j\in[d]$ such that $x^\star[j]\in I^t[j]$ (\emph{failed}).
 \end{itemize}
-Therefore, we may choose the reward as $r_j^t(z_j)\deq\indicator\{z_j\in I^t[j]\}$ and update $w_j^{t+1}(z_j)\propto_{[0,1]} e^{r_j^t(z_j)}\,w_j^t(z_j)$, starting from $w_j^0\equiv1$. Then, by the guarantee of exponential weights, we have 
+Therefore, we may choose the reward as $r_j^t(z_j)\deq\indicator\{z_j\in I^t[j]\}$ and update $w_j^{t+1}(z_j)\propto_{[0,1]} e^{r_j^t(z_j)}\,w_j^t(z_j)$, starting from $w_j^1\equiv1$. Then, by the guarantee of exponential weights (todo: cite), we have 
 \begin{equation}\label{eq:regret}
-  \sum_{t=1}^{T} \sum_{j=1}^d \E_{z_j\sim\mathrm{Unif}(C[j])}\,r_j^t(z_j)\leq d\ln(1/\rho)+2\sum_{t=1}^{T}\sum_{j=1}^d \E_{z_j\sim p_j^t}\,r_j^t(z_j).
+  \sum_{t=1}^{T} \sum_{j=1}^d \E_{z_j\sim\mathrm{Unif}(C[j])}\,r_j^t(z_j)\leq d\ln(1/\rho)+2\sum_{t=1}^{T}\sum_{j=1}^d \E_{z_j\sim w_j^t}\,r_j^t(z_j).
 \end{equation}
-for intervals $C[j]\subseteq[0,1]$ with length $|C[j]|\geq \rho$. We may choose $C[j]$ to be a neighborhood of $x^\star[j]$, so that for any failed round, $\sum_{j=1}^d \E_{z_j\sim\mathrm{Unif}(C[j])}\,r_j^t(z_j)\geqsim 1$ is non-trivial. Then, as long as we can make sure $\sum_{j=1}^d \E_{z_j\sim p_j^t}\,r_j^t(z_j)=\sum_{j=1}^dp_j^t(I^t[j])\ll 1$ for every failed round, we can force this procedure to reach one success round in $T\leq O(d\log(1/\rho))$ rounds. Therefore, the remaining question is how we can configure \cref{alg:homotopy} so that the interval $I^t[j]$ has small mass under $p_j^t$ (on average over $j\in[d]$), not just small length as \cref{thm:inner} guaranteed. This leads to the development in ....
+for intervals $C[j]\subseteq[0,1]$ with length $|C[j]|\geq \rho$. We may choose $C[j]$ to be a neighborhood of $x^\star[j]$, so that for any failed round, $\sum_{j=1}^d \E_{z_j\sim\mathrm{Unif}(C[j])}\,r_j^t(z_j)\geqsim 1$ is non-trivial. Then, as long as we can make sure $\sum_{j=1}^d \E_{z_j\sim w_j^t}\,r_j^t(z_j)=\sum_{j=1}^dw_j^t(I^t[j])\ll 1$ for every failed round, we can force this procedure to reach one success round in $T\leq O(d\log(1/\rho))$ rounds. Therefore, the remaining question is how we can configure \cref{alg:homotopy} so that the interval $I^t[j]$ has small mass under $w_j^t$ (on average over $j\in[d]$), not just small length as \cref{thm:inner} guaranteed. This leads to the development in \cref{sec:weighted}.
 
-The final algorithm is presented in ...
+The final algorithm is presented in \cref{alg:outer}.
 
 \begin{algorithm}[ht]
 \caption{\textsc{ExponentialWeights}}\label{alg:outer}
 \begin{algorithmic}[1]
-\Require $(1-\gamma)$-Lipschitz map $f:\X\to\X$, tolerance $\eps\in(0,1]$
+\Require $(1-\gamma)$-Lipschitz map $F:\X\to\X$, tolerance $\eps\in(0,1]$
 \State $w_j^1(z_j)\gets1$ for all $j\in[d]$ and $z_j\in[0,1]$ \Comment{uniform prior}
 % [use $z$ instead of $u$]
 \For{$t=1,2,\ldots$}
-  \State $(P^t,I^t)\gets\textsc{WeightedHomotopy}(f,w^t,\eps_0=\gamma\eps/8,W=1/8)$ \Comment{\cref{alg:weighted}}
-  \If{$\norm{f(x)-x}\le\eps$ for some $x\in\supp P^t$}
+  \State $(P^t,I^t)\gets\textsc{WeightedHomotopy}(F,w^t,\eps_0=\gamma\eps/8,W=1/8)$ \Comment{\cref{alg:weighted}}
+  \If{$\norm{F(x)-x}\le\eps$ for some $x\in\supp P^t$}
     \State \Return $x$
   \EndIf
   \For{$j\in[d]$}
     \State $r_j^t(z_j)\gets\indicator\{z_j\in I^t[j]\}$ for $z_j\in[0,1]$ \Comment{reward}
-    \State $w_j^{t+1}(z_j)\propto e^{r_j^t(z_j)}\,w_j^t(z_j)$ for $z_j\in[0,1]$ \Comment{exponential weights}
+    \State $w_j^{t+1}(z_j)\propto e^{r_j^t(z_j)}\,w_j^t(z_j)$ for $z_j\in[0,1]$ \Comment{exponential weights}\label{line:ew}
   \EndFor
 \EndFor
 \end{algorithmic}
 \end{algorithm}
 
 \begin{proposition}\label{prop:outer}
-\Cref{alg:outer} returns a point $x$ with $\norm{f(x)-x}\le\eps$ within $2d\ln(8d/(\gamma\eps))+1$ rounds. It evaluates $f$ at $\poly(d,1+\log(1/\gamma),1+\log(1/\eps))$ points, solves as many linear programs with $\poly(d)$ variables and constraints, and performs as many other arithmetic operations.
+\Cref{alg:outer} returns a point $x$ with $\norm{F(x)-x}\le\eps$ within $2d\ln(8d/(\gamma\eps))+1$ rounds. It evaluates $F$ at $\poly(d,\log(1/\gamma),\log(1/\eps))$ points, solves as many linear programs with $\poly(d)$ variables and constraints, and performs as many other arithmetic operations.
 \end{proposition}
 \begin{proof}
-Let $\rho\deq\gamma\eps/(8d)$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$ for $j\in[d]$. In every round $t$, the weights $w^t=(w_1^t,\ldots,w_d^t)$ are probability densities, and \cref{cor:weighted} with $G=f$, $w=w^t$, $\eps_0=\gamma\eps/8$ and $W=1/8$ gives
+Let $\rho\deq\gamma\eps/(8d)$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$ for $j\in[d]$. In every round $t$, the weights $w^t=(w_1^t,\ldots,w_d^t)$ are probability densities, and \cref{cor:weighted} with $G=F$, $w=w^t$, $\eps_0=\gamma\eps/8$ and $W=1/8$ gives
 \begin{equation}\label{eq:cheap-bets}
   \sum_{j=1}^dw_j^t(I^t[j])=\width_{w^t}(P^t)\le\frac14\,.
 \end{equation}
-If round $t$ does not return, then every $x\in\supp P^t$ satisfies $\norm{f(x)-x}>\eps=8\eps_0/\gamma$, so \cref{cor:weighted} gives $C^\star[j]\subseteq I^t[j]$ for some $j$.
 
 It remains to bound the number of rounds.
-For the sake of completeness, in the following, we repeat the standard argument for exponential weights. Consider the potential $\Psi^t\deq\prod_jw_j^t(C^\star[j])\leq 1$. Since $w_j^1$ is uniform, we have $\Psi^1\ge\rho^d$, and always $\Psi^t\le1$. In round $t$, the update of Line is formally 
+For the sake of completeness, in the following, we repeat the standard argument for exponential weights. Consider the potential $\Psi^t\deq\prod_jw_j^t(C^\star[j])\leq 1$. Since $w_j^1$ is uniform, we have $\Psi^1\ge\rho^d$, and always $\Psi^t\le1$. In round $t$, the update of Line~\ref{line:ew} is formally 
 \begin{equation}
-  ...
+  w_j^{t+1}(z_j)=\frac{e^{r_j^t(z_j)}\,w_j^t(z_j)}{\int_0^1e^{r_j^t}w_j^t}=\frac{e^{r_j^t(z_j)}\,w_j^t(z_j)}{1+(e-1)\,w_j^t(I^t[j])}\,,\qquad z_j\in[0,1]\,.
 \end{equation}
-Hence, on a failed round $t$, the update multiplies $w_j^t(C^\star[j])$ by at least $1/(1+(e-1)\,w_j^t(I^t[j]))$ for every $j$, and by $e$ times this factor for some $j$. By $\ln(1+y)\le y$ and~\eqref{eq:cheap-bets},
+Hence, on a failed round $t$ that \cref{alg:outer} does not return, every $x\in\supp P^t$ satisfies $\norm{F(x)-x}>\eps=8\eps_0/\gamma$, so \cref{cor:weighted} implies that $C^\star[j]\subseteq I^t[j]$ for some $j$. Then 
+\begin{equation}
+  w_j^{t+1}(C^\star[j])\geq \frac{}{}, 
+\end{equation}
+and when $C^\star[j]\subseteq I^t[j]$,
+\begin{equation}
+  w_j^{t+1}(C^\star[j])\geq \frac{}{}, 
+\end{equation}
+By $\ln(1+y)\le y$ and~\eqref{eq:cheap-bets},
 \begin{equation*}
   \ln\frac{\Psi^{t+1}}{\Psi^t}\ge1-\sum_{j=1}^d\ln\bigl(1+(e-1)\,w_j^t(I^t[j])\bigr)\ge1-\frac{e-1}4\,.
 \end{equation*}
-So the number $T$ of failed rounds satisfies $T(1-(e-1)/4)\le\ln(1/\rho^d)$, that is, $T\le d\ln(8d/(\gamma\eps))/(1-(e-1)/4)<2d\ln(8d/(\gamma\eps))$. This is the desired result.
+So the number $T$ of failed rounds satisfies $T(1-(e-1)/4)\le\ln(1/\rho^d)=d\log(1/\rho)$. This is the desired result.
 \end{proof}
 
 \begin{proof}[Proof of \cref{thm:main}]
-For the given $\ell_1$-contraction $F$ and $\varepsilon\in(0,1]$, let $\gamma\deq\varepsilon/(4d)$ and $\Ftil\deq(1-\gamma)F$. Then $\Ftil$ is cube-valued and $(1-\gamma)$-Lipschitz, and $\gamma\le1/2$. By \cref{prop:outer} with tolerance $\varepsilon/2$, \cref{alg:outer} returns $x$ with $\norm{f(x)-x}\le\varepsilon/2$, using the claimed numbers of evaluations, linear programs and arithmetic operations. Then
+For the given $\ell_1$-contraction $F$ and $\varepsilon\in(0,1]$, let $\gamma\deq\varepsilon/(4d)$ and $\Ftil\deq(1-\gamma)F$. Then $\Ftil$ is cube-valued and $(1-\gamma)$-Lipschitz, and $\gamma\le1/2$. By \cref{prop:outer} applied to $\Ftil$ with tolerance $\varepsilon/2$, \cref{alg:outer} returns $x$ with $\norm{\Ftil(x)-x}\le\varepsilon/2$, using the claimed numbers of evaluations, linear programs and arithmetic operations. Then
 \begin{equation*}
-  \norm{F(x)-x}\le\norm{f(x)-x}+\gamma\,\norm{F(x)}\le\frac\varepsilon2+\gamma d\le\varepsilon\,.\qedhere
+  \norm{F(x)-x}\le\norm{\Ftil(x)-x}+\gamma\,\norm{F(x)}\le\frac\varepsilon2+\gamma d\le\varepsilon\,.\qedhere
 \end{equation*}
 \end{proof}
 
