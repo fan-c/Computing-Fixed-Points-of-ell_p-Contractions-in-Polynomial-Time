@@ -216,55 +216,68 @@ Moreover, $1-\lambda_K=(1-h/(2d))^K\le e^{-Kh/(2d)}\le e^{-\Lambda}\le\eps/(2d)$
 \end{equation*}
 \end{proof}
 
-\subsection{Generalization: computing expected fixed point with small weighted width}\label{sec:weighted}
+\subsection{Extension: weighted width}\label{sec:weighted}
 
-\Cref{alg:homotopy} controls the total length $\sum_j\lvert I[j]\rvert$ of the box. In this subsection, we make the box small under given distributions instead. Let $w=(w_1,\ldots,w_d)$, where each $w_j$ is a probability density on $[0,1]$, and write $w_j(I)\deq\int_I w_j$ for an interval $J\subseteq[0,1]$. For a finitely supported distribution $P$ over $\X$ with box $I$ as in~\eqref{eq:box}, we define its \emph{weighted width} as
+\Cref{alg:homotopy} controls the total length $\sum_j\lvert I[j]\rvert$ of the box. In this subsection, we make the box small under given distributions instead. Let $w=(w_1,\ldots,w_d)$, where each $w_j$ is a probability density on $[0,1]$, and write $w_j(I)\deq\int_I w_j$ for an interval $I\subseteq[0,1]$. For a finitely supported distribution $P$ over $\X$ with box $I$ as in~\eqref{eq:box}, we define its \emph{weighted width} as
 \begin{equation}\label{eq:weighted-width}
   \width_w(P)\deq\sum_{j=1}^dw_j(I[j])\,.
 \end{equation}
 If every $w_j$ is uniform, then $\width_w(P)=\width(P)$.
 
-To get an expected fixed point $P$ with small $\width_w(P)$, we run \cref{alg:homotopy} on a map $\Gtil$ obtained from $G$ through coordinate-wise change-of-variables. For every $j\in[d]$, let $H_j$ be the cumulative distribution function of the mixture $\frac12\,\mathrm{Unif}[0,1]+\frac12\,w_j$:
+To get an expected fixed point $P$ with small $\width_w(P)$, we run \cref{alg:homotopy} on a map $\Gtil$ obtained from $G$ through coordinate-wise change-of-variables.\gptcomment{$P$ is in general not an expected fixed point of $G$ (only $\Ptil$ is, for $\Gtil$): $G(x)-x=2(\Gtil(\xtil)-\xtil)-2(\clip\xtil-\xtil)$. \Cref{cor:weighted} states what $P$ satisfies.} For every $j\in[d]$, let $H_j$ be the cumulative distribution function of the mixture $\frac12\,\mathrm{Unif}[0,1]+\frac12\,w_j$:
 \begin{equation}\label{eq:weighted-rank}
   H_j(z_j)\deq\frac12\,z_j+\frac12\int_0^{z_j}w_j\,,\qquad z_j\in[0,1]\,.
 \end{equation}
-Let $\phi_j\deq H_j^{-1}:[0,1]\to[0,1]$ and $\phi(x)=(\phi_1(x[1]),\cdots,\phi_d(x[d]))$. 
+Let $\phi_j\deq H_j^{-1}:[0,1]\to[0,1]$ and $\phi(x)\deq(\phi_1(x[1]),\ldots,\phi_d(x[d]))$ for $x\in\X$. Note that we have the derivative bound $\phi_j'\in [0,2]$ for any $j\in[d]$.
 
 Given a $1$-Lipschitz map $G:\X\to\X$, we construct
 \begin{equation}\label{eq:weighted-map}
   \Gtil(x)\deq x+\frac12\,\bigl(G(\phi(x))-\phi(x)\bigr)\,,
 \end{equation}
-and we extend both $\phi$ and $\Gtil$ to [todo:fix] $\R^d$ by $X_w(z)\deq X_w(\clip z)$ and $G_w(z)\deq G_w(\clip z)$. The uniform half of $H_j$ keeps $G_w$ $1$-Lipschitz, and the $w_j$ half ensures that an interval which is short in the rescaled coordinates has small $w_j$-mass.
+and we extend both $\phi$ and $\Gtil$ to $\R^d$ by $\phi(x)\deq\phi(\clip x)$ and $\Gtil(x)\deq\Gtil(\clip x)$.
+\begin{lemma}
+$\Gtil$ is $1$-Lipschitz.
+\end{lemma}
+\begin{proof}
+  ...
+\end{proof}
 
-[todo: state an algorithm that call alg 1 as subroutine]
+% [todo: state an algorithm that call alg 1 as subroutine]
+
+\begin{algorithm}[ht]
+\caption{\textsc{WeightedHomotopy}}\label{alg:weighted}
+\begin{algorithmic}[1]
+\Require $1$-Lipschitz map $G:\X\to\X$, probability densities $w=(w_1,\ldots,w_d)$ on $[0,1]$, target error $\eps_0\in(0,1]$ and width $W>0$.
+\State Define $\phi$ and $\Gtil$ by~\eqref{eq:weighted-rank} and~\eqref{eq:weighted-map}
+\State $(\Ptil,\Itil)\gets\textsc{Homotopy}(\Gtil,\eps_0,W)$ \Comment{\cref{alg:homotopy}}
+\State $P\gets$ the law of $\phi(\Xtil)$ for $\Xtil\sim\Ptil$, and $I\gets \phi(I)$
+\end{algorithmic}
+\end{algorithm}
 
 \begin{corollary}\label{cor:weighted}
-Let $G:\X\to\X$ be $1$-Lipschitz, let $w=(w_1,\ldots,w_d)$ be probability densities on $[0,1]$, and let $\eps_0,W\in(0,1]$. Let $P$ be the output of \cref{alg:homotopy} on $G_w$ with target error $\eps_0$ and width $W$, and let $Q$ be the law of $X_w(Z)$ for $Z\sim P$. Then $P$ is an expected $\eps_0$-fixed point of $G_w$, and
-\begin{equation}\label{eq:weighted-bound}
-  \width_w(Q)\le2W\,.
-\end{equation}
-If, in addition, $G$ is $(1-\gamma)$-Lipschitz for some $\gamma\in(0,1]$ and $x^\star$ is its fixed point, then either some $x\in\supp Q$ satisfies $\norm{G(x)-x}\le8\eps_0/\gamma$, or the box $J$ of $Q$ satisfies
-\begin{equation}\label{eq:window-covered}
-  \bigl[x^\star[j]-\eps_0/d,\,x^\star[j]+\eps_0/d\bigr]\cap[0,1]\subseteq J[j]\qquad\text{for some }j\in[d]\,.
-\end{equation}
+Let $G:\X\to\X$ be $(1-\gamma)$-Lipschitz with fixed point $x^\star$, let $w=(w_1,\ldots,w_d)$ be piecewise linear probability densities on $[0,1]$, and let $\eps_0,W\in(0,1]$. Then \cref{alg:weighted} returns a distribution $P$ over $\X$ supported on at most $d+1$ points, with box $I$, such that $\width_w(P)\le2W$, and either of the following holds:
+\begin{itemize}
+  \item there exists $x\in\supp P$ $\norm{G(x)-x}\le8\eps_0/\gamma$, or
+  \item for some $j\in[d]$, it holds that $\bigl[x^\star[j]-\eps_0/d,\,x^\star[j]+\eps_0/d\bigr]\cap[0,1]\subseteq I[j]$.
+\end{itemize}
 \end{corollary}
 
 \begin{proof}
-\noindent\textbf{The change of coordinates.}\enspace By~\eqref{eq:weighted-rank}, $H_j(0)=0$, $H_j(1)=1$ and $H_j'=\frac12+\frac12\,w_j\ge\frac12$. Hence $H_j$ is an increasing bijection of $[0,1]$, and every slope of $X_j$ lies in $(0,2]$. If $z\in\X$ increases by $be_j$ with $b>0$, and $X_w(z)$ increases by $ce_j$, then $0<c\le2b$. By~\eqref{eq:weighted-map} and the $1$-Lipschitzness of $G$, the change of $G_w$ has $\ell_1$ norm at most $(b-\frac c2)+\frac c2=b$. Changing one coordinate at a time shows that $G_w$ is $1$-Lipschitz on $\X$, and hence on $\R^d$, since $\clip$ is $1$-Lipschitz. Also $X_j(z[j])/2\le z[j]$ and $(1-X_j(z[j]))/2\le1-z[j]$, by the slope bound and $X_j(0)=0$, $X_j(1)=1$, so $G_w$ is cube-valued. Thus \cref{thm:inner} applies to $G_w$: $P$ is an expected $\eps_0$-fixed point of $G_w$ with $\width(P)\le W$.
+\noindent\textbf{The change of coordinates.}\enspace By~\eqref{eq:weighted-rank}, $H_j(0)=0$, $H_j(1)=1$ and $H_j'=\frac12+\frac12\,w_j\ge\frac12$. Hence $H_j$ is an increasing bijection of $[0,1]$, and every slope of $\phi_j$ lies in $(0,2]$. If $x\in\X$ increases by $be_j$ with $b>0$, and $\phi(x)$ increases by $ce_j$, then $0<c\le2b$. By~\eqref{eq:weighted-map} and the $1$-Lipschitzness of $G$, the change of $\Gtil$ has $\ell_1$ norm at most $(b-\frac c2)+\frac c2=b$. Changing one coordinate at a time shows that $\Gtil$ is $1$-Lipschitz on $\X$, and hence on $\R^d$, since $\clip$ is $1$-Lipschitz. Also $\phi_j(x[j])/2\le x[j]$ and $(1-\phi_j(x[j]))/2\le1-x[j]$, by the slope bound and $\phi_j(0)=0$, $\phi_j(1)=1$, so $\Gtil$ is cube-valued. Thus \cref{thm:inner} applies to $\Gtil$: $\Ptil$ is an expected $\eps_0$-fixed point of $\Gtil$, supported on at most $d+1$ points, with $\width(\Ptil)=\sum_j\lvert\Itil[j]\rvert\le W$.
 
-\noindent\textbf{Weighted width.}\enspace Let $I$ be the box of $P$, and let $I'[j]\deq\{\min\{1,\max\{0,a\}\}:a\in I[j]\}$, an interval of length at most $\lvert I[j]\rvert$. Then the box of $Q$ is $J[j]=X_j(I'[j])$. Since $w_j\le2H_j'$, we have $w_j(J[j])\le2\,\lvert H_j(J[j])\rvert=2\,\lvert I'[j]\rvert\le2\,\lvert I[j]\rvert$. Summing over $j$ gives $\width_w(Q)\le2\width(P)\le2W$.
+\noindent\textbf{Weighted width.}\enspace Let $\Itil'[j]\deq\{\min\{1,\max\{0,a\}\}:a\in\Itil[j]\}$, an interval of length at most $\lvert\Itil[j]\rvert$. Since $\phi(\xtil)=\phi(\clip\xtil)$, the box of $P$ is $I[j]=\phi_j(\Itil'[j])$. Since $w_j\le2H_j'$, we have $w_j(I[j])\le2\,\lvert H_j(I[j])\rvert=2\,\lvert\Itil'[j]\rvert\le2\,\lvert\Itil[j]\rvert$. Summing over $j$ gives $\width_w(P)\le2\width(\Ptil)\le2W$.
 
-\noindent\textbf{Covering a window.}\enspace Let $\eps\deq8\eps_0/\gamma$, $\rho\deq\eps_0/d$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$. Every $y\in\prod_jC^\star[j]$ satisfies $\norm{y-x^\star}\le d\rho=\eps_0$. Suppose that every $x\in\supp Q$ satisfies $\norm{G(x)-x}>\eps$, and hence $\norm{x-x^\star}>\eps/2$, since $\norm{G(x)-x}\le2\norm{x-x^\star}$. Suppose also that no $C^\star[j]$ is contained in $J[j]$. We derive a contradiction as in the proof of \cref{lem:box}. Choose $y[j]\in C^\star[j]\setminus J[j]$ for every $j$, and let $y'\deq(H_j(y[j]))_{j\in[d]}\in\X$. Then $y'[j]\notin H_j(J[j])=I'[j]$, and hence $y'[j]\notin I[j]$, since $y'[j]\in[0,1]$. So $s\deq\sgn(y'-z)$ is the same for all $z\in\supp P$. For $z\in\supp P$, clipping moves every coordinate of $z$ towards $y'$, so $s^\top(\clip z-z)\ge0$, and $s[j]=\sgn(y[j]-x[j])$ whenever $y[j]\neq x[j]$, where $x=X_w(z)=X_w(\clip z)\in\supp Q$. By $G(x^\star)=x^\star$, the Lipschitz bound and the triangle inequality,
+\noindent\textbf{Covering a window.}\enspace Let $\eps\deq8\eps_0/\gamma$, $\rho\deq\eps_0/d$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$. Every $y\in\prod_jC^\star[j]$ satisfies $\norm{y-x^\star}\le d\rho=\eps_0$. Suppose that every $x\in\supp P$ satisfies $\norm{G(x)-x}>\eps$, and hence $\norm{x-x^\star}>\eps/2$, since $\norm{G(x)-x}\le2\norm{x-x^\star}$. Suppose also that no $C^\star[j]$ is contained in $I[j]$. We derive a contradiction as in the proof of \cref{lem:box}. Choose $y[j]\in C^\star[j]\setminus I[j]$ for every $j$, and let $y'\deq(H_j(y[j]))_{j\in[d]}\in\X$. Then $y'[j]\notin H_j(I[j])=\Itil'[j]$, and hence $y'[j]\notin\Itil[j]$, since $y'[j]\in[0,1]$. So $s\deq\sgn(y'-\xtil)$ is the same for all $\xtil\in\supp\Ptil$. For $\xtil\in\supp\Ptil$, clipping moves every coordinate of $\xtil$ towards $y'$, so $s^\top(\clip\xtil-\xtil)\ge0$, and $s[j]=\sgn(y[j]-x[j])$ whenever $y[j]\neq x[j]$, where $x\deq\phi(\xtil)=\phi(\clip\xtil)\in\supp P$. By $G(x^\star)=x^\star$, the Lipschitz bound and the triangle inequality,
 \begin{align*}
   s^\top(G(x)-x)
   &=\norm{y-x}+s^\top(G(x)-x^\star)+s^\top(x^\star-y)\\
   &\ge\gamma\norm{x-x^\star}-2\norm{y-x^\star}>\frac{\gamma\eps}2-2\eps_0=2\eps_0\,.
 \end{align*}
-Since $G_w(z)=G_w(\clip z)$, \eqref{eq:weighted-map} gives
+Since $\Gtil(\xtil)=\Gtil(\clip\xtil)$, \eqref{eq:weighted-map} gives
 \begin{equation*}
-  s^\top(G_w(z)-z)=s^\top\bigl(G_w(\clip z)-\clip z\bigr)+s^\top(\clip z-z)\ge\frac12\,s^\top(G(x)-x)>\eps_0
+  s^\top(\Gtil(\xtil)-\xtil)=s^\top\bigl(\Gtil(\clip\xtil)-\clip\xtil\bigr)+s^\top(\clip\xtil-\xtil)\ge\frac12\,s^\top(G(x)-x)>\eps_0
 \end{equation*}
-for every $z\in\supp P$. Taking the expectation over $Z\sim P$ contradicts $\norm{\E[G_w(Z)-Z]}\le\eps_0$.
+for every $\xtil\in\supp\Ptil$. Taking the expectation over $\Xtil\sim\Ptil$ contradicts $\norm{\E[\Gtil(\Xtil)-\Xtil]}\le\eps_0$.
 \end{proof}
 
 \section{Iterative refinement with concentrated expected fixed point}\label{sec:outer}
@@ -319,7 +332,7 @@ These are the maps of \cref{sec:weighted} with $w=w^t$. By \cref{cor:weighted}, 
 \Cref{alg:outer} returns a point $x$ with $\norm{f(x)-x}\le\eps$ within $2d\ln(8d/(\gamma\eps))+1$ rounds. It evaluates $f$ at $\poly(d,1+\log(1/\gamma),1+\log(1/\eps))$ points, solves as many linear programs with $\poly(d)$ variables and constraints, and performs as many other arithmetic operations.
 \end{proposition}
 \begin{proof}
-For every round $t$, the maps $X^t$ and $G^t$ in \cref{alg:outer} are the maps $X_w$ and $G_w$ of~\eqref{eq:weighted-map} with $G=f$ and $w=w^t\deq(w_1^t,\ldots,w_d^t)$. Hence the tested points form $\supp Q^t$, where $Q^t$ is the law of $X^t(Z)$ for $Z\sim P^t$, and $J^t[j]$ is the $j$-th side of the box of $Q^t$, unless $I^t[j]\cap[0,1]=\emptyset$, in which case $J^t[j]=\emptyset$. Let $\rho\deq\gamma\eps/(8d)$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$. By \cref{cor:weighted} with $\eps_0=\gamma\eps/8$ and $W=1/8$, every round satisfies
+For every round $t$, the maps $X^t$ and $G^t$ in \cref{alg:outer} are the maps $\phi$ and $\Gtil$ of~\eqref{eq:weighted-map} with $G=f$ and $w=w^t\deq(w_1^t,\ldots,w_d^t)$, so each round runs \cref{alg:weighted}. Hence the tested points form $\supp Q^t$, where $Q^t$, the law of $X^t(Z)$ for $Z\sim P^t$, is the output of \cref{alg:weighted}, and $J^t[j]$ is the $j$-th side of the box of $Q^t$, unless $I^t[j]\cap[0,1]=\emptyset$, in which case $J^t[j]=\emptyset$. Let $\rho\deq\gamma\eps/(8d)$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$. By \cref{cor:weighted} with $\eps_0=\gamma\eps/8$ and $W=1/8$, every round satisfies
 \begin{equation}\label{eq:cheap-bets}
   \sum_{j=1}^dw_j^t(J^t[j])\le\width_{w^t}(Q^t)\le\frac14\,,
 \end{equation}
