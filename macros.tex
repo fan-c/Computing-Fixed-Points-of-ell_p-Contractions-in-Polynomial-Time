@@ -20,11 +20,16 @@
 \usepackage[textsize=scriptsize]{todonotes}
 \usepackage[
     colorlinks=true,
-    linkcolor=BrickRed,
-    citecolor=PineGreen,
-    urlcolor=MidnightBlue
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=black,
+    breaklinks=true
 ]{hyperref}
 \usepackage[capitalize,nameinlink]{cleveref}
+\mathtoolsset{showonlyrefs}  % number only the equations cited via \eqref
+\makeatletter  % make showonlyrefs work with cleveref, which stores display labels as {label}
+\renewcommand*\MT@newlabel[1]{\global\@namedef{MT_r_#1}{}\global\@namedef{MT_r_{#1}}{}}
+\makeatother
 \usepackage{thmtools} % restatable
 \makeatletter
 \def\theHALG@line{\thealgorithm.\arabic{ALG@line}}  % distinct hyperref anchors for algorithm lines
