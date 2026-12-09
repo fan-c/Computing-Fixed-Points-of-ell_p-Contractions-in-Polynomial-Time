@@ -222,11 +222,12 @@ Moreover, $1-\lambda_K=(1-h/(2d))^K\le e^{-Kh/(2d)}\le e^{-\Lambda}\le\eps/(2d)$
 \begin{equation}\label{eq:weighted-width}
   \width_w(P)\deq\sum_{j=1}^dw_j(I[j])\,.
 \end{equation}
-If every $w_j$ is uniform, then $\width_w(P)=\width(P)$.
+If every $w_j$ is uniform, then $\width_w(P)=\width(P)$. Intuitively, in ..., the weight distributions are chosen so that they (eventually) concentrated around the fixed point of $G$, so that bounded $\width_w(P)$ implies that $P$ is also concentrated around the fixed point of $G$.
 
-To get an expected fixed point $P$ with small $\width_w(P)$, we run \cref{alg:homotopy} on a map $\Gtil$ obtained from $G$ through coordinate-wise change-of-variables.\gptcomment{$P$ is in general not an expected fixed point of $G$ (only $\Ptil$ is, for $\Gtil$): $G(x)-x=2(\Gtil(\xtil)-\xtil)-2(\clip\xtil-\xtil)$. \Cref{cor:weighted} states what $P$ satisfies.} For every $j\in[d]$, let $H_j$ be the cumulative distribution function of the mixture $\frac12\,\mathrm{Unif}[0,1]+\frac12\,w_j$:
+\paragraph{Change-of-variables.}
+To get a distribution $P$ with small $\width_w(P)$, we run \cref{alg:homotopy} on a map $\Gtil$ obtained from $G$ through coordinate-wise change-of-variables. For every $j\in[d]$, let $D_j$ be the cumulative distribution function $w_j$, i.e.,  [$H\to \psi$]
 \begin{equation}\label{eq:weighted-rank}
-  H_j(z_j)\deq\frac12\,z_j+\frac12\int_0^{z_j}w_j\,,\qquad z_j\in[0,1]\,.
+  D_j(x_j)\deq\int_0^{x_j}w_j(z)dz\,,\qquad \psi_j(x_j)=\frac12..., x_j\in[0,1]\,.
 \end{equation}
 Let $\phi_j\deq H_j^{-1}:[0,1]\to[0,1]$ and $\phi(x)\deq(\phi_1(x[1]),\ldots,\phi_d(x[d]))$ for $x\in\X$. Note that we have the derivative bound $\phi_j'\in [0,2]$ for any $j\in[d]$.
 
@@ -235,11 +236,18 @@ Given a $1$-Lipschitz map $G:\X\to\X$, we construct
   \Gtil(x)\deq x+\frac12\,\bigl(G(\phi(x))-\phi(x)\bigr)\,,
 \end{equation}
 and we extend both $\phi$ and $\Gtil$ to $\R^d$ by $\phi(x)\deq\phi(\clip x)$ and $\Gtil(x)\deq\Gtil(\clip x)$.
-\begin{lemma}
-$\Gtil$ is $1$-Lipschitz.
+\begin{lemma}\label{lem:Gtil}
+$\Gtil$ is $1$-Lipschitz and maps $\R^d$ to $\X$.
 \end{lemma}
 \begin{proof}
-  ...
+Note that $\psi_j:[0,1]\to[0,1]$ is a bijection and strictly increasing for any $j\in[d]$. Therefore, we only need to prove that
+\begin{equation}
+  \norm{\Gtil(\psi(x))-\Gtil(\psi(y))}\leq \norm{\psi(x)-\psi(y)}, \qquad\forall x,y\in\X.
+\end{equation}
+This is straightforward as $\Gtil(\psi(x))=...$ and 
+\begin{equation}
+  \norm{\psi(x)-\psi(y)}=\frac12\norm{x-y}+\frac12\norm{D(x)-D(y)}
+\end{equation}
 \end{proof}
 
 % [todo: state an algorithm that call alg 1 as subroutine]
@@ -250,22 +258,23 @@ $\Gtil$ is $1$-Lipschitz.
 \Require $1$-Lipschitz map $G:\X\to\X$, probability densities $w=(w_1,\ldots,w_d)$ on $[0,1]$, target error $\eps_0\in(0,1]$ and width $W>0$.
 \State Define $\phi$ and $\Gtil$ by~\eqref{eq:weighted-rank} and~\eqref{eq:weighted-map}
 \State $(\Ptil,\Itil)\gets\textsc{Homotopy}(\Gtil,\eps_0,W)$ \Comment{\cref{alg:homotopy}}
-\State $P\gets$ the law of $\phi(\Xtil)$ for $\Xtil\sim\Ptil$, and $I\gets \phi(I)$
+\State $P\gets$ the law of $\phi(\Xtil)$ for $\Xtil\sim\Ptil$, and $I\gets \phi(\Itil)$
+\State \Return $P$ and $I$
 \end{algorithmic}
 \end{algorithm}
 
 \begin{corollary}\label{cor:weighted}
-Let $G:\X\to\X$ be $(1-\gamma)$-Lipschitz with fixed point $x^\star$, let $w=(w_1,\ldots,w_d)$ be piecewise linear probability densities on $[0,1]$, and let $\eps_0,W\in(0,1]$. Then \cref{alg:weighted} returns a distribution $P$ over $\X$ supported on at most $d+1$ points, with box $I$, such that $\width_w(P)\le2W$, and either of the following holds:
+Let $G:\X\to\X$ be $(1-\gamma)$-Lipschitz with fixed point $x^\star$, let $w=(w_1,\ldots,w_d)$ be piecewise linear probability densities on $[0,1]$, and let $\eps_0,W\in(0,1]$. Then \cref{alg:weighted} returns a distribution $P$ over $\X$ supported on at most $d+1$ points, with box $I$, such that $\width_w(P)\le2W$, and at least one of the following holds:
 \begin{itemize}
-  \item there exists $x\in\supp P$ $\norm{G(x)-x}\le8\eps_0/\gamma$, or
+  \item there exists $x\in\supp P$ with $\norm{G(x)-x}\le8\eps_0/\gamma$, or
   \item for some $j\in[d]$, it holds that $\bigl[x^\star[j]-\eps_0/d,\,x^\star[j]+\eps_0/d\bigr]\cap[0,1]\subseteq I[j]$.
 \end{itemize}
 \end{corollary}
 
 \begin{proof}
-\noindent\textbf{The change of coordinates.}\enspace By~\eqref{eq:weighted-rank}, $H_j(0)=0$, $H_j(1)=1$ and $H_j'=\frac12+\frac12\,w_j\ge\frac12$. Hence $H_j$ is an increasing bijection of $[0,1]$, and every slope of $\phi_j$ lies in $(0,2]$. If $x\in\X$ increases by $be_j$ with $b>0$, and $\phi(x)$ increases by $ce_j$, then $0<c\le2b$. By~\eqref{eq:weighted-map} and the $1$-Lipschitzness of $G$, the change of $\Gtil$ has $\ell_1$ norm at most $(b-\frac c2)+\frac c2=b$. Changing one coordinate at a time shows that $\Gtil$ is $1$-Lipschitz on $\X$, and hence on $\R^d$, since $\clip$ is $1$-Lipschitz. Also $\phi_j(x[j])/2\le x[j]$ and $(1-\phi_j(x[j]))/2\le1-x[j]$, by the slope bound and $\phi_j(0)=0$, $\phi_j(1)=1$, so $\Gtil$ is cube-valued. Thus \cref{thm:inner} applies to $\Gtil$: $\Ptil$ is an expected $\eps_0$-fixed point of $\Gtil$, supported on at most $d+1$ points, with $\width(\Ptil)=\sum_j\lvert\Itil[j]\rvert\le W$.
+By \cref{lem:Gtil}, \cref{thm:inner} applies to $\Gtil$: $\Ptil$ is an expected $\eps_0$-fixed point of $\Gtil$, supported on at most $d+1$ points, with $\width(\Ptil)=\sum_j\lvert\Itil[j]\rvert\le W$.
 
-\noindent\textbf{Weighted width.}\enspace Let $\Itil'[j]\deq\{\min\{1,\max\{0,a\}\}:a\in\Itil[j]\}$, an interval of length at most $\lvert\Itil[j]\rvert$. Since $\phi(\xtil)=\phi(\clip\xtil)$, the box of $P$ is $I[j]=\phi_j(\Itil'[j])$. Since $w_j\le2H_j'$, we have $w_j(I[j])\le2\,\lvert H_j(I[j])\rvert=2\,\lvert\Itil'[j]\rvert\le2\,\lvert\Itil[j]\rvert$. Summing over $j$ gives $\width_w(P)\le2\width(\Ptil)\le2W$.
+\noindent\textbf{Weighted width.}\enspace Let $\Itil'[j]\deq\{\min\{1,\max\{0,a\}\}:a\in\Itil[j]\}$, an interval of length at most $\lvert\Itil[j]\rvert$. Since $\phi(\xtil)=\phi(\clip\xtil)$, we have $I[j]=\phi_j(\Itil'[j])$, and $I$ is the box of $P$. Since $w_j\le2H_j'$, we have $w_j(I[j])\le2\,\lvert H_j(I[j])\rvert=2\,\lvert\Itil'[j]\rvert\le2\,\lvert\Itil[j]\rvert$. Summing over $j$ gives $\width_w(P)\le2\width(\Ptil)\le2W$.
 
 \noindent\textbf{Covering a window.}\enspace Let $\eps\deq8\eps_0/\gamma$, $\rho\deq\eps_0/d$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$. Every $y\in\prod_jC^\star[j]$ satisfies $\norm{y-x^\star}\le d\rho=\eps_0$. Suppose that every $x\in\supp P$ satisfies $\norm{G(x)-x}>\eps$, and hence $\norm{x-x^\star}>\eps/2$, since $\norm{G(x)-x}\le2\norm{x-x^\star}$. Suppose also that no $C^\star[j]$ is contained in $I[j]$. We derive a contradiction as in the proof of \cref{lem:box}. Choose $y[j]\in C^\star[j]\setminus I[j]$ for every $j$, and let $y'\deq(H_j(y[j]))_{j\in[d]}\in\X$. Then $y'[j]\notin H_j(I[j])=\Itil'[j]$, and hence $y'[j]\notin\Itil[j]$, since $y'[j]\in[0,1]$. So $s\deq\sgn(y'-\xtil)$ is the same for all $\xtil\in\supp\Ptil$. For $\xtil\in\supp\Ptil$, clipping moves every coordinate of $\xtil$ towards $y'$, so $s^\top(\clip\xtil-\xtil)\ge0$, and $s[j]=\sgn(y[j]-x[j])$ whenever $y[j]\neq x[j]$, where $x\deq\phi(\xtil)=\phi(\clip\xtil)\in\supp P$. By $G(x^\star)=x^\star$, the Lipschitz bound and the triangle inequality,
 \begin{align*}
@@ -304,25 +313,22 @@ Given the expert weight function $w_j^t:[0,1]\to \R_+$, we may regard the weight
 \begin{equation}\label{eq:rank}
   H_j^t(z_j)\deq\frac12\,z_j+\frac12\,D_j^t(z_j)\,,\qquad z_j\in[0,1]\,.
 \end{equation}
-These are the maps of \cref{sec:weighted} with $w=w^t$. By \cref{cor:weighted}, if we run \cref{alg:homotopy} on the map $G^t$ below and reward the intervals $J^t[j]\deq X_j^t(I^t[j]\cap[0,1])$ in place of $I^t[j]$, then $\sum_jp_j^t(J^t[j])\le1/4$, and every failed round covers a neighborhood of $x^\star[j]$ for some $j$.
+These are the maps $H_j$ of \cref{sec:weighted} with $w=w^t$. Hence, if every round calls \cref{alg:weighted} with $G=f$ and $w=w^t$, and rewards the returned intervals $I^t[j]$, then $\sum_jw_j^t(I^t[j])\le1/4$ by \cref{cor:weighted}, and every failed round covers a neighborhood of $x^\star[j]$ for some $j$. This is \cref{alg:outer}.
 
 \begin{algorithm}[ht]
 \caption{\textsc{ExponentialWeights}}\label{alg:outer}
 \begin{algorithmic}[1]
 \Require $(1-\gamma)$-Lipschitz map $f:\X\to\X$, tolerance $\eps\in(0,1]$
-\State $w_j^0(z_j)\gets1$ for all $j\in[d]$ and $z_j\in[0,1]$ 
+\State $w_j^1(z_j)\gets1$ for all $j\in[d]$ and $z_j\in[0,1]$ \Comment{uniform prior}
+% [use $z$ instead of $u$]
 \For{$t=1,2,\ldots$}
-  \State for every $j\in[d]$, define $H_j^t$ by~\eqref{eq:rank} and $X_j^t\deq(H_j^t)^{-1}:[0,1]\to[0,1]$; define $X^t,G^t:\X\to\X$ by [use $z$ instead of $u$]
-  \begin{equation}\label{eq:map}
-    X^t(z)\deq(X_j^t(z[j]))_{j\in[d]}\,,\qquad G^t(z)\deq z+\frac12\,\bigl(f(X^t(z))-X^t(z)\bigr)
-  \end{equation}
-  \State $(P^t,I^t)\gets$ \textsc{Homotopy}$(G^t,\eps_0=\gamma\eps/8,W=1/8)$
-  \If{$\norm{f(x)-x}\le\eps$ for $x=X^t(z)$ with some $z\in\supp P^t$}
+  \State $(P^t,I^t)\gets\textsc{WeightedHomotopy}(f,w^t,\eps_0=\gamma\eps/8,W=1/8)$ \Comment{\cref{alg:weighted}}
+  \If{$\norm{f(x)-x}\le\eps$ for some $x\in\supp P^t$}
     \State \Return $x$
   \EndIf
   \For{$j\in[d]$}
-    \State $J^t[j]\gets X_j^t(I^t[j]\cap[0,1])$
-    \State $w_j^{t+1}(z_j)\propto e^{\indicator\{z_j\in J^t[j]\}}\,w_j^t(z_j)$ for $z_j\in[0,1]$.
+    \State $r_j^t(z_j)\gets\indicator\{z_j\in I^t[j]\}$ for $z_j\in[0,1]$ \Comment{reward}
+    \State $w_j^{t+1}(z_j)\gets e^{r_j^t(z_j)}\,w_j^t(z_j)\big/\int_0^1e^{r_j^t}w_j^t$ for $z_j\in[0,1]$ \Comment{exponential weights}
   \EndFor
 \EndFor
 \end{algorithmic}
@@ -332,19 +338,19 @@ These are the maps of \cref{sec:weighted} with $w=w^t$. By \cref{cor:weighted}, 
 \Cref{alg:outer} returns a point $x$ with $\norm{f(x)-x}\le\eps$ within $2d\ln(8d/(\gamma\eps))+1$ rounds. It evaluates $f$ at $\poly(d,1+\log(1/\gamma),1+\log(1/\eps))$ points, solves as many linear programs with $\poly(d)$ variables and constraints, and performs as many other arithmetic operations.
 \end{proposition}
 \begin{proof}
-For every round $t$, the maps $X^t$ and $G^t$ in \cref{alg:outer} are the maps $\phi$ and $\Gtil$ of~\eqref{eq:weighted-map} with $G=f$ and $w=w^t\deq(w_1^t,\ldots,w_d^t)$, so each round runs \cref{alg:weighted}. Hence the tested points form $\supp Q^t$, where $Q^t$, the law of $X^t(Z)$ for $Z\sim P^t$, is the output of \cref{alg:weighted}, and $J^t[j]$ is the $j$-th side of the box of $Q^t$, unless $I^t[j]\cap[0,1]=\emptyset$, in which case $J^t[j]=\emptyset$. Let $\rho\deq\gamma\eps/(8d)$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$. By \cref{cor:weighted} with $\eps_0=\gamma\eps/8$ and $W=1/8$, every round satisfies
+Let $\rho\deq\gamma\eps/(8d)$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$ for $j\in[d]$. In every round $t$, the weights $w^t=(w_1^t,\ldots,w_d^t)$ are probability densities, and \cref{cor:weighted} with $G=f$, $w=w^t$, $\eps_0=\gamma\eps/8$ and $W=1/8$ gives
 \begin{equation}\label{eq:cheap-bets}
-  \sum_{j=1}^dw_j^t(J^t[j])\le\width_{w^t}(Q^t)\le\frac14\,,
+  \sum_{j=1}^dw_j^t(I^t[j])=\width_{w^t}(P^t)\le\frac14\,.
 \end{equation}
-and every round that does not return satisfies $C^\star[j]\subseteq J^t[j]$ for some $j$, since $C^\star[j]$ has positive length and thus does not lie in a single point.
+If round $t$ does not return, then every $x\in\supp P^t$ satisfies $\norm{f(x)-x}>\eps=8\eps_0/\gamma$, so \cref{cor:weighted} gives $C^\star[j]\subseteq I^t[j]$ for some $j$, since $\rho=\eps_0/d$.
 
-\noindent\textbf{Number of rounds.}\enspace Let $\Psi^t\deq\prod_jw_j^t(C^\star[j])$. The initial weights are uniform, so $\Psi^t\ge\rho^d$ before the first update, and always $\Psi^t\le1$. On a failed round $t$, the update divides $w_j^t$ by $1+(e-1)\,w_j^t(J^t[j])$ after multiplying it by $e$ on $J^t[j]$, so it multiplies $w_j^t(C^\star[j])$ by at least $1/(1+(e-1)\,w_j^t(J^t[j]))$, and by $e$ times this factor for some $j$. Hence, by $\ln(1+y)\le y$ and~\eqref{eq:cheap-bets},
+\noindent\textbf{Number of rounds.}\enspace Let $\Psi^t\deq\prod_jw_j^t(C^\star[j])$. Since $w_j^1$ is uniform and $\lvert C^\star[j]\rvert\ge\rho$, we have $\Psi^1\ge\rho^d$, and always $\Psi^t\le1$. In round $t$, the normalizing constant of the update is $\int_0^1e^{r_j^t}w_j^t=1+(e-1)\,w_j^t(I^t[j])$. Hence, on a failed round $t$, the update multiplies $w_j^t(C^\star[j])$ by at least $1/(1+(e-1)\,w_j^t(I^t[j]))$ for every $j$, and by $e$ times this factor for some $j$. By $\ln(1+y)\le y$ and~\eqref{eq:cheap-bets},
 \begin{equation*}
-  \ln\frac{\Psi^{t+1}}{\Psi^t}\ge1-\sum_{j=1}^d\ln\bigl(1+(e-1)\,w_j^t(J^t[j])\bigr)\ge1-\frac{e-1}4\,.
+  \ln\frac{\Psi^{t+1}}{\Psi^t}\ge1-\sum_{j=1}^d\ln\bigl(1+(e-1)\,w_j^t(I^t[j])\bigr)\ge1-\frac{e-1}4\,.
 \end{equation*}
 So the number $N$ of failed rounds satisfies $N(1-(e-1)/4)\le\ln(1/\rho^d)$, that is, $N\le d\ln(8d/(\gamma\eps))/(1-(e-1)/4)<2d\ln(8d/(\gamma\eps))$. On acceptance, the returned point has residual at most $\eps$ by the test.
 
-\noindent\textbf{Counts.}\enspace Each round runs \cref{alg:homotopy} once with $\eps_0=\gamma\eps/8$ and $W=1/8$, and every evaluation of $G^t$ is one evaluation of $f$. It then evaluates $f$ at most $d+1$ more times. By~\eqref{eq:steps}, this call solves $K=O(d^3\log^3(d/(\gamma\eps)))$ linear programs, each with at most $2d(d+1)$ variables, which gives the claimed counts of evaluations and linear programs. In round $t$, every $w_j^t$ is constant on at most $2t+1$ intervals, since each update adds at most two breakpoints. Hence $H_j^t$ and $X_j^t$ can be evaluated with $O(t)$ arithmetic operations.
+\noindent\textbf{Counts.}\enspace Each round calls \cref{alg:homotopy} once, on $\Gtil$ with $\eps_0=\gamma\eps/8$ and $W=1/8$, and every evaluation of $\Gtil$ is one evaluation of $f$. It then evaluates $f$ at most $d+1$ more times. By~\eqref{eq:steps}, this call solves $K=O(d^3\log^3(d/(\gamma\eps)))$ linear programs, each with at most $2d(d+1)$ variables, which gives the claimed counts of evaluations and linear programs. In round $t$, every $w_j^t$ is constant on at most $2t-1$ intervals, since each update adds at most two breakpoints. Hence $H_j$ and $\phi_j$ can be evaluated with $O(t)$ arithmetic operations.
 \end{proof}
 
 \begin{proof}[Proof of \cref{thm:main}]
