@@ -73,16 +73,16 @@ Taking the expectation over $X\sim P$, we get
 \end{equation*}
 \end{proof}
 
-\paragraph{Roadmap.} In Section~\ref{sec:inner}, we describe how we can compute a concentrated expected fixed point efficiently (\cref{alg:homotopy}). Based on this algorithm, in Section~\ref{sec:weighted}, we present an extension (\cref{alg:weighted}) that either produces an $\eps$-$fixed point, or returns a box $I$ with small \emph{weighted} width such that for some coordinate $j$,
+\paragraph{Roadmap.} In Section~\ref{sec:inner}, we describe how to compute a concentrated expected fixed point efficiently (\cref{alg:homotopy}). Based on this algorithm, in Section~\ref{sec:weighted}, we present an extension (\cref{alg:weighted}) that either produces an $\eps$-fixed point, or returns a box $I$ with small \emph{weighted} width such that for some coordinate $j$,
 \begin{equation}
-  x^\star\in I[j], \qquad |I[j]|\geq \rho\,,
+  \bigl[x^\star[j]-\rho,\,x^\star[j]+\rho\bigr]\cap[0,1]\subseteq I[j]\,,
 \end{equation}
-for certain fixed $\rho>0$.
+for a fixed $\rho>0$.
 % for computing $P$ with a small \emph{weighted} width, while returning a $P$  (roughly) the following property:
 % \begin{equation}
 %   \text{either } \exists \text{approximate fixed point } x\in \supp P, \text{ or } \exists j\in[d], [x^\star[j]-\rho,x^\star[j]+\rho]\subseteq I[j]
 % \end{equation}
-In Section~\ref{sec:outer}, we present an algorithm (\cref{alg:outer}) that maintains exponential weights for each coordinate so that, intuitively, we upweight the neighborhood of the fixed point $x^\star$ for every step, using the box produced by our subroutine.
+In Section~\ref{sec:outer}, we present an algorithm (\cref{alg:outer}) that maintains exponential weights for each coordinate so that, intuitively, we upweight the neighborhood of the fixed point $x^\star$ in at least one coordinate at every step (without downweighting the neighborhood of other coordinates too much), using the box produced by our subroutine.
 
 \section{Subroutine: computing a concentrated expected fixed point}\label{sec:inner}
 
