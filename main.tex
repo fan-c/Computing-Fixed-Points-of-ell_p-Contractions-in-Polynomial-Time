@@ -7,7 +7,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We give a deterministic polynomial-time algorithm for computing approximate fixed points of \gedit{$\ell_1$-non-expansive} maps on $[0,1]^d$. 
+We give a deterministic polynomial-time algorithm for computing approximate fixed points of $\ell_1$-non-expansive maps on $[0,1]^d$. 
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -24,16 +24,16 @@ A map $F:\X\to\X$ is $L$-Lipschitz in $\ell_p$ if
 \begin{equation}
   \norm[p]{F(x)-F(y)}\le L\,\norm[p]{x-y}\,,\qquad\forall x,y\in\X\,,
 \end{equation}
-where $\norm[p]{v}\deq\bigl(\sum_{j=1}^d\lvert v[j]\rvert^p\bigr)^{1/p}$ (and $\norm[\infty]{v}\deq\max_j\lvert v[j]\rvert$) is the $\ell_p$ norm. We call $F$ \gedit{$\ell_p$-non-expansive, or non-expansive in $\ell_p$,} if $F$ is $1$-Lipschitz in $\ell_p$\gedit{, and an $\ell_p$-contraction, or contractive in $\ell_p$, if $F$ is $L$-Lipschitz in $\ell_p$ for some $L<1$}. In the rest of this paper, all Lipschitz\gedit{, non-expansive} and contractive maps are with respect to the $\ell_1$ norm\gedit{, and we write non-expansive for $\ell_1$-non-expansive}.
+where $\norm[p]{v}\deq\bigl(\sum_{j=1}^d\lvert v[j]\rvert^p\bigr)^{1/p}$ (and $\norm[\infty]{v}\deq\max_j\lvert v[j]\rvert$) is the $\ell_p$ norm. We call $F$ $\ell_p$-non-expansive, or non-expansive in $\ell_p$, if $F$ is $1$-Lipschitz in $\ell_p$, and an $\ell_p$-contraction, or contractive in $\ell_p$, if $F$ is $L$-Lipschitz in $\ell_p$ for some $L<1$. In the rest of this paper, all Lipschitz, non-expansive and contractive maps are with respect to the $\ell_1$ norm, and we write non-expansive for $\ell_1$-non-expansive.
 
 \begin{theorem}\label{thm:main}
-Let $F:\X\to\X$ be \gedit{$\ell_1$-non-expansive}. For $0<\varepsilon\le 1$, there is a deterministic algorithm that returns a point $x\in\X$ satisfying $\norm{F(x)-x}\le\varepsilon$. It evaluates $F$ at $\poly(d,\log(1/\varepsilon))$ points, solves $\poly(d,\log(1/\varepsilon))$ linear programs with $\poly(d)$ variables and constraints, and performs $\poly(d,\log(1/\varepsilon))$ other arithmetic operations.
+Let $F:\X\to\X$ be $\ell_1$-non-expansive. For $0<\varepsilon\le 1$, there is a deterministic algorithm that returns a point $x\in\X$ satisfying $\norm{F(x)-x}\le\varepsilon$. It evaluates $F$ at $\poly(d,\log(1/\varepsilon))$ points, solves $\poly(d,\log(1/\varepsilon))$ linear programs with $\poly(d)$ variables and constraints, and performs $\poly(d,\log(1/\varepsilon))$ other arithmetic operations.
 \end{theorem}
 
 \paragraph{Notation.}
 We write $[d]\deq\{1,\ldots,d\}$ 
 % $\X\deq[0,1]^d$, 
-and $e_1,\ldots,e_d$ for the standard basis vectors in $\R^d$. For a vector $v\in\R^d$, $v[j]$ denotes its $j$-th coordinate. For a finite set $S$, $\Delta(S)$ denotes the set of distributions over $S$, and $\dirac_x$ denotes the point mass at $x$. For a finitely supported distribution $P$, we denote its support by $\supp P$. We define $\clip:\R^d\to\X$ by $(\clip x)[j]\deq\min\{1,\max\{0,x[j]\}\}$. For simplicity of presentation, we extend \emph{every} map $F:\X\to\X$ to a map from $\R^d$ to $\X\subseteq \R^d$ by setting $F(x)\deq F(\clip x)$ for $x\not\in \X$. Since $\clip$ is \gedit{non-expansive}, the extension of an $L$-Lipschitz map is $L$-Lipschitz.
+and $e_1,\ldots,e_d$ for the standard basis vectors in $\R^d$. For a vector $v\in\R^d$, $v[j]$ denotes its $j$-th coordinate. For a finite set $S$, $\Delta(S)$ denotes the set of distributions over $S$, and $\dirac_x$ denotes the point mass at $x$. For a finitely supported distribution $P$, we denote its support by $\supp P$. We define $\clip:\R^d\to\X$ by $(\clip x)[j]\deq\min\{1,\max\{0,x[j]\}\}$. For simplicity of presentation, we extend \emph{every} map $F:\X\to\X$ to a map from $\R^d$ to $\X\subseteq \R^d$ by setting $F(x)\deq F(\clip x)$ for $x\not\in \X$. Since $\clip$ is non-expansive, the extension of an $L$-Lipschitz map is $L$-Lipschitz.
 
 % We first solve the problem for a map $f:\X\to\X$ with Lipschitz constant at most $1-\gamma$, for known $0<\gamma\le 1/2$, to residual tolerance $\tau\in(0,1]$. Let $v$ denote its unique fixed point. It suffices to obtain a bound polynomial in $d$, $1+\log(1/\gamma)$ and $1+\log(1/\tau)$. For the original problem, choose $\gamma\deq\varepsilon/(4d)$ and $\tau\deq\varepsilon/2$, and let $f\deq(1-\gamma)F$. Then $f$ is cube-valued and $(1-\gamma)$-Lipschitz, and any point $x$ satisfying $\norm{f(x)-x}\le\tau$ satisfies
 % \begin{equation*}
@@ -69,29 +69,30 @@ For some parameter $w$, a distribution $P$ with $\width(P)\le w$ is called {\em 
 An {\em $w$-concentrated expected $\eps$-fixed point} of a map $G:\R^d\to\R^d$ is a $w$-concentrated finitely supported distribution $P$ that is an expected $\eps$-fixed point of $G$.
 \end{definition}
 In particular, for $w$-concentrated distribution $P$, the support of $P$ lies in a box $I$, whose side lengths $\lvert I[j]\rvert$ are $\le w/d$ on average.
-From concentrated expected fixed points of a $(1-\gamma)$-Lipschitz map $G$, we may read off nontrivial information about the exact fixed point of $G$.
+From concentrated expected fixed points of a $(1-\gamma)$-Lipschitz map $F$, we may read off nontrivial information about the exact fixed point of $F$.
 \begin{lemma}\label{lem:box}
-Suppose that $G:\X\to\X$ is $(1-\gamma)$-Lipschitz for some $\gamma\in(0,1]$, and $x^\star$ is the unique fixed point of $G$. Let $P$ be an expected $\eps$-fixed point of $G$, and let $I\equiv I^P$ be the box in~\eqref{eq:box}. Then either $x^\star[j]\in I[j]$ for some $j\in[d]$, or $\E_{X\sim P}\norm{X-x^\star}\le\eps/\gamma$.
+Suppose that $F:\X\to\X$ is $(1-\gamma)$-Lipschitz for some $\gamma\in(0,1]$, and $x^\star$ is the unique fixed point of $F$. Let $P$ be an expected $\eps$-fixed point of $F$, and let $I\equiv I^P$ be the box in~\eqref{eq:box}. Then either $x^\star[j]\in I[j]$ for some $j\in[d]$, or $\E_{X\sim P}\norm{X-x^\star}\le\eps/\gamma$.
 \end{lemma}
 
 % [No need to repeatively say the stupid preserving Lipschitzness]
 \begin{proof}
-Suppose that $x^\star[j]\notin I[j]$ for every $j\in[d]$. Then the sign vector $s\deq\sgn(x^\star-x)\in\{\pm1\}^d$ is the same for all $x\in\supp P$, and $s^\top(x^\star-x)=\norm{x^\star-x}$. By $G(x^\star)=x^\star$, for any $x\in\supp P$,
+Suppose that $x^\star[j]\notin I[j]$ for every $j\in[d]$. Then the sign vector $s\deq\sgn(x^\star-x)\in\{\pm1\}^d$ is the same for all $x\in\supp P$, and $s^\top(x^\star-x)=\norm{x^\star-x}$. By $F(x^\star)=x^\star$, for any $x\in\supp P$,
 \begin{equation*}
-  s^\top(G(x)-x)=\norm{x^\star-x}+s^\top\bigl(G(x)-G(x^\star)\bigr)
-  \geq \norm{x^\star-x}-\norm{G(x)-G(x^\star)}\ge\gamma\,\norm{x-x^\star}\,.
+  s^\top(F(x)-x)=\norm{x^\star-x}+s^\top\bigl(F(x)-F(x^\star)\bigr)
+  \geq \norm{x^\star-x}-\norm{F(x)-F(x^\star)}\ge\gamma\,\norm{x-x^\star}\,.
 \end{equation*}
 Taking the expectation over $X\sim P$, we get
 \begin{equation*}
-  \gamma\,\E\norm{X-x^\star}\le s^\top\E[G(X)-X]\le\norm{\E[G(X)-X]}\le\eps\,.\qedhere
+  \gamma\,\E\norm{X-x^\star}\le s^\top\E[F(X)-X]\le\norm{\E[F(X)-X]}\le\eps\,.\qedhere
 \end{equation*}
 \end{proof}
 
-\paragraph{Roadmap.} In Section~\ref{sec:inner}, we describe how to compute a concentrated expected fixed point efficiently (\cref{alg:homotopy}). Based on this algorithm, in Section~\ref{sec:weighted}, we present an extension (\cref{alg:weighted}) that either produces an $\eps$-fixed point, or returns a box $I$ with small \emph{weighted} width such that for some coordinate $j$,
+\paragraph{Roadmap.} In Section~\ref{sec:inner}, we describe how to compute a concentrated expected fixed point efficiently (\cref{alg:homotopy}). Based on this algorithm, in Section~\ref{sec:weighted}, we present an extension (\cref{alg:weighted}): given a contractive map $F$ with fixed point $x^\star$, the algorithm either produces an $\eps$-fixed point, or returns a box $I$ with small \emph{weighted} width such that for some coordinate $j$,
 \begin{equation}
   \bigl[x^\star[j]-\rho,\,x^\star[j]+\rho\bigr]\cap[0,1]\subseteq I[j]\,,
 \end{equation}
-for a fixed $\rho>0$.
+for a fixed $\rho>0$. In other words, the algorithm either succeeds in finding an approximate fixed point, or finds a ``small'' box that contains the neighborhood of $x^\star$.
+
 % for computing $P$ with a small \emph{weighted} width, while returning a $P$  (roughly) the following property:
 % \begin{equation}
 %   \text{either } \exists \text{approximate fixed point } x\in \supp P, \text{ or } \exists j\in[d], [x^\star[j]-\rho,x^\star[j]+\rho]\subseteq I[j]
@@ -102,16 +103,16 @@ In Section~\ref{sec:outer}, we present an algorithm (\cref{alg:outer}) that main
 
 % [todo use $k=0,1,\cdots,K$ for homotopy ]
 
-In this section, we study how to compute an expected fixed point whose support is concentrated along every coordinate. Throughout this section, $G:\R^d\to\X$ is \gedit{non-expansive}. 
+In this section, we study how to compute an expected fixed point whose support is concentrated along every coordinate. Throughout this section, $G:\R^d\to\X$ is non-expansive. 
 % [TODO: change to $G$ for this section]
 
-\paragraph{The algorithm.} We consider the homotopy $G_k(x)\deq \lambda_k\,G(x)$ with an appropriately chosen sequence $0=\lambda_0<\lambda_1<\cdots<\lambda_K\leq 1$. Note that the map $G_k$ is $\lambda_k$-Lipschitz, since $G$ is \gedit{non-expansive}. 
+\paragraph{The algorithm.} We consider the homotopy $G_k(x)\deq \lambda_k\,G(x)$ with an appropriately chosen sequence $0=\lambda_0<\lambda_1<\cdots<\lambda_K\leq 1$. Note that the map $G_k$ is $\lambda_k$-Lipschitz, since $G$ is non-expansive. 
 Our algorithm computes an expected $\eps$-fixed point $P_k$ of $G_k$ for $k=0,1,\ldots,K$, starting from $P_0=\dirac_0$, while guaranteeing that every such distribution is nearly ``concentrated''.
 
 \begin{algorithm}[ht]
 \caption{\textsc{Homotopy}}\label{alg:homotopy}
 \begin{algorithmic}[1]
-\Require \gedit{Non-expansive} map $G:\R^d\to\X$, target error $\eps\in(0,1]$ and width $W>0$.
+\Require Non-expansive map $G:\R^d\to\X$, target error $\eps\in(0,1]$ and width $W>0$.
 \State Set the stepsize $h>0$, schedule $0=\lambda_0<\lambda_1<\cdots<\lambda_K<1$, parameters $\zeta, \eta>0$ as in~\eqref{eq:steps}, \eqref{eq:schedule} and~\eqref{eq:zeta}
 \State Initialize $S_0^*\gets\{0\}$, $P_0\gets\dirac_0$
 \For{$k=0,1,\ldots,K-1$}
@@ -217,7 +218,7 @@ Collecting the arguments above and upper bounding the error of $P$ gives the fol
 % [TODO:  use the algorithm box following a similar paper in game theory (see attached). ]
 
 \begin{theorem}[Concentrated expected fixed point]\label{thm:inner}
-Let $G:\R^d\to\X$ be \gedit{non-expansive}, and let $\eps, W\in(0,1]$. Suppose that the step size $h>0$ and the number of rounds $K$ are chosen as 
+Let $G:\R^d\to\X$ be non-expansive, and let $\eps, W\in(0,1]$. Suppose that the step size $h>0$ and the number of rounds $K$ are chosen as 
 \begin{equation}\label{eq:steps}
   \Lambda\deq\Bigl\lceil\log_2\frac{2d}\eps\Bigr\rceil\,,\qquad h\deq\frac{W^2}{256\,d^2\Lambda^2}\,,\qquad K\deq\Bigl\lceil\frac{2d\Lambda}h\Bigr\rceil\,.
 \end{equation}
@@ -252,36 +253,36 @@ Moreover, $1-\lambda_K=(1-h/(2d))^K\le e^{-Kh/(2d)}\le e^{-\Lambda}\le\eps/(2d)$
 \end{equation}
 If every $w_j$ is uniform, then $\width_w(P)=\width(P)$. 
 
-\Cref{sec:outer} explains why we need the notion of weighted width. Roughly speaking, the weight distributions there are chosen to (eventually) concentrate around the fixed point of $G$, so that a bounded $\width_w(P)$ implies that $P$ is also concentrated around the fixed point of $G$.
+\Cref{sec:outer} explains why we need the notion of weighted width. Roughly speaking, the weight distributions there are chosen to (eventually) concentrate around the fixed point of $F$, so that a bounded $\width_w(P)$ implies that $P$ is also concentrated around the fixed point of $F$.
 % \gptcomment{Not quite: intervals far from $x^\star[j]$ have small $w_j$-mass whatever their length. Small $\width_w(P)$ only says the box misses the heavy region of $w$.}
 
 \paragraph{Change of variables.}
-To get a distribution $P$ with small $\width_w(P)$, we run \cref{alg:homotopy} on a map $\Gtil$ obtained from $G$ through a coordinate-wise change of variables. For every $j\in[d]$, let $D_j$ be the cumulative distribution function of $w_j$, i.e., 
+To get a distribution $P$ with small $\width_w(P)$, we run \cref{alg:homotopy} on a map $\Gtil$ obtained from $F$ through a coordinate-wise change of variables. For every $j\in[d]$, let $D_j$ be the cumulative distribution function of $w_j$, i.e., 
 \begin{equation}\label{eq:weighted-rank}
   D_j(x_j)\deq\int_0^{x_j}w_j(z)\,\mathrm dz\,,\qquad \psi_j(x_j)\deq\frac12\,x_j+\frac12\,D_j(x_j)\,,\qquad x_j\in[0,1]\,,
 \end{equation}
 so that $\psi_j$ is the cumulative distribution function of the mixture $\frac12\,\mathrm{Unif}[0,1]+\frac12\,w_j$. We write $\psi(x)\deq(\psi_j(x[j]))_{j\in[d]}$ for $x\in\X$. Let $\phi_j\deq\psi_j^{-1}:[0,1]\to[0,1]$ and $\phi(x)\deq(\phi_1(x[1]),\ldots,\phi_d(x[d]))$ for $x\in\X$. Note that $\phi_j'\in[0,2]$ for every $j\in[d]$.
 
-Given a \gedit{non-expansive} map $G:\X\to\X$, we construct
+Given a non-expansive map $F:\X\to\X$, we construct
 \begin{equation}\label{eq:weighted-map}
-  \Gtil(x)\deq x+\frac12\,\bigl(G(\phi(x))-\phi(x)\bigr)\,,
+  \Gtil(x)\deq x+\frac12\,\bigl(F(\phi(x))-\phi(x)\bigr)\,,
 \end{equation}
-and we extend both $\phi$ and $\Gtil$ to $\R^d$ as usual by $\phi(x)\deq\phi(\clip x)$ and $\Gtil(x)\deq\Gtil(\clip x)$. Importantly, $\phi$ maps fixed points of $\Gtil$ to fixed points of $G$, and $\Gtil$ is also \gedit{non-expansive} (\cref{lem:Gtil}).
+and we extend both $\phi$ and $\Gtil$ to $\R^d$ as usual by $\phi(x)\deq\phi(\clip x)$ and $\Gtil(x)\deq\Gtil(\clip x)$. Importantly, $\phi$ maps fixed points of $\Gtil$ to fixed points of $F$, and $\Gtil$ is also non-expansive (\cref{lem:Gtil}).
 \begin{lemma}\label{lem:Gtil}
-Suppose that $G$ is \gedit{non-expansive}. Then $\Gtil$ is \gedit{non-expansive} and maps $\R^d$ to $\X$.
+Suppose that $F$ is non-expansive. Then $\Gtil$ is non-expansive and maps $\R^d$ to $\X$.
 \end{lemma}
 \begin{proof}
 Note that $\psi_j:[0,1]\to[0,1]$ is a strictly increasing bijection for every $j\in[d]$. Therefore, we only need to prove that
 \begin{equation*}
   \norm{\Gtil(\psi(x))-\Gtil(\psi(y))}\leq \norm{\psi(x)-\psi(y)}\,, \qquad\forall x,y\in\X\,.
 \end{equation*}
-This is straightforward, as $\Gtil(\psi(x))=\frac12\,\bigl(D(x)+G(x)\bigr)$, where we write $D(x)\deq(D_j(x[j]))_{j\in[d]}$, and
+This is straightforward, as $\Gtil(\psi(x))=\frac12\,\bigl(D(x)+F(x)\bigr)$, where we write $D(x)\deq(D_j(x[j]))_{j\in[d]}$, and
 \begin{equation*}
   \norm{\psi(x)-\psi(y)}=\frac12\norm{x-y}+\frac12\norm{D(x)-D(y)}\,,
 \end{equation*}
-since every $D_j$ is nondecreasing. Hence, since $G$ is \gedit{non-expansive},
+since every $D_j$ is nondecreasing. Hence, since $F$ is non-expansive,
 \begin{equation*}
-  \norm{\Gtil(\psi(x))-\Gtil(\psi(y))}\le\frac12\norm{G(x)-G(y)}+\frac12\norm{D(x)-D(y)}\le\norm{\psi(x)-\psi(y)}\,.\qedhere
+  \norm{\Gtil(\psi(x))-\Gtil(\psi(y))}\le\frac12\norm{F(x)-F(y)}+\frac12\norm{D(x)-D(y)}\le\norm{\psi(x)-\psi(y)}\,.\qedhere
 \end{equation*}
 \end{proof}
 
@@ -290,7 +291,7 @@ since every $D_j$ is nondecreasing. Hence, since $G$ is \gedit{non-expansive},
 \begin{algorithm}[ht]
 \caption{\textsc{WeightedHomotopy}}\label{alg:weighted}
 \begin{algorithmic}[1]
-\Require \gedit{Non-expansive} map $G:\X\to\X$, probability densities $w=(w_1,\ldots,w_d)$ on $[0,1]$, target error $\eps_0\in(0,1]$ and width $W>0$.
+\Require Non-expansive map $F:\X\to\X$, probability densities $w=(w_1,\ldots,w_d)$ on $[0,1]$, target error $\eps_0\in(0,1]$ and width $W>0$.
 \State Define $\phi$ and $\Gtil$ by~\eqref{eq:weighted-rank} and~\eqref{eq:weighted-map}
 \State $(\Ptil,\Itil)\gets\textsc{Homotopy}(\Gtil,\eps_0,W)$ \Comment{\cref{alg:homotopy}}
 \State $P\gets$ the law of $\phi(\Xtil)$ for $\Xtil\sim\Ptil$, and $I\gets \phi(\Itil)$
@@ -299,7 +300,7 @@ since every $D_j$ is nondecreasing. Hence, since $G$ is \gedit{non-expansive},
 \end{algorithm}
 
 \begin{corollary}\label{cor:weighted}
-Let $G:\X\to\X$ be $(1-\gamma)$-Lipschitz with fixed point $x^\star$, let $w=(w_1,\ldots,w_d)$ be probability densities on $[0,1]$, and let $\eps_0,W\in(0,1]$. Then \cref{alg:weighted} returns a distribution $P$ over $\X$ supported on at most $d+1$ points, with box $I$, such that $\width_w(P)\le2W$, and at least one of the following holds:
+Let $F:\X\to\X$ be $(1-\gamma)$-Lipschitz with fixed point $x^\star$, let $w=(w_1,\ldots,w_d)$ be probability densities on $[0,1]$, and let $\eps_0,W\in(0,1]$. Then \cref{alg:weighted} returns a distribution $P$ over $\X$ supported on at most $d+1$ points, with box $I$, such that $\width_w(P)\le2W$, and at least one of the following holds:
 \begin{itemize}
   \item $\E_{X\sim P}\norm{X-x^\star}\le4\eps_0/\gamma$, or
   \item $\bigl[x^\star[j]-\eps_0/d,\,x^\star[j]+\eps_0/d\bigr]\cap[0,1]\subseteq I[j]$ for some $j\in[d]$.
@@ -309,19 +310,19 @@ Let $G:\X\to\X$ be $(1-\gamma)$-Lipschitz with fixed point $x^\star$, let $w=(w_
 \begin{proof}
 By \cref{lem:Gtil} and \cref{thm:inner}, $\Ptil$ is an expected $\eps_0$-fixed point of $\Gtil$, supported on at most $d+1$ points, with $\width(\Ptil)=\sum_j\lvert\Itil[j]\rvert\le W$. 
 
-Since $\phi$ maps $\R^d$ to $\X$, the distribution $P$ is supported on $\X$, and its box is $I=\phi(\Itil)\subseteq\X$. By $\psi_j'=\frac12+\frac12\,w_j\ge\frac12\,w_j$, we have $w_j(I[j])\le2\,\lvert\psi_j(I[j])\rvert\le2\,\lvert\Itil[j]\rvert$. Summing over $j$ gives $\width_w(P)\le2\width(\Ptil)\le2W$.
+Since $\phi$ maps $\R^d$ to $\X$, the distribution $P$ is supported on $\X$, and its box is $I=\phi(\Itil)\subseteq\X$. By $\psi_j'=\frac12+\frac12\,w_j\ge\frac12\,w_j$ and $\psi_j(I[j])\subseteq \Itil[j]$, we have $w_j(I[j])\le2\,\lvert\psi_j(I[j])\rvert\le2\,\lvert\Itil[j]\rvert$. Summing over $j$ gives $\width_w(P)\le2\width(\Ptil)\le2W$.
 
 It remains to prove the dichotomy. Let $\rho\deq\eps_0/d$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$. Suppose that no $C^\star[j]$ is contained in $I[j]$; we show that $\E_{X\sim P}\norm{X-x^\star}\le4\eps_0/\gamma$. Choose $y[j]\in C^\star[j]\setminus I[j]$ for every $j$. Then $\norm{y-x^\star}\le d\rho=\eps_0$, and $s\deq\sgn(y-x)$ is the same for all $x\in\supp P$, since $\supp P\subseteq I$. For $\xtil\in\supp\Ptil$ and $x\deq\phi(\xtil)$, we have 
 \begin{equation*}
-  \Gtil(\xtil)-\xtil=\frac12\,\bigl(G(x)-x\bigr)+\bigl(\clip\xtil-\xtil\bigr)\,.
+  \Gtil(\xtil)-\xtil=\frac12\,\bigl(F(x)-x\bigr)+\bigl(\clip\xtil-\xtil\bigr)\,.
 \end{equation*}
 Moreover, $s^\top(\clip\xtil-\xtil)\ge0$: if $\xtil[j]<0$, then $x[j]=0\in I[j]$, so $y[j]>0$ and $s[j]=1$; similarly if $\xtil[j]>1$, then $x[j]=1\in I[j]$, so $y[j]<1$. 
 
-Taking the expectation over $\Xtil\sim\Ptil$, we get $s^\top\E_{X\sim P}[G(X)-X]\le 2\,s^\top\E[\Gtil(\Xtil)-\Xtil]\le 2\eps_0$. On the other hand, as in the proof of \cref{lem:box}, using $G(x^\star)=x^\star$, every $x\in\supp P$ satisfies
+Taking the expectation over $\Xtil\sim\Ptil$, we get $s^\top\E_{X\sim P}[F(X)-X]\le 2\,s^\top\E[\Gtil(\Xtil)-\Xtil]\le 2\eps_0$. On the other hand, as in the proof of \cref{lem:box}, using $F(x^\star)=x^\star$, every $x\in\supp P$ satisfies
 \begin{align*}
-  s^\top(G(x)-x)
-  &=\norm{y-x}+s^\top(G(x)-G(x^\star))+s^\top(x^\star-y)\\
-  &\ge \norm{y-x}-\norm{G(x)-G(x^\star)}-\norm{x^\star-y} \\
+  s^\top(F(x)-x)
+  &=\norm{y-x}+s^\top(F(x)-F(x^\star))+s^\top(x^\star-y)\\
+  &\ge \norm{y-x}-\norm{F(x)-F(x^\star)}-\norm{x^\star-y} \\
   &\ge \gamma\norm{x-x^\star}-2\norm{y-x^\star}\ge\gamma\norm{x-x^\star}-2\eps_0\,.
 \end{align*}
 Combining the two bounds gives $\gamma\,\E_{X\sim P}\norm{X-x^\star}\le4\eps_0$.
@@ -375,7 +376,7 @@ for intervals $C[j]\subseteq[0,1]$ with length $|C[j]|\geq \rho$. We may choose 
 \Cref{alg:outer} returns a point $x$ with $\norm{F(x)-x}\le\eps$ within $2d\ln(8d/(\gamma\eps))+1$ rounds. It evaluates $F$ at $\poly(d,\log(1/\gamma),\log(1/\eps))$ points, solves as many linear programs with $\poly(d)$ variables and constraints, and performs as many other arithmetic operations.
 \end{proposition}
 \begin{proof}
-Let $\rho\deq\gamma\eps/(8d)$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$ for $j\in[d]$. In every round $t$, the weights $w^t=(w_1^t,\ldots,w_d^t)$ are probability densities, and \cref{cor:weighted} with $G=F$, $w=w^t$, $\eps_0=\gamma\eps/8$ and $W=1/8$ gives
+Let $\rho\deq\gamma\eps/(8d)$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$ for $j\in[d]$. In every round $t$, the weights $w^t=(w_1^t,\ldots,w_d^t)$ are probability densities, and \cref{cor:weighted} with $w=w^t$, $\eps_0=\gamma\eps/8$ and $W=1/8$ gives
 \begin{equation}\label{eq:cheap-bets}
   \sum_{j=1}^dw_j^t(I^t[j])=\width_{w^t}(P^t)\le\frac14\,.
 \end{equation}
@@ -403,7 +404,7 @@ Finally, we analyze the complexity of \cref{alg:outer}. There are $T+1$ calls to
 \end{proof}
 
 \begin{proof}[Proof of \cref{thm:main}]
-For the given \gedit{$\ell_1$-non-expansive map} $F$ and $\varepsilon\in(0,1]$, let $\gamma\deq\varepsilon/(4d)$ and $\Ftil\deq(1-\gamma)F$. Then $\Ftil$ is cube-valued and $(1-\gamma)$-Lipschitz, and $\gamma\le1/2$. By \cref{prop:outer} applied to $\Ftil$ with tolerance $\varepsilon/2$, \cref{alg:outer} returns $x$ with $\norm{\Ftil(x)-x}\le\varepsilon/2$, using the claimed numbers of evaluations, linear programs and arithmetic operations. Then
+For the given $\ell_1$-non-expansive map $F$ and $\varepsilon\in(0,1]$, let $\gamma\deq\varepsilon/(4d)$ and $\Ftil\deq(1-\gamma)F$. Then $\Ftil$ is cube-valued and $(1-\gamma)$-Lipschitz, and $\gamma\le1/2$. By \cref{prop:outer} applied to $\Ftil$ with tolerance $\varepsilon/2$, \cref{alg:outer} returns $x$ with $\norm{\Ftil(x)-x}\le\varepsilon/2$, using the claimed numbers of evaluations, linear programs and arithmetic operations. Then
 \begin{equation*}
   \norm{F(x)-x}\le\norm{\Ftil(x)-x}+\gamma\,\norm{F(x)}\le\frac\varepsilon2+\gamma d\le\varepsilon\,.\qedhere
 \end{equation*}
