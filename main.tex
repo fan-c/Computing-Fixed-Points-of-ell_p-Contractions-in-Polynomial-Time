@@ -31,7 +31,7 @@ Let $F:\X\to\X$ be an $\ell_1$-contraction. For $0<\varepsilon\le 1$, there is a
 \end{theorem}
 
 \paragraph{Notation.}
-We write $[d]\deq\{1,\ldots,d\}$, $\X\deq[0,1]^d$, and $e_1,\ldots,e_d$ for the standard basis of $\R^d$. For a vector $v\in\R^d$, $v[j]$ denotes its $j$-th coordinate. Let $\D\deq\{\pm e_1,\ldots,\pm e_d\}$ be the set of signed coordinate directions. For a finite set $S$, $\Delta(S)$ denotes the set of distributions on $S$, and $\dirac_x$ denotes the point mass at $x$. We define $\clip:\R^d\to\X$ by $(\clip x)[j]\deq\min\{1,\max\{0,x[j]\}\}$. For simplicity of presentation, we extend every map $F:\X\to\X$ to a map from $\R^d$ to $\X\subseteq \R^d$ by setting $F(x)\deq F(\clip x)$ for $x\not\in \X$. Since $\clip$ is contractive, the extension of an $L$-Lipschitz map is $L$-Lipschitz.
+We write $[d]\deq\{1,\ldots,d\}$, $\X\deq[0,1]^d$, and $e_1,\ldots,e_d$ for the standard basis of $\R^d$. For a vector $v\in\R^d$, $v[j]$ denotes its $j$-th coordinate. For a finite set $S$, $\Delta(S)$ denotes the set of distributions on $S$, and $\dirac_x$ denotes the point mass at $x$. We define $\clip:\R^d\to\X$ by $(\clip x)[j]\deq\min\{1,\max\{0,x[j]\}\}$. For simplicity of presentation, we extend \emph{every} map $F:\X\to\X$ to a map from $\R^d$ to $\X\subseteq \R^d$ by setting $F(x)\deq F(\clip x)$ for $x\not\in \X$. Since $\clip$ is contractive, the extension of an $L$-Lipschitz map is $L$-Lipschitz.
 
 % We first solve the problem for a map $f:\X\to\X$ with Lipschitz constant at most $1-\gamma$, for known $0<\gamma\le 1/2$, to residual tolerance $\tau\in(0,1]$. Let $v$ denote its unique fixed point. It suffices to obtain a bound polynomial in $d$, $1+\log(1/\gamma)$ and $1+\log(1/\tau)$. For the original problem, choose $\gamma\deq\varepsilon/(4d)$ and $\tau\deq\varepsilon/2$, and let $f\deq(1-\gamma)F$. Then $f$ is cube-valued and $(1-\gamma)$-Lipschitz, and any point $x$ satisfying $\norm{f(x)-x}\le\tau$ satisfies
 % \begin{equation*}
@@ -73,7 +73,16 @@ Taking the expectation over $X\sim P$, we get
 \end{equation*}
 \end{proof}
 
-
+\paragraph{Roadmap.} In Section~\ref{sec:inner}, we describe how we can compute a concentrated expected fixed point efficiently (\cref{alg:homotopy}). Based on this algorithm, in Section~\ref{sec:weighted}, we present an extension (\cref{alg:weighted}) that either produces an $\eps$-$fixed point, or returns a box $I$ with small \emph{weighted} width such that for some coordinate $j$,
+\begin{equation}
+  x^\star\in I[j], \qquad |I[j]|\geq \rho\,,
+\end{equation}
+for certain fixed $\rho>0$.
+% for computing $P$ with a small \emph{weighted} width, while returning a $P$  (roughly) the following property:
+% \begin{equation}
+%   \text{either } \exists \text{approximate fixed point } x\in \supp P, \text{ or } \exists j\in[d], [x^\star[j]-\rho,x^\star[j]+\rho]\subseteq I[j]
+% \end{equation}
+In Section~\ref{sec:outer}, we present an algorithm (\cref{alg:outer}) that maintains exponential weights for each coordinate so that, intuitively, we upweight the neighborhood of the fixed point $x^\star$ for every step, using the box produced by our subroutine.
 
 \section{Subroutine: computing a concentrated expected fixed point}\label{sec:inner}
 

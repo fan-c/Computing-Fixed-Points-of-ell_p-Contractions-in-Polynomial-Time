@@ -110,7 +110,8 @@
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\deq}{\coloneqq}
 \newcommand{\X}{[0,1]^d}            % the cube
-\newcommand{\dirac}{\delta}         % point mass: \dirac_{x}
+\IfFileExists{upgreek.sty}{\usepackage[Euler]{upgreek}}{\providecommand{\updelta}{\delta}}
+\newcommand{\dirac}{\updelta}       % point mass \dirac_{x}: upright delta, distinct from the parameter \delta
 \providecommand{\geqsim}{\gtrsim}
 \newcommand{\Gtil}{\widetilde G}
 \newcommand{\Ftil}{\widetilde F}
