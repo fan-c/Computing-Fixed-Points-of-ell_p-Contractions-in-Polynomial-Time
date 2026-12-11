@@ -12,8 +12,8 @@ We give a deterministic polynomial-time algorithm for computing approximate fixe
 
 \section{Introduction}\label{sec:intro}
 
-While computing a fixed point of a general Lipschitz function is known to be PPAD-hard~\cite{Pap94}, the complexity of computing fixed points of contractive maps has long been an open question. Recently, breakthroughs~\cite{CLY24,HLSW25}
-have provided algorithms with polynomial query complexity for computing fixed points of $\ell_p$-contractions, in sharp contrast to the PPAD-hard (or CLS-hard) problems, for which exponential query lower bounds are known~\cite{HPV89,HY20}. Recent works by Daskalakis, Farina, and Zhang~\cite{DFZ26} and by OpenAI~\cite{OpenAI26} (see also~\cite{Fea26}) give polynomial-time algorithms for computing fixed points of $\ell_p$-contractions for even $p$ and for $p=\infty$, respectively. Separately, Fan and Kim~\cite{FK26} gave a polynomial-time algorithm for the ARRIVAL problem, which is known to reduce to $\ell_1$-contraction~\cite{Has25}. These advances give hope for a general polynomial-time algorithm for any $\ell_p$-contraction. In this work, we give a polynomial-time algorithm for the case $p=1$, taking one more step towards this general goal.
+While computing a fixed point of a general Lipschitz function on $\X$ is known to be PPAD-hard~\cite{Pap94}, the complexity of computing fixed points of contractive maps has long been an open question. Recently, breakthroughs~\cite{CLY24,HLSW25}
+have provided algorithms with polynomial query complexity for computing fixed points of $\ell_p$-contractions on $\X$, in sharp contrast to the PPAD-hard (or CLS-hard) problems, for which exponential query lower bounds are known~\cite{HPV89,HY20}. Recent works by Daskalakis, Farina, and Zhang~\cite{DFZ26} and by OpenAI~\cite{OpenAI26} (see also~\cite{Fea26}) give polynomial-time algorithms for computing fixed points of $\ell_p$-contractions for even $p$ and for $p=\infty$, respectively. Separately, Fan and Kim~\cite{FK26} gave a polynomial-time algorithm for the ARRIVAL problem, which is known to reduce to $\ell_1$-contraction~\cite{Has25}. These advances give hope for a general polynomial-time algorithm for any $\ell_p$-contraction. In this work, we give a polynomial-time algorithm for the case $p=1$, taking one more step towards this general goal.
 
 \paragraph{AI Usage.}
 
@@ -31,33 +31,45 @@ Let $F:\X\to\X$ be an $\ell_1$-contraction. For $0<\varepsilon\le 1$, there is a
 \end{theorem}
 
 \paragraph{Notation.}
-We write $[d]\deq\{1,\ldots,d\}$, $\X\deq[0,1]^d$, and $e_1,\ldots,e_d$ for the standard basis of $\R^d$. For a vector $v\in\R^d$, $v[j]$ denotes its $j$-th coordinate. For a finite set $S$, $\Delta(S)$ denotes the set of distributions on $S$, and $\dirac_x$ denotes the point mass at $x$. We define $\clip:\R^d\to\X$ by $(\clip x)[j]\deq\min\{1,\max\{0,x[j]\}\}$. For simplicity of presentation, we extend \emph{every} map $F:\X\to\X$ to a map from $\R^d$ to $\X\subseteq \R^d$ by setting $F(x)\deq F(\clip x)$ for $x\not\in \X$. Since $\clip$ is contractive, the extension of an $L$-Lipschitz map is $L$-Lipschitz.
+We write $[d]\deq\{1,\ldots,d\}$ 
+% $\X\deq[0,1]^d$, 
+and $e_1,\ldots,e_d$ for the standard basis vectors in $\R^d$. For a vector $v\in\R^d$, $v[j]$ denotes its $j$-th coordinate. For a finite set $S$, $\Delta(S)$ denotes the set of distributions over $S$, and $\dirac_x$ denotes the point mass at $x$. For a finitely supported distribution $P$, we denote its support by $\supp P$. We define $\clip:\R^d\to\X$ by $(\clip x)[j]\deq\min\{1,\max\{0,x[j]\}\}$, where we also de-clutter our notation by writing $\clip x$ for $\clip(x)$. For simplicity of presentation, we extend \emph{every} map $F:\X\to\X$ to a map from $\R^d$ to $\X\subseteq \R^d$ by setting $F(x)\deq F(\clip x)$ for $x\not\in \X$. Since $\clip$ is contractive, the extension of an $L$-Lipschitz map is $L$-Lipschitz.
 
 % We first solve the problem for a map $f:\X\to\X$ with Lipschitz constant at most $1-\gamma$, for known $0<\gamma\le 1/2$, to residual tolerance $\tau\in(0,1]$. Let $v$ denote its unique fixed point. It suffices to obtain a bound polynomial in $d$, $1+\log(1/\gamma)$ and $1+\log(1/\tau)$. For the original problem, choose $\gamma\deq\varepsilon/(4d)$ and $\tau\deq\varepsilon/2$, and let $f\deq(1-\gamma)F$. Then $f$ is cube-valued and $(1-\gamma)$-Lipschitz, and any point $x$ satisfying $\norm{f(x)-x}\le\tau$ satisfies
 % \begin{equation*}
 %   \norm{F(x)-x}\le\norm{f(x)-x}+\gamma\,\norm{F(x)}\le\tau+\gamma d\le\varepsilon\,.
 % \end{equation*}
 
-\paragraph{Primitive: concentrated expected fixed points.}
-For a map $G:\R^d\to\R^d$ and a finitely supported distribution $P$ over $\R^d$, we say that $P$ is an expected $\eps$-fixed point of $G$ if
+\paragraph{Central Primitives.}
+
+A central concept in our approach is that of a concentrated expected fixed point, which is a special case of an expected fixed point introduced by~\cite{zhang2024efficient}.
+
+\begin{definition} \label{def:expected fixed points}
+    For a map $G:\R^d\to\R^d$ and a finitely supported distribution $P$ over $\R^d$, we say that $P$ is an {\em expected $\eps$-fixed point of $G$} if
 \begin{equation}
   \norm{\E_{X\sim P}[G(X)-X]}\leq \eps\,,
 \end{equation}
 and we say $P$ is an expected fixed point of $G$ if it is an expected $0$-fixed point. 
-Further, we define the \emph{width} of $P$ as
+\end{definition}
+
+It was shown in~\cite{ZhangetalExpectedfixedpoints} that expected fixed points can be computed efficiently. We are interested in a stronger type of expected fixed points whose support is concentrated. To define our targeted concentrated expected fixed points, we start with defining the \emph{width} of a finitely supported distribution $P$, as
 \begin{equation}
   \width(P)\deq \sum_{j=1}^d \left(\max_{x\in\supp P}x[j]-\min_{x\in\supp P}x[j]\right)\,.
 \end{equation}
-Equivalently, let $I$ be the smallest box that contains $\supp P$:
+Equivalently, if $I$ be the smallest box that contains $\supp P$:
 \begin{equation}\label{eq:box}
-  I[j]\deq\Bigl[\min_{x\in\supp P}x[j],\ \max_{x\in\supp P}x[j]\Bigr]\,,\qquad I\deq \prod_{j=1}^d I[j]\,,
+  I^P[j]\deq\Bigl[\min_{x\in\supp P}x[j],\ \max_{x\in\supp P}x[j]\Bigr]\,,\qquad I^P\deq \prod_{j=1}^d I^P[j]\,,
 \end{equation}
-then $\width(P)=\sum_{j=1}^d \lvert I[j]\rvert$, where $\lvert I[j]\rvert$ is the length of $I[j]$.
-A distribution $P$ with $\width(P)\lesssim 1$ is ``concentrated'': its support lies in the box $I$, whose side lengths $\lvert I[j]\rvert$ are $\lesssim1/d$ on average.
+then $\width(P)=\sum_{j=1}^d \lvert I^P[j]\rvert$, where $\lvert I^P[j]\rvert$ is the length of $I^P[j]$. To ease notation, we often use $I$ interchangeably with $I^P$ if $P$ is clear from context.
 
-For concentrated expected fixed points of a $(1-\gamma)$-Lipschitz map $G$, we may read off nontrivial information about the exact fixed point of $G$.
+Now we call a distribution concentrated if its average width per dimension is $O(1/d)$, namely:
+\begin{definition}[Concentrated Expected Fixed Point] \label{def:concentrated expected fixed points}
+For some parameter $w$, a distribution $P$ with $\width(P)\le w$ is called {\em $w$-concentrated}. In particular, the support of $P$ lies in a box $I$, whose side lengths $\lvert I[j]\rvert$ are $\le w/d$ on average.
+An {\em $w$-concentrated expected $\eps$-fixed point} of a map $G:\R^d\to\R^d$ is a $w$-concentrated finitely supported distribution $P$ that is an expected $\eps$-fixed point of $G$.
+\end{definition}
+From concentrated expected fixed points of a $(1-\gamma)$-Lipschitz map $G$, we may read off nontrivial information about the exact fixed point of $G$.
 \begin{lemma}\label{lem:box}
-Suppose that $G:\X\to\X$ is $(1-\gamma)$-Lipschitz for some $\gamma\in(0,1]$, and $x^\star$ is the unique fixed point of $G$. Let $P$ be an expected $\eps$-fixed point of $G$, and let $I$ be the box in~\eqref{eq:box}. Then either $x^\star[j]\in I[j]$ for some $j\in[d]$, or $\E_{X\sim P}\norm{X-x^\star}\le\eps/\gamma$.
+Suppose that $G:\X\to\X$ is $(1-\gamma)$-Lipschitz for some $\gamma\in(0,1]$, and $x^\star$ is the unique fixed point of $G$. Let $P$ be an expected $\eps$-fixed point of $G$, and let $I\equiv I^P$ be the box in~\eqref{eq:box}. Then either $x^\star[j]\in I[j]$ for some $j\in[d]$, or $\E_{X\sim P}\norm{X-x^\star}\le\eps/\gamma$.
 \end{lemma}
 
 % [No need to repeatively say the stupid preserving Lipschitzness]
