@@ -64,11 +64,11 @@ then $\width(P)=\sum_{j=1}^d \lvert I^P[j]\rvert$, where $\lvert I^P[j]\rvert$ i
 
 Now we call a distribution concentrated if its average width per dimension is $O(1/d)$, namely:
 \begin{definition}[Concentrated Expected Fixed Point] \label{def:concentrated expected fixed points}
-For some parameter $w$, a distribution $P$ with $\width(P)\le w$ is called {\em $w$-concentrated}. 
+For some parameter $W>0$, a distribution $P$ with $\width(P)\le W$ is called {\em $W$-concentrated}. 
 
-An {\em $w$-concentrated expected $\eps$-fixed point} of a map $G:\R^d\to\R^d$ is a $w$-concentrated finitely supported distribution $P$ that is an expected $\eps$-fixed point of $G$.
+An {\em $W$-concentrated expected $\eps$-fixed point} of a map $G:\R^d\to\R^d$ is a $W$-concentrated finitely supported distribution $P$ that is an expected $\eps$-fixed point of $G$.
 \end{definition}
-In particular, for $w$-concentrated distribution $P$, the support of $P$ lies in a box $I$, whose side lengths $\lvert I[j]\rvert$ are $\le w/d$ on average.
+In particular, for $W$-concentrated distribution $P$, the support of $P$ lies in a box $I$, whose side lengths $\lvert I[j]\rvert$ are $\le W/d$ on average.
 From concentrated expected fixed points of a $(1-\gamma)$-Lipschitz map $F$, we may read off nontrivial information about the exact fixed point of $F$.
 \begin{lemma}\label{lem:box}
 Suppose that $F:\X\to\X$ is $(1-\gamma)$-Lipschitz for some $\gamma\in(0,1]$, and $x^\star$ is the unique fixed point of $F$. Let $P$ be an expected $\eps$-fixed point of $F$, and let $I\equiv I^P$ be the box in~\eqref{eq:box}. Then either $x^\star[j]\in I[j]$ for some $j\in[d]$, or $\E_{X\sim P}\norm{X-x^\star}\le\eps/\gamma$.
@@ -253,7 +253,7 @@ Moreover, $1-\lambda_K=(1-h/(2d))^K\le e^{-Kh/(2d)}\le e^{-\Lambda}\le\eps/(2d)$
 \end{equation}
 If every $w_j$ is uniform, then $\width_w(P)=\width(P)$. 
 
-\Cref{sec:outer} explains why we need the notion of weighted width. Roughly speaking, the weight distributions there are chosen to (eventually) concentrate around the fixed point of $F$, so that a bounded $\width_w(P)$ implies that $P$ is also concentrated around the fixed point of $F$.
+\Cref{sec:outer} explains why we need the notion of weighted width. Roughly speaking, the weight distributions there are chosen to (eventually) concentrate around the fixed point of $F$, so that, when $I^P[j]$ contains $x^\star[j]$, a bounded $\width_w(P)$ forces $I^P[j]$ to be short, which allows us to locate $x^\star[j]$ more precisely.
 % \gptcomment{Not quite: intervals far from $x^\star[j]$ have small $w_j$-mass whatever their length. Small $\width_w(P)$ only says the box misses the heavy region of $w$.}
 
 \paragraph{Change of variables.}
@@ -334,7 +334,7 @@ Combining the two bounds gives $\gamma\,\E_{X\sim P}\norm{X-x^\star}\le4\eps_0$.
 In this section, $F:\X\to\X$ is $(1-\gamma)$-Lipschitz for a known $\gamma\in(0,1]$, and we describe how to use \cref{alg:homotopy} as a subroutine to approximate its fixed point. Let $x^\star$ be the unique fixed point of $F$, and let $\eps\in(0,1]$ be the tolerance.
 % [todo: use $\eps_0$ for the tolarance of the subroutine in this section]
 
-\paragraph{Intuition.} We may attempt to apply \cref{alg:homotopy} directly to the map $F$ and get an expected $\eps_0$-fixed point $P$ of $F$, with support contained in the box $I$ and width $\width(P)\leq W$. However, knowing $I$ is not enough for locating the fixed point: the parameter $W$ cannot be too small, as the complexity of \cref{alg:homotopy} scales with $W^{-2}$. Nevertheless, as \cref{lem:box} indicates, the box $I$ must contain an approximate fixed point in \emph{at least one} coordinate. Indeed, if $x^\star[j]\notin I[j]$ for every $j\in[d]$, then \cref{lem:box} gives $\norm{x-x^\star}\le\eps_0/\gamma$ for some $x\in\supp P$. In other words, each call of \cref{alg:homotopy} either finds an approximate fixed point, or returns $d$ intervals $I[1],\ldots,I[d]$ of total length at most $W$, at least one of which contains the corresponding coordinate of $x^\star$ (though we do not know \emph{which} one). 
+\paragraph{Intuition.} We may attempt to apply \cref{alg:homotopy} directly to the map $F$ and get an expected $\eps_0$-fixed point $P$ of $F$, with support contained in the box $I$ and width $\width(P)\leq W$. However, knowing $I$ is not enough for locating the fixed point: the parameter $W$ cannot be too small, as the complexity of \cref{alg:homotopy} scales with $W^{-2}$. Nevertheless, as \cref{lem:box} indicates, the box $I$ must contain an approximate fixed point in \emph{at least one} coordinate. Indeed, if $x^\star[j]\notin I[j]$ for every $j\in[d]$, then \cref{lem:box} gives $\norm{x-x^\star}\le\eps/\gamma$ for some $x\in\supp P$. In other words, each call of \cref{alg:homotopy} either finds an approximate fixed point, or returns $d$ intervals $I[1],\ldots,I[d]$ of total length at most $W$, at least one of which contains the corresponding coordinate of $x^\star$ (though we do not know \emph{which} one). 
 
 \paragraph{Motivation: Continuous exponential weights.} Motivated by the observation above, the key idea is to maintain continuous exponential weights $w_j^t:[0,1]\to \R_+$ for each coordinate $j\in[d]$, so that (ideally) the expert $z_j\in[0,1]$ gets rewarded when $z_j$ is close to $x^\star[j]$. Roughly speaking, $w_j^t(z_j)$ should correspond to ``how likely $z_j$ is close to $x^\star[j]$''. Therefore, to get more information about $x^\star$, we should try to find a box $I$ that is ``small'' with respect to the densities $w^t$, as developed in \cref{sec:weighted}.
 
