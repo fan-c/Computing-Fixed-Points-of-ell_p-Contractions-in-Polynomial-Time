@@ -257,7 +257,7 @@ If every $w_j$ is uniform, then $\width_w(P)=\width(P)$.
 % \gptcomment{Not quite: intervals far from $x^\star[j]$ have small $w_j$-mass whatever their length. Small $\width_w(P)$ only says the box misses the heavy region of $w$.}
 
 \paragraph{Change of variables.}
-To get a distribution $P$ with small $\width_w(P)$, we run \cref{alg:homotopy} on a map $\Gtil$ obtained from $F$ through a coordinate-wise change of variables. For every $j\in[d]$, let $D_j$ be the cumulative distribution function of $w_j$, i.e., 
+To get a distribution $P$ with small $\width_w(P)$, we run \cref{alg:homotopy} on a map $G$ obtained from $F$ through a coordinate-wise change of variables. For every $j\in[d]$, let $D_j$ be the cumulative distribution function of $w_j$, i.e., 
 \begin{equation}\label{eq:weighted-rank}
   D_j(x_j)\deq\int_0^{x_j}w_j(z)\,\mathrm dz\,,\qquad \psi_j(x_j)\deq\frac12\,x_j+\frac12\,D_j(x_j)\,,\qquad x_j\in[0,1]\,,
 \end{equation}
@@ -265,24 +265,24 @@ so that $\psi_j$ is the cumulative distribution function of the mixture $\frac12
 
 Given a non-expansive map $F:\X\to\X$, we construct
 \begin{equation}\label{eq:weighted-map}
-  \Gtil(x)\deq x+\frac12\,\bigl(F(\phi(x))-\phi(x)\bigr)\,,
+  G(x)\deq x+\frac12\,\bigl(F(\phi(x))-\phi(x)\bigr)\,,
 \end{equation}
-and we extend both $\phi$ and $\Gtil$ to $\R^d$ as usual by $\phi(x)\deq\phi(\clip x)$ and $\Gtil(x)\deq\Gtil(\clip x)$. Importantly, $\phi$ maps fixed points of $\Gtil$ to fixed points of $F$, and $\Gtil$ is also non-expansive (\cref{lem:Gtil}).
+and we extend both $\phi$ and $G$ to $\R^d$ as usual by $\phi(x)\deq\phi(\clip x)$ and $G(x)\deq G(\clip x)$. Importantly, $\phi$ maps fixed points of $G$ to fixed points of $F$, and $G$ is also non-expansive (\cref{lem:Gtil}).
 \begin{lemma}\label{lem:Gtil}
-Suppose that $F$ is non-expansive. Then $\Gtil$ is non-expansive and maps $\R^d$ to $\X$.
+Suppose that $F$ is non-expansive. Then $G$ is non-expansive and maps $\R^d$ to $\X$.
 \end{lemma}
 \begin{proof}
 Note that $\psi_j:[0,1]\to[0,1]$ is a strictly increasing bijection for every $j\in[d]$. Therefore, we only need to prove that
 \begin{equation*}
-  \norm{\Gtil(\psi(x))-\Gtil(\psi(y))}\leq \norm{\psi(x)-\psi(y)}\,, \qquad\forall x,y\in\X\,.
+  \norm{G(\psi(x))-G(\psi(y))}\leq \norm{\psi(x)-\psi(y)}\,, \qquad\forall x,y\in\X\,.
 \end{equation*}
-This is straightforward, as $\Gtil(\psi(x))=\frac12\,\bigl(D(x)+F(x)\bigr)$, where we write $D(x)\deq(D_j(x[j]))_{j\in[d]}$, and
+This is straightforward, as $G(\psi(x))=\frac12\,\bigl(D(x)+F(x)\bigr)$, where we write $D(x)\deq(D_j(x[j]))_{j\in[d]}$, and
 \begin{equation*}
   \norm{\psi(x)-\psi(y)}=\frac12\norm{x-y}+\frac12\norm{D(x)-D(y)}\,,
 \end{equation*}
 since every $D_j$ is nondecreasing. Hence, since $F$ is non-expansive,
 \begin{equation*}
-  \norm{\Gtil(\psi(x))-\Gtil(\psi(y))}\le\frac12\norm{F(x)-F(y)}+\frac12\norm{D(x)-D(y)}\le\norm{\psi(x)-\psi(y)}\,.\qedhere
+  \norm{G(\psi(x))-G(\psi(y))}\le\frac12\norm{F(x)-F(y)}+\frac12\norm{D(x)-D(y)}\le\norm{\psi(x)-\psi(y)}\,.\qedhere
 \end{equation*}
 \end{proof}
 
@@ -292,8 +292,8 @@ since every $D_j$ is nondecreasing. Hence, since $F$ is non-expansive,
 \caption{\textsc{WeightedHomotopy}}\label{alg:weighted}
 \begin{algorithmic}[1]
 \Require Non-expansive map $F:\X\to\X$, probability densities $w=(w_1,\ldots,w_d)$ on $[0,1]$, target error $\eps_0\in(0,1]$ and width $W>0$.
-\State Define $\phi$ and $\Gtil$ by~\eqref{eq:weighted-rank} and~\eqref{eq:weighted-map}
-\State $(\Ptil,\Itil)\gets\textsc{Homotopy}(\Gtil,\eps_0,W)$ \Comment{\cref{alg:homotopy}}
+\State Define $\phi$ and $G$ by~\eqref{eq:weighted-rank} and~\eqref{eq:weighted-map}
+\State $(\Ptil,\Itil)\gets\textsc{Homotopy}(G,\eps_0,W)$ \Comment{\cref{alg:homotopy}}
 \State $P\gets$ the law of $\phi(\Xtil)$ for $\Xtil\sim\Ptil$, and $I\gets \phi(\Itil)$
 \State \Return $P$ and $I$
 \end{algorithmic}
@@ -308,17 +308,17 @@ Let $F:\X\to\X$ be $(1-\gamma)$-Lipschitz with fixed point $x^\star$, let $w=(w_
 \end{corollary}
 
 \begin{proof}
-By \cref{lem:Gtil} and \cref{thm:inner}, $\Ptil$ is an expected $\eps_0$-fixed point of $\Gtil$, supported on at most $d+1$ points, with $\width(\Ptil)=\sum_j\lvert\Itil[j]\rvert\le W$. 
+By \cref{lem:Gtil} and \cref{thm:inner}, $\Ptil$ is an expected $\eps_0$-fixed point of $G$, supported on at most $d+1$ points, with $\width(\Ptil)=\sum_j\lvert\Itil[j]\rvert\le W$. 
 
 Since $\phi$ maps $\R^d$ to $\X$, the distribution $P$ is supported on $\X$, and its box is $I=\phi(\Itil)\subseteq\X$. By $\psi_j'=\frac12+\frac12\,w_j\ge\frac12\,w_j$ and $\psi_j(I[j])\subseteq \Itil[j]$, we have $w_j(I[j])\le2\,\lvert\psi_j(I[j])\rvert\le2\,\lvert\Itil[j]\rvert$. Summing over $j$ gives $\width_w(P)\le2\width(\Ptil)\le2W$.
 
 It remains to prove the dichotomy. Let $\rho\deq\eps_0/d$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$. Suppose that no $C^\star[j]$ is contained in $I[j]$; we show that $\E_{X\sim P}\norm{X-x^\star}\le4\eps_0/\gamma$. Choose $y[j]\in C^\star[j]\setminus I[j]$ for every $j$. Then $\norm{y-x^\star}\le d\rho=\eps_0$, and $s\deq\sgn(y-x)$ is the same for all $x\in\supp P$, since $\supp P\subseteq I$. For $\xtil\in\supp\Ptil$ and $x\deq\phi(\xtil)$, we have 
 \begin{equation*}
-  \Gtil(\xtil)-\xtil=\frac12\,\bigl(F(x)-x\bigr)+\bigl(\clip\xtil-\xtil\bigr)\,.
+  G(\xtil)-\xtil=\frac12\,\bigl(F(x)-x\bigr)+\bigl(\clip\xtil-\xtil\bigr)\,.
 \end{equation*}
 Moreover, $s^\top(\clip\xtil-\xtil)\ge0$: if $\xtil[j]<0$, then $x[j]=0\in I[j]$, so $y[j]>0$ and $s[j]=1$; similarly if $\xtil[j]>1$, then $x[j]=1\in I[j]$, so $y[j]<1$. 
 
-Taking the expectation over $\Xtil\sim\Ptil$, we get $s^\top\E_{X\sim P}[F(X)-X]\le 2\,s^\top\E[\Gtil(\Xtil)-\Xtil]\le 2\eps_0$. On the other hand, as in the proof of \cref{lem:box}, using $F(x^\star)=x^\star$, every $x\in\supp P$ satisfies
+Taking the expectation over $\Xtil\sim\Ptil$, we get $s^\top\E_{X\sim P}[F(X)-X]\le 2\,s^\top\E[G(\Xtil)-\Xtil]\le 2\eps_0$. On the other hand, as in the proof of \cref{lem:box}, using $F(x^\star)=x^\star$, every $x\in\supp P$ satisfies
 \begin{align*}
   s^\top(F(x)-x)
   &=\norm{y-x}+s^\top(F(x)-F(x^\star))+s^\top(x^\star-y)\\
@@ -348,7 +348,20 @@ Therefore, we may choose the reward as $r_j^t(z_j)\deq\indicator\{z_j\in I^t[j]\
 \begin{equation}\label{eq:regret}
   \sum_{t=1}^{T} \sum_{j=1}^d \E_{z_j\sim\mathrm{Unif}(C[j])}\,r_j^t(z_j)\leq d\ln(1/\rho)+2\sum_{t=1}^{T}\sum_{j=1}^d \E_{z_j\sim w_j^t}\,r_j^t(z_j)\,,
 \end{equation}
-for intervals $C[j]\subseteq[0,1]$ with length $|C[j]|\geq \rho$. We may choose $C[j]$ to be a neighborhood of $x^\star[j]$, so that for any failed round, $\sum_{j=1}^d \E_{z_j\sim\mathrm{Unif}(C[j])}\,r_j^t(z_j)\geqsim 1$ is nontrivial. Then, as long as we can make sure $\sum_{j=1}^d \E_{z_j\sim w_j^t}\,r_j^t(z_j)=\sum_{j=1}^dw_j^t(I^t[j])\ll 1$ for every failed round, we can force this procedure to reach a successful round within $T=O(d\log(1/\rho))$ rounds. The final algorithm is presented in \cref{alg:outer}, with its analysis given in \cref{prop:outer}.
+where $C^\star[j]=...$ is the neighborhood of $x^\star[j]$. The LHS and RHS precisely correspond to the two guarantees of \cref{alg:weighted}:
+\begin{itemize}
+  \item Weighted width: 
+  \begin{equation}
+    \sum_{j=1}^d \E_{z_j\sim w_j^t}\,r_j^t(z_j)=\sum_{j=1}^d w_j^t(I^t[j])\leq 2W.
+  \end{equation}
+  \item For any failed round that the algorithm does not find an approximate fixed point, we have 
+  \begin{equation}
+    \sum_{j=1}^d \E_{z_j\sim\mathrm{Unif}(C[j])}\,r_j^t(z_j)
+    \geq \sum_{j=1}^d \indicator\{C^\star[j]\subseteq I[j]\}\geq 1.
+  \end{equation}
+\end{itemize}
+% so that , $\geqsim 1$ is nontrivial. Then, as long as we can make sure $\sum_{j=1}^d \E_{z_j\sim w_j^t}\,r_j^t(z_j)=\sum_{j=1}^dw_j^t(I^t[j])\ll 1$ for every failed round, 
+Therefore, with $W=\frac{1}{8}$, this procedure to reach a successful round that finds an approximate fixed point within $T=O(d\log(1/\rho))$ rounds. The final algorithm is presented in \cref{alg:outer}, with its detailed analysis given in \cref{prop:outer}.
 % Therefore, the remaining question is how we can configure \cref{alg:homotopy} so that the interval $I^t[j]$ has small mass under $w_j^t$ (on average over $j\in[d]$), not just small length as guaranteed by \cref{thm:inner}. This leads to the development in \cref{sec:weighted}.
 
 
