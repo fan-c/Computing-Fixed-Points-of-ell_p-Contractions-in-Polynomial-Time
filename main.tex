@@ -181,11 +181,13 @@ where the last inequality holds because $\E_{X\sim P_k}[G_k(X)-X]=0$ and thus $r
 % [TODO: merge alg 2 to alg 1]
 
 
-\paragraph{Enforcing low width.} Since $\cQ_k$ is defined by $d+1$ linear equations, each vertex of $\cQ_{k}$ is supported on at most $d+1$ points. Our goal is to choose a vertex $P_{k+1}\in \cQ_k$ such that $P_{k+1}$ is also (nearly) concentrated. To this end, we aim to choose a distribution $Q\in\cQ_{k}$ with small sub-Gaussian potential\footnote{From \cref{lem:feasible}, intuitively, we may recursively define $P_{k+1}$ to be the law of $X_k+hE_k$ for independent $X_k\sim P_k$ and $E_k\sim\pi_k$, where $\pi_k$ is from the lemma. If we can indeed choose $(P_k)$ in this way, then $h^{-1}X_k$ is a sum of $k$ independent random coordinate vectors and therefore $P_k$ has nice concentration property. However, the support size can be multiplied by $2d$ for every round in this procedure, and our LP approach can be regarded as a way to preserve the nice concentration property while ensuring bounded support size.}
+\paragraph{Enforcing low width.} Note that $\cQ_k$ is defined by positivity constraints along with $d+1$ linear equations (including the normalization constraint). Thus each vertex of $\cQ_{k}$ is supported on at most $d+1$ points from the set $S_k$. Our goal is to choose a vertex $P_{k+1}\in \cQ_k$ such that $P_{k+1}$ is also (nearly) concentrated. To this end, we aim to choose a distribution $Q\in\cQ_{k}$ with a small potential $\Phi(Q)$, defined as follows: 
 \begin{equation}\label{eq:potential}
   \Phi(Q)\deq\sum_{j=1}^d\sum_{\sigma\in\{-1,1\}}\ln\E_{X\sim Q}\exp(\sigma\cdot \eta X[j])\,,
 \end{equation}
-where $\eta>0$ is a parameter, chosen in~\eqref{eq:zeta} below. This potential is concave in $Q$ and therefore hard to minimize. Instead, we consider the following surrogate loss:
+where $\eta>0$ is a parameter, that we will instantiate later, in~\eqref{eq:zeta} below. This quantity is a measure of the average concentration of coordinates about their mean.\footnote{Intuitively, the reason we might expect concentration is that, from \cref{lem:feasible}, we may recursively define $P_{k+1}$ to be the law of $X_k+hE_k$ for independent $X_k\sim P_k$ and $E_k\sim\pi_k$, where $\pi_k$ is from the lemma. If we can indeed choose our $P_k$'s in this way, then each $h^{-1}X_k$ is a sum of $k$ independent random coordinate vectors and therefore $P_k$ has nice concentration property. However, the support size can be multiplied by $2d$ at every round in this procedure, and our LP approach can be regarded as a way to preserve the nice concentration property while ensuring bounded support size.}
+
+This potential is concave in $Q$ and therefore hard to minimize. Instead, we consider the following surrogate loss:
 \begin{equation}\label{eq:linear-objective}
   L_{k}(Q)\deq -2d+\sum_{j=1}^d\sum_{\sigma\in\{-1,1\}}\frac{\E_{X\sim Q}\exp(\sigma\eta X[j])}{\E_{X\sim P_k}\exp(\sigma\eta X[j])}\,.
 \end{equation}
