@@ -80,9 +80,7 @@ Then $\width(P)=\sum_{j=1}^d \lvert I^P[j]\rvert$, where $\lvert I^P[j]\rvert$ i
 
 We call a distribution concentrated if its average width per dimension is $O(1/d)$, namely:
 \begin{definition}[Concentrated Expected Fixed Point] \label{def:concentrated expected fixed points}
-For $W>0$, a distribution $P$ is {\em $W$-concentrated} if $\width(P)\le W$. 
-
-A {\em $W$-concentrated expected $\eps$-fixed point} of a map $G:\R^d\to\R^d$ is a $W$-concentrated finitely supported distribution $P$ that is an expected $\eps$-fixed point of $G$.
+For $W>0$, a distribution $P$ is {\em $W$-concentrated} if $\width(P)\le W$. A {\em $W$-concentrated expected $\eps$-fixed point} of a map $G:\R^d\to\R^d$ is a $W$-concentrated finitely supported distribution $P$ that is an expected $\eps$-fixed point of $G$.
 \end{definition}
 In particular, for a $W$-concentrated distribution $P$, the support of $P$ lies in a box $I$, whose side lengths $\lvert I[j]\rvert$ are at most $W/d$ on average. In Section~\ref{sec:unweighted}, we describe how to compute a concentrated expected fixed point efficiently (\cref{alg:homotopy}).
 % From concentrated expected fixed points of a $(1-\gamma)$-Lipschitz map $F$, even if its support does not contain an approximate fixed point, we may read off nontrivial information about the exact fixed point of $F$, which suffices for our purpose (\cref{sec:outer}).
