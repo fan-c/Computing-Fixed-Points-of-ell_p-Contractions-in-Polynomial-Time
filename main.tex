@@ -22,7 +22,11 @@ We give a deterministic polynomial-time algorithm for computing approximate fixe
 \section{Introduction}\label{sec:intro}
 
 While computing a fixed point of a general Lipschitz function on $\X$ is known to be PPAD-hard~\citep{Pap94}, the complexity of computing fixed points of contractive maps has long been an open question. Recent breakthroughs~\citep{CLY24,HLSW25}
-give algorithms with polynomial query complexity for computing fixed points of $\ell_p$-contractions on $\X$, in sharp contrast to the PPAD-hard (or CLS-hard) problems, for which exponential query lower bounds are known~\citep{HPV89,HY20}. More recently, \citet*{DFZ26} and \citet{OpenAI26} (see also~\citep{Fea26}) gave polynomial-time algorithms for computing fixed points of $\ell_p$-contractions for even $p$ and for $p=\infty$, respectively. Separately, \citet{FK26} gave a polynomial-time algorithm for the ARRIVAL problem, which is known to reduce to $\ell_1$-contraction~\citep{Has25}. These advances give hope for a general polynomial-time algorithm for any $\ell_p$-contraction. In this work, we give a polynomial-time algorithm for the case $p=1$, taking one more step towards this general goal.
+give algorithms with polynomial query complexity for computing fixed points of $\ell_p$-contractions on $\X$, in sharp contrast to the PPAD-hard (or CLS-hard) problems, for which exponential query lower bounds are known~\citep{HPV89,HY20}. More recently, \citet*{DFZ26} and \citet{OpenAI26} (see also~\citep{soleymani2026quasipolynomial,Fea26}) gave polynomial-time algorithms for computing fixed points of $\ell_p$-contractions for even $p$ and for $p=\infty$, respectively. Separately, \citet{FK26} gave a polynomial-time algorithm for the ARRIVAL problem, which is known to reduce to $\ell_1$-contraction~\citep{Has25}. These advances give hope for a general polynomial-time algorithm for any $\ell_p$-contraction. In this work, we give a polynomial-time algorithm for the case $p=1$, taking one more step towards this general goal. Our main theorem is the following.
+
+\begin{theorem}\label{thm:main}
+Let $F:\X\to\X$ be $\ell_1$-non-expansive. For $0<\varepsilon\le 1$, there is a deterministic algorithm that returns a point $x\in\X$ satisfying $\norm{F(x)-x}\le\varepsilon$. It evaluates $F$ at $\poly(d,\log(1/\varepsilon))$ points, solves $\poly(d,\log(1/\varepsilon))$ linear programs with $\poly(d)$ variables and constraints, and performs $\poly(d,\log(1/\varepsilon))$ other arithmetic operations.
+\end{theorem}
 
 \paragraph{AI Usage.} In interactions with the authors, GPT Astra 6.2 first developed a quasi-polynomial-time algorithm for $\ell_1$-contractions and then improved the ideas to obtain a polynomial-time algorithm. The authors then interacted with GPT Astra and Claude Opus to check the proof, extract the key ideas, simplify the algorithm and analysis, and prepare the manuscript.
 
@@ -35,9 +39,7 @@ A map $F:\X\to\X$ is $L$-Lipschitz in $\ell_p$ if
 \end{equation}
 where $\norm[p]{v}\deq\bigl(\sum_{j=1}^d\lvert v[j]\rvert^p\bigr)^{1/p}$ (and $\norm[\infty]{v}\deq\max_j\lvert v[j]\rvert$) is the $\ell_p$ norm. We say that $F$ is $\ell_p$-non-expansive (or non-expansive in $\ell_p$) if $F$ is $1$-Lipschitz in $\ell_p$, and that $F$ is an $\ell_p$-contraction (or contractive in $\ell_p$) if $F$ is $L$-Lipschitz in $\ell_p$ for some $L<1$. In the rest of this paper, all Lipschitz, non-expansive and contractive maps are with respect to the $\ell_1$ norm, and we write non-expansive for $\ell_1$-non-expansive.
 
-\begin{theorem}\label{thm:main}
-Let $F:\X\to\X$ be $\ell_1$-non-expansive. For $0<\varepsilon\le 1$, there is a deterministic algorithm that returns a point $x\in\X$ satisfying $\norm{F(x)-x}\le\varepsilon$. It evaluates $F$ at $\poly(d,\log(1/\varepsilon))$ points, solves $\poly(d,\log(1/\varepsilon))$ linear programs with $\poly(d)$ variables and constraints, and performs $\poly(d,\log(1/\varepsilon))$ other arithmetic operations.
-\end{theorem}
+
 
 \paragraph{Notation.}
 We write $[d]\deq\{1,\ldots,d\}$ 
