@@ -1,0 +1,793 @@
+\documentclass[11pt]{article}
+\usepackage{parskip}
+\input{macros}
+% ===========================================================================
+% overview.tex: fixed points of l_p-contractions for 1 <= p < infinity.
+%   Section 1: statement, roadmap, and exponential weights for a general localization oracle.
+%   Section 2: tools for p > 1 (duality map G, perturbed Minty inequality, ellipsoid against hope).
+%   Section 3: the outer cutting-plane method, which is the localization oracle for p > 1.
+%   Section 4: the inner cutting-plane method, used by Section 3 through Lemma 4.2 only.
+%   Section 5: costs and the proof of Theorem 1. Section 6: p = 1 (weighted homotopy of main.tex).
+%   Appendix A: constructions of the approximate decompositions, and the size computation.
+%   Earlier versions: overview_v1.tex (boxes, binary search, two-scale ellipsoid against hope) and
+%   overview_v2.tex (annular-mesh approximants with slack coordinates).
+%   Uses macros.tex, main.bib and overview.bib.
+%   Model: exact evaluations of F, exact arithmetic including z^p, z^{1/p}, exp, ln, square
+%   roots, and exactly solved linear programs.
+%   Terminology (standard terms): duality map G_p; approximate decomposition (local: Phi_I, Psi_I;
+%   on an axis: bold Phi_j, bold Psi_j, e_j); perturbed Minty inequality; weights; update sets;
+%   quantile points, cells; box of cells; case and half-box; representation of a point; value and
+%   slack at a quantile point; Poincare--Miranda inequalities; hope set (dual feasible region);
+%   good-enough response; valid inequality; certificate; inner and outer cutting-plane methods.
+% ===========================================================================
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\bPhi}{\boldsymbol\Phi}
+\newcommand{\bPsi}{\boldsymbol\Psi}
+\newcommand{\be}{\mathbf e}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cV}{\mathcal V}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\NE}{N_{\mathrm E}}
+\newcommand{\Nc}{N_{\mathrm c}}
+\newcommand{\Nf}{N_{\mathrm f}}
+\newcommand{\PM}{\{-,+\}}
+
+\title{Computing Fixed Points of $\ell_p$-Contractions\\by Exponential Weights and Ellipsoid Against Hope}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a deterministic algorithm that computes an approximate fixed point of an $\ell_p$-contraction on $[0,1]^d$ for every $1\le p<\infty$. For each fixed $p$, it uses a number of evaluations of the map and of arithmetic operations polynomial in $d$ and $\log(1/\eps)$; for $p>1$ it evaluates the map $O(d^{8+8/(p-1)}\log^{13+4/(p-1)}(2d/\eps))$ times. As in the $\ell_1$ case~\cite{L1draft}, an outer loop runs exponential weights over the coordinates of the fixed point. In every round it calls a localization oracle, which either finds an approximate fixed point, or returns sets of small total weight, at least one of which contains a neighborhood of the corresponding coordinate of the fixed point. For $p=1$ the oracle is the weighted homotopy of~\cite{L1draft}. For $p>1$ we build it from the ellipsoid against hope method at two levels, which share one approximate decomposition of the duality map: the inner level plays on a box against the fields of points outside the box, and the outer level plays against nonnegative vectors that represent the unknown coordinates of the fixed point.
+\end{abstract}
+
+\section{Preliminaries and the outer algorithm}\label{sec:prelim}
+
+\subsection{Main result}
+
+A map $F:\X\to\X$ is $L$-Lipschitz in $\ell_p$ if
+\begin{equation}
+  \norm[p]{F(x)-F(y)}\le L\,\norm[p]{x-y}\,,\qquad\forall x,y\in\X\,,
+\end{equation}
+where $\norm[p]{v}\deq\bigl(\sum_{j=1}^d\lvert v[j]\rvert^p\bigr)^{1/p}$ is the $\ell_p$ norm. We call $F$ an $\ell_p$-contraction, or contractive in $\ell_p$, if $F$ is $1$-Lipschitz in $\ell_p$. Let $\Lambda\deq\lceil\log_2(2d/\eps)\rceil$ and $\tau\deq\min\{1,p-1\}$.
+
+\begin{theorem}\label{thm:main}
+Let $1<p<\infty$, let $F:\X\to\X$ be an $\ell_p$-contraction, and let $0<\eps\le1$. There is a deterministic algorithm that returns a point $x\in\X$ satisfying $\norm[p]{F(x)-x}\le\eps$. It evaluates $F$ at most $(dp\Lambda/\tau)^{O(1/\tau)}$ times, solves at most $(dp\Lambda/\tau)^{O(1/\tau)}$ linear programs with at most $(dp\Lambda/\tau)^{O(1/\tau)}$ variables and constraints, and performs at most $(dp\Lambda/\tau)^{O(1/\tau)}$ other arithmetic operations, where the constants in the exponents are absolute. For each fixed $p>1$, with $r\deq p-1$, it evaluates $F$ $O(d^{8+8/r}\Lambda^{13+4/r})$ times, solves $O(d^{6+8/r}\Lambda^{8+4/r})$ linear programs with $O(d^{4+8/r}\Lambda^{7+4/r})$ variables and constraints each, and performs $O(d^{21+20/r}\Lambda^{17+10/r})$ other arithmetic operations, where the constants depend only on $p$.
+\end{theorem}
+
+For $p=1$, \cref{sec:l1} recovers~\cite[Theorem~1]{L1draft} through the same outer algorithm. The $\ell_1$ algorithm also applies when $(p-1)\ln(2d)$ is small: if $(p-1)\ln(2d)\le\eps/(32d)$, then $(1-\frac\eps{8d})F$ is $(1-\frac\eps{16d})$-Lipschitz in $\ell_1$, since $\norm{v}\le d^{1-1/p}\norm[p]{v}$ and $d^{1-1/p}\le\exp(\eps/(32d))$.
+
+\subsection{Notation, model and discounting}
+
+\paragraph{Notation.}
+We write $[d]\deq\{1,\ldots,d\}$ and $\X\deq[0,1]^d$. For a vector $v\in\R^d$, $v[j]$ denotes its $j$-th coordinate. For a finite set $Q$, $\Delta(Q)$ denotes the set of distributions on $Q$, viewed as probability vectors in $\R^Q$, and $\Delta_n\deq\Delta([n])=\{x\in\R^n:x\ge0,\ \mathbf 1^\top x=1\}$ is the probability simplex in $\R^n$; for $q\in Q$, $\dirac_q\in\Delta(Q)$ is the point mass at $q$. We extend every map $F:\X\to\X$ to $\R^d$ by $F(x)\deq F(\clip x)$, where $(\clip x)[j]\deq\min\{1,\max\{0,x[j]\}\}$. For an interval $W$, $\lvert W\rvert$ is its length and $\operatorname{int}W$ its interior. $B_2$ is the Euclidean unit ball and $\mathbf 1$ the all-ones vector in the dimension at hand, and $v\ge0$ for a vector $v$ means that all its entries are nonnegative. A \emph{weight} is a probability density on $[0,1]$ that is positive and piecewise constant with finitely many pieces; for a weight $w_j$ and a measurable $S\subseteq[0,1]$, we write $w_j(S)\deq\int_Sw_j$.
+
+\paragraph{Model of computation.}
+As in~\cite{L1draft}, an evaluation returns $F(x)$ exactly at any point $x\in\X$, and linear programs are solved exactly, together with basic optimal dual solutions. We also count the maps $z\mapsto z^p$, $z\mapsto z^{1/p}$, $\exp$, $\ln$, square roots, and the field operations as exact arithmetic operations of unit cost.
+
+\paragraph{Discounting and approximate fixed points.}
+Let $\gamma\deq\eps/(8d)$ and $\Ftil\deq(1-\gamma)F$. Then $\Ftil$ maps $\X$ into $\X$, it is $(1-\gamma)$-Lipschitz in $\ell_p$, and it has a unique fixed point. Every $x\in\X$ with $\norm[p]{\Ftil(x)-x}\le\eps/2$ satisfies
+\begin{equation*}
+  \norm[p]{F(x)-x}\le\norm[p]{\Ftil(x)-x}+\gamma\,\norm[p]{F(x)}\le\frac\eps2+\gamma\,d^{1/p}\le\frac{5\eps}8\,.
+\end{equation*}
+Therefore, from now on, $F:\X\to\X$ is $(1-\gamma)$-Lipschitz in $\ell_p$ for this $\gamma$, and $x^\star$ is its unique fixed point. We say that a point $x$ is \emph{accepted} if $\norm[p]{F(x)-x}\le\eps/2$, and \emph{rejected} otherwise. Since $\norm[p]{F(x)-x}\le\norm[p]{F(x)-F(x^\star)}+\norm[p]{x^\star-x}\le2\,\norm[p]{x-x^\star}$, every rejected point satisfies
+\begin{equation}\label{eq:rejected}
+  \norm[p]{x-x^\star}>\frac\eps4\,.
+\end{equation}
+
+\subsection{Roadmap}\label{sec:roadmap}
+
+\paragraph{The outer algorithm.}
+As in~\cite{L1draft}, we maintain a weight $w_j^t$ on $[0,1]$ for every coordinate $j$, which describes where $x^\star[j]$ is likely to be, and we update the weights by exponential weights (\cref{alg:outer}). Every round calls a \emph{localization oracle} (\cref{def:oracle}). It either returns an approximate fixed point, or returns \emph{update sets} $S[1],\ldots,S[d]\subseteq[0,1]$ that are cheap for the current weights, $\sum_jw_j(S[j])\le1-\alpha$, and at least one of which contains the neighborhood $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$ of the corresponding coordinate of $x^\star$. Rewarding the update sets moves a constant amount of weight towards $x^\star$ in some coordinate, which can happen only $O(d\log(1/\rho)/\alpha^2)$ times (\cref{prop:outer}). For $p=1$, the oracle is~\cite[Corollary~2.3]{L1draft} (\cref{sec:l1}). The rest of this roadmap describes the oracle for $p>1$, with $\alpha=7/16$.
+
+\paragraph{Notation for $p>1$.}
+Let $r\deq p-1$, $G(s)\deq\sgn(s)\,\lvert s\rvert^r$ for $s\in\R$, and $G_p(z)\deq(G(z[j]))_{j\in[d]}$ for $z\in\R^d$; the duality map $G_p(x^\star-x)$ plays the role of the sign vector $\sgn(x^\star-x)$ in~\cite[Lemma~1.1]{L1draft}. We use the parameters
+\begin{equation*}
+  \rho\deq\frac{\gamma\eps}{1024d}\,,\qquad M_0\deq\frac{\gamma(\eps/8)^p}{16}\,,\qquad\xi\deq\frac{M_0}{64d}\,,\qquad\zeta\deq\frac\xi4\,,
+\end{equation*}
+and the neighborhood $\cN\deq\{y\in\X:\norm[\infty]{y-x^\star}\le\rho\}=\prod_jC^\star[j]$. By \cref{lem:minty}, a perturbed Minty inequality, every rejected query $x$ satisfies
+\begin{equation}\label{eq:minty-intro}
+  \bigl\langle F(x)-x,\,G_p(y-z)\bigr\rangle\ \ge\ 8M_0\qquad\text{for all }y\in\cN\text{ and all }z\in\R^d\text{ with }\norm[\infty]{z-x}\le\rho\,.
+\end{equation}
+
+\paragraph{The game.}
+Consider the zero-sum game in which a primal player chooses a query $x$, a dual player chooses a point $y$, and the dual player receives $\langle F(x)-x,G_p(y-x)\rangle$:
+\begin{equation}\label{eq:game}
+  \min_{\lambda\in\Delta(\X)}\ \max_{y\in\X}\ \E_{x\sim\lambda}\bigl\langle F(x)-x,\,G_p(y-x)\bigr\rangle\,.
+\end{equation}
+At $y=x^\star$ the payoff of a rejected query is positive, by~\eqref{eq:minty-intro}. So a primal strategy that keeps the payoff below $8M_0$ against every $y$ contains an accepted query in its support.
+
+\paragraph{Ellipsoid against hope, in minimax form.}
+Let $\cV\subseteq\R^n$ be a compact convex set of dual strategies, $\cM$ a set of primal moves, and $a(m,\vartheta)$ a payoff to the dual player that is affine in $\vartheta$; let $\omega>0$. A \emph{good-enough response} (GER) at $\vartheta\in\R^n$ is a move $m\in\cM$ with $a(m,\vartheta)\le-2\omega$. If a GER exists at every $\vartheta$, then by the minimax theorem
+\begin{equation}\label{eq:eah-minimax}
+  \inf_{\lambda\in\Delta(\cM)}\ \max_{\vartheta\in\cV}\ \E_{m\sim\lambda}\,a(m,\vartheta)\ =\ \max_{\vartheta\in\cV}\ \inf_{m\in\cM}\ a(m,\vartheta)\ \le\ -2\omega\,,
+\end{equation}
+and the ellipsoid against hope method~\cite{PR08,JLB15,FP24} computes a primal strategy $\lambda$ supported on at most $n+1$ moves with $\E_{m\sim\lambda}a(m,\vartheta)<-\omega$ for all $\vartheta\in\cV$. It needs only an oracle for GERs: it runs the ellipsoid method over $\vartheta$ and cuts every center by the halfspace on which its GER does no better. We use it as a black box (\cref{alg:eah,lem:eah}), so each level below only specifies its dual space, its payoffs and an algorithm for GERs. So the design questions are which dual space $\cV$ to use, in which the payoff is affine, and how to find GERs. In~\eqref{eq:game} the dual strategies $y$ enter through the fields $x\mapsto G_p(y-x)$. For $p=2$ the field $y-x$ is affine in $y$, and for even $p$ it is a polynomial in $x$ whose coefficients are polynomials in $y$~\cite{DFZ26}. For $p=1$ the field $\sgn(y-x)$ is constant on every box that avoids $y$ in every coordinate~\cite[Lemma~1.1]{L1draft}. For general $p$ only an analogue of the last fact holds: on a box, the fields of the points outside the box are approximately linear in a low-dimensional vector.
+
+\paragraph{The oracle in one paragraph.}
+For $p>1$ the oracle runs two nested ellipsoid against hope methods. The \emph{outer} method (\cref{sec:oracle}) runs over vectors $\varphi$ that represent the unknown point $y$, one for each of $2d$ cases. Each of its GERs picks one box whose side on every axis is a single cell of the weights, and runs the \emph{inner} method (\cref{sec:inner}) on this box, over vectors $\psi$ that represent the fields of the points outside the box; the GERs of the inner method are queries of $F$. Unless a query is accepted, the outer method ends with at most $D+1$ boxes such that every $y\in\cN$ in the half-box of one case meets one of them in some coordinate; their cells and the other side of the median are the update sets.
+
+\paragraph{Approximate decompositions.}
+Both methods rest on approximate decompositions $G(u-v)\approx\langle\Phi(u),\Psi(v)\rangle$ of the scalar duality map into the inner product of a vector that depends only on $u$ and a vector that depends only on $v$. How they are built does not matter for the methods: the constructions are in \cref{app:constructions}, and the vectors are computed with polylogarithmically many arithmetic operations.
+\begin{itemize}
+  \item \emph{Local} (\cref{lem:common}). For an interval $I=[a,b]\subseteq[0,1]$ with $a<b$, there are vectors $\Phi_I(u)\in\Delta_S$ for $u\in I$ and $\Psi_I(v)\in[-2,2]^S$ for $v\in[0,1]\setminus\operatorname{int}I$, such that
+  \begin{equation}\label{eq:common-intro}
+    \bigl\lvert\langle\Phi_I(u),\Psi_I(v)\rangle-G(u-v)\bigr\rvert\le\zeta\qquad\text{for all }u\in I\,,
+  \end{equation}
+  with equality for $u\in\{a,b\}$, where the dimension $S=O(p^3\Lambda^2/\tau)$ does not depend on $I$. Every entry of $\Psi_I(v)$ is at least $\frac12(a-v)^r$ if $v\le a$, and at most $-\frac12(v-b)^r$ if $v\ge b$.
+  \item \emph{On an axis} (\cref{lem:target}). For every axis $j$ there are vectors $\bPhi_j(u)\in\Delta_{SK}$ for $u\in[0,1]$, and $\bPsi_j(v)\in[-2,2]^{SK}$ and $\be_j(v)\in[0,1]^{SK}$ for $v\in[0,1]$, where $K$ is the same for all axes and $D\deq dSK\ll N$, such that
+  \begin{equation}\label{eq:values-intro}
+    \bigl\lvert\langle\bPhi_j(u),\bPsi_j(v)\rangle-G(u-v)\bigr\rvert\ \le\ \zeta+\langle\bPhi_j(u),\be_j(v)\rangle\qquad\text{for all }u,v\in[0,1]\,.
+  \end{equation}
+  The slack $\langle\bPhi_j(u),\be_j(v)\rangle$ is nonzero only for $v$ near $u$. The decomposition depends on the weight $w_j$ only through its quantile points $\Theta_j$ (below): it applies the local decomposition to the intervals of a partition of $[0,1]$ built around them, so that the slack is small in total over the quantile points, $\sum_{v\in\Theta_j\setminus\{m_j\}}\be_j(v)/\lvert v-m_j\rvert^r\le\beta\,\mathbf 1$ with $\beta\deq1/(128d^2)$.
+\end{itemize}
+The outer method puts the unknown coordinate into the first argument, $u=y[j]$, and the inner method puts it into the second, $v=y[j]$.
+
+\paragraph{Outer method: the unknown point (\cref{sec:oracle}).}
+The outer method combines the outputs of the inner method on several boxes into a certificate. Given the weights $w$ and a power of two $N$, it uses the following objects.
+\begin{itemize}
+  \item \emph{Cells: where the boxes are.} Let $\Theta_j$ be the quantile points of $w_j$ at the levels $i/N$, $0\le i\le N$. Consecutive quantile points bound \emph{cells} of weight $1/N$, and a \emph{box of cells} is a box $I=\prod_j[a_j,b_j]$ with $a_j<b_j$ consecutive in $\Theta_j$. The outer method plays only boxes of cells, so that the update sets, which are unions of their sides, are cheap.
+  \item \emph{Cases: why a single cell per axis suffices.} Let $m_j$ be the median of $w_j$. A case $\ell=(j_0,\sigma)\in\cL\deq[d]\times\{-1,+1\}$ asserts that $y$ lies in the half-box $H_\ell$, where $y[j_0]>m_{j_0}$ if $\sigma=+1$ and $y[j_0]\le m_{j_0}$ if $\sigma=-1$. In a case, the field values of $y$ at all quantile points on the other side of $m_{j_0}$ have a known sign, which is what lets the GER below find a sign change within one cell. The update sets add the other side of $m_{j_0}$, of weight $\frac12$, which covers the outcome that the case is false.
+  \item \emph{What the inner method provides} (\cref{lem:inner}). On a box $I=\prod_j[a_j,b_j]$, the inner method either finds an accepted point, or returns face masses $\mu_{j,\pm}\ge0$ with $\sum_{j,\pm}\mu_{j,\pm}\le1$ and the \emph{boundary inequality}
+  \begin{equation}\label{eq:boundary-intro}
+    \sum_{j\in[d]}\Bigl(\mu_{j,-}\,G(y[j]-a_j)-\mu_{j,+}\,G(y[j]-b_j)\Bigr)<-2\xi\qquad\text{for all }y\in\cN\text{ with }y[j]\notin(a_j,b_j)\ \forall j\,,
+  \end{equation}
+  a linear inequality on the values of the fields of $y$ at the $2d$ endpoints of $I$.
+  \item \emph{Dual space: vectors that represent $y$.} The boundary inequality on a box of cells depends on $y$ only through the values $G(y[j]-v)$ at quantile points $v$, which by~\eqref{eq:values-intro} are approximately linear in $\bPhi_j(y[j])$. So the dual player chooses $\varphi=(\varphi_j)_j\in\Pi\deq(\Delta_{SK})^d$, and $y$ is represented by $\bPhi(y)\deq(\bPhi_j(y[j]))_j$. At $v\in\Theta_j$, the \emph{value} of $\varphi$ is $\langle\varphi_j,\bPsi_j(v)\rangle$ and its \emph{slack} is $\langle\varphi_j,\be_j(v)\rangle$.
+  \item \emph{Primal moves and payoff.} A primal move is a box of cells $I$ together with the face masses $\mu$ of the inner method on $I$. Its payoff is the boundary inequality read through $\varphi$, with the slack subtracted:
+  \begin{equation}\label{eq:coarse-ineq}
+    C_{I,\mu}(\varphi)\deq\sum_{j\in[d]}\Bigl(\mu_{j,-}\,\bigl\langle\varphi_j,\bPsi_j(a_j)-\be_j(a_j)\bigr\rangle+\mu_{j,+}\,\bigl\langle\varphi_j,-\bPsi_j(b_j)-\be_j(b_j)\bigr\rangle\Bigr)\,.
+  \end{equation}
+  By~\eqref{eq:values-intro}, $\langle\bPhi_j(y[j]),\pm\bPsi_j(v)-\be_j(v)\rangle\le\pm G(y[j]-v)+\zeta$; since the face masses sum to at most $1$,~\eqref{eq:boundary-intro} gives the \emph{valid inequality}
+  \begin{equation}\label{eq:coarse-valid-intro}
+    C_{I,\mu}(\bPhi(y))\ <\ -2\xi+\zeta\ <\ -\xi\qquad\text{for all }y\in\cN\text{ with }y[j]\notin(a_j,b_j)\ \forall j\,.
+  \end{equation}
+  \item \emph{The minimax problem.} For a case $\ell=(j_0,\sigma)$, the hope set $P_\ell\subseteq\Pi$ consists of the $\varphi$ whose axis $j_0$ vanishes on the coordinates of the other side of $m_{j_0}$; it contains $\bPhi(y)$ for every $y\in H_\ell$. The outer game is played between a profile $(\varphi^\ell)_{\ell\in\cL}\in\prod_\ell P_\ell$ of guesses, one for each case, and a primal move $(\ell,I,\mu)$, which names a case; the primal player receives $C_{I,\mu}(\varphi^\ell)$. By the GER below, every profile has a move with payoff at least $0$. By the minimax theorem, some distribution of moves then has expected payoff at least $0$ against every profile, and since the guesses of different cases are chosen independently, one case $\ell$ and a distribution $\kappa$ of moves $(I,\mu)$ suffice:
+  \begin{equation}\label{eq:outer-value}
+    \max_{\ell,\kappa}\ \min_{\varphi\in P_\ell}\ \E_{(I,\mu)\sim\kappa}\,C_{I,\mu}(\varphi)\ \ge\ 0\,,
+  \end{equation}
+  unless an inner method finds an accepted point. Every move of this game involves the guess of one case only, so ellipsoid against hope keeps one ellipsoid in $\R^D$ for each case. It finds a case $\ell$ and $\kappa$ supported on at most $D+1$ moves $(I^k,\mu^k)$ with $\E_\kappa C_{I,\mu}(\varphi)>-\xi$ for all $\varphi\in P_\ell$ (\cref{lem:outer-method}).
+  \item \emph{The GER: one cell per axis.} The GER (\cref{alg:outer-ger}) answers a profile of guesses $\varphi^\ell\in P_\ell$. In case $(j,+1)$, the guess has $\langle\varphi^\ell_j,\bPsi_j(v)\rangle\ge\frac12(m_j-v)^r$ at every quantile point $v<m_j$, since $\varphi^\ell_j\ge0$ sums to $1$ and lives on coordinates where the entries of $\bPsi_j(v)$ are at least $\frac12(m_j-v)^r$; in case $(j,-1)$, symmetrically $\langle\varphi^\ell_j,\bPsi_j(v)\rangle\le-\frac12(v-m_j)^r$ for $v>m_j$. Bang's lemma from the solution of the plank problem~\cite{Ban51}, run as a local search over signs (\cref{alg:weights,lem:pooling}), uses this and the bound on the slacks to choose $\lambda\in\Delta(\cL)$ such that $\bar\varphi\deq\sum_\ell\lambda_\ell\varphi^\ell$ satisfies $\lvert\langle\bar\varphi_j,\bPsi_j(v)\rangle\rvert>\langle\bar\varphi_j,\be_j(v)\rangle$ at every quantile point $v\ne m_j$. Every $\varphi\in\Pi$ has $\langle\varphi_j,\bPsi_j(0)\rangle\ge0\ge\langle\varphi_j,\bPsi_j(1)\rangle$. So on every axis $\bar\varphi$ changes sign within one cell $[a_j,b_j]$:
+  \begin{equation}\label{eq:pm-coarse-intro}
+    \bigl\langle\bar\varphi_j,\bPsi_j(a_j)-\be_j(a_j)\bigr\rangle\ge0\quad\text{and}\quad\bigl\langle\bar\varphi_j,\bPsi_j(b_j)+\be_j(b_j)\bigr\rangle\le0\qquad\text{for all }j\in[d]\,.
+  \end{equation}
+  These are the Poincar\'e--Miranda inequalities for $\bar\varphi$ on the box of cells $I\deq\prod_j[a_j,b_j]$, with margin. They make every term of~\eqref{eq:coarse-ineq} nonnegative at $\bar\varphi$, so $C_{I,\mu}(\bar\varphi)\ge0$ for every $\mu\ge0$. The inner method on this one box supplies $\mu$, and by linearity $C_{I,\mu}(\varphi^\ell)\ge0$ for some $\ell$.
+  \item \emph{Certificate.} Let $y\in\cN\cap H_\ell$ for the case $\ell$ found above. Then $\bPhi(y)\in P_\ell$, so some $k$ has $C_{I^k,\mu^k}(\bPhi(y))>-\xi$, and by~\eqref{eq:coarse-valid-intro} $y$ is not outside $I^k$ in every coordinate:
+  \begin{equation}\label{eq:certificate-intro}
+    \forall\,y\in\cN\cap H_\ell\ \ \exists\,k\le D+1,\ j\in[d]:\ \ y[j]\in\operatorname{int}I^k[j]\,.
+  \end{equation}
+\end{itemize}
+
+\paragraph{Inner method: one box (\cref{sec:inner}).}
+Fix a box $I=\prod_j[a_j,b_j]\subseteq\X$. The inner game is~\eqref{eq:game} with queries in $I$ and points $y$ outside $I$ in every coordinate, with extra primal moves on the boundary of $I$. Its output is the boundary inequality~\eqref{eq:boundary-intro}.
+\begin{itemize}
+  \item \emph{Dual space.} The dual player chooses $\psi=(\psi_j)_j\in\cB\deq([-2,2]^S)^d$, with the field $V_\psi(q)\deq(V_{\psi_j}(q[j]))_{j\in[d]}$, $V_{\psi_j}(u)\deq\langle\Phi_{I[j]}(u),\psi_j\rangle$, for $q\in I$. A point $y$ with $y[j]\notin(a_j,b_j)$ for all $j$ is represented by $\psi^y\deq(-\Psi_{I[j]}(y[j]))_j$: by~\eqref{eq:common-intro} and $G(-s)=-G(s)$, its field is within $\zeta$ of $G_p(y-q)$ in every coordinate, with equality on the boundary of $I$.
+  \item \emph{Primal moves and payoffs.} The primal moves are the rejected queries $x\in I$, each together with a point $z\in I$ with $\norm[\infty]{z-x}\le\rho$, and the $2d$ faces $(j,-)$ and $(j,+)$ of $I$, which charge the field for its inward component on the boundary:
+  \begin{equation}\label{eq:inner-payoff}
+  \begin{gathered}
+    a\bigl((x,z),\psi\bigr)\deq\bigl\langle F(x)-x,V_\psi(z)\bigr\rangle-M_0\,,\\
+    a\bigl((j,-),\psi\bigr)\deq V_{\psi_j}(a_j)\,,\qquad a\bigl((j,+),\psi\bigr)\deq-V_{\psi_j}(b_j)\,.
+  \end{gathered}
+  \end{equation}
+  \item \emph{The minimax problem and its GER} (\cref{alg:inner-ger}). If no point of $I$ is accepted, then
+  \begin{equation}\label{eq:inner-value}
+    \min_{\lambda}\ \max_{\psi\in\cB}\ \E_{m\sim\lambda}\,a(m,\psi)\ =\ \max_{\psi\in\cB}\ \min_{m}\ a(m,\psi)\ \le\ -4\xi\,.
+  \end{equation}
+  At $\psi$, if $V_{\psi_j}(a_j)<-4\xi$ or $V_{\psi_j}(b_j)>4\xi$ for some $j$, a face is a GER. Otherwise $\psi$ satisfies the Poincar\'e--Miranda inequalities on $I$ up to $4\xi$,
+  \begin{equation}\label{eq:pm-intro}
+    V_{\psi_j}(a_j)\ge-4\xi\quad\text{and}\quad V_{\psi_j}(b_j)\le4\xi\qquad\text{for all }j\in[d]\,,
+  \end{equation}
+  and on every axis $V_{\psi_j}$ is at most $4\xi$ in absolute value at an endpoint $s_j=s'_j$, or bisection finds $s_j<s'_j$ in $[a_j,b_j]$ with $s'_j-s_j\le\rho$ and $V_{\psi_j}(s_j)>0\ge V_{\psi_j}(s'_j)$. The query $x\deq(s_1,\ldots,s_d)$, with $z[j]\in\{s_j,s'_j\}$ chosen so that $(F(x)-x)[j]\,V_{\psi_j}(z[j])\le0$, has payoff at most $4d\xi-M_0\le-4\xi$ if it is rejected.
+  \item \emph{Output.} Ellipsoid against hope computes $\lambda$ with $\E_\lambda a(\cdot,\psi)<-2\xi$ for all $\psi\in\cB$ (\cref{lem:inner}). Let $\mu_{j,\pm}$ be its masses on the faces; they sum to at most $1$. Against $\psi^y$ the query moves have positive payoff, by~\eqref{eq:minty-intro}, and the face moves have exact payoffs. Hence the boundary inequality~\eqref{eq:boundary-intro}.
+\end{itemize}
+
+\paragraph{The update sets (\cref{sec:oracle-sets}).}
+Given the certificate~\eqref{eq:certificate-intro} for the case $\ell=(j_0,\sigma)$, the oracle returns $S[j]\deq\bigcup_k\operatorname{int}I^k[j]$, and adds to $S[j_0]$ the other side of $m_{j_0}$, that is, the points $z$ with $z\le m_{j_0}$ if $\sigma=+1$ and with $z>m_{j_0}$ if $\sigma=-1$. The cells have total weight at most $d(D+1)/N\le\frac1{16}$, and the other side has weight $\frac12$, since $m_{j_0}$ is the median; so $\alpha=\frac7{16}$. If $C^\star[j]\not\subseteq S[j]$ for every $j$, then choosing $y[j]\in C^\star[j]\setminus S[j]$ for every $j$ gives a point $y\in\cN\cap H_\ell$ that avoids all the reported cells, which contradicts~\eqref{eq:certificate-intro}. The other side covers the outcome that the case is false; in that outcome, the round is one step of a binary search on the weighted median.
+
+\paragraph{Costs (\cref{sec:costs}).}
+We take $L\deq32d^2S$ and $M\deq\lceil(L/\beta)^{1/r}\rceil$, where $S=O(p^3\Lambda^2/\tau)$ is the dimension of the local decomposition, and $N$ of order $dD$. For fixed $p$, there are $O(d\Lambda)$ rounds; in each round, the outer ellipsoid method runs in dimension $D=O(d^{2+4/r}\Lambda^{3+2/r})$ with $O(dD^2\Lambda)$ cuts; and each response cut runs the inner ellipsoid method in dimension $O(d\Lambda^2)$, with $O(d^2\Lambda^5)$ queries. The factor $(d^4\Lambda^2)^{1/r}$ in $D$ comes from the about $M$ intervals of the partition behind \cref{lem:target} per doubling of the distance to $m_j$.
+
+\subsection{Locating the fixed point by exponential weights}\label{sec:outer}
+
+In this subsection, $F:\X\to\X$ is $(1-\gamma)$-Lipschitz in $\ell_p$, $p\ge1$, with fixed point $x^\star$, and we describe the outer algorithm, which is the same for every $p$. Fix $\rho\in(0,\frac12]$, and let
+\begin{equation}\label{eq:Cstar}
+  C^\star[j]\deq\bigl[x^\star[j]-\rho,\,x^\star[j]+\rho\bigr]\cap[0,1]\,,\qquad j\in[d]\,.
+\end{equation}
+
+\paragraph{Intuition.}
+Suppose that a subroutine either finds an approximate fixed point, or returns $d$ sets $S[1],\ldots,S[d]\subseteq[0,1]$, at least one of which contains the neighborhood $C^\star[j]$ of the corresponding coordinate of $x^\star$ (though we do not know \emph{which} one). For $p=1$, the sides of the box of a concentrated expected fixed point are such sets, by~\cite[Lemma~1.1]{L1draft}. Knowing the sets is not enough for locating the fixed point, since they cannot be too small. Nevertheless, they carry information if they are small with respect to our current belief about $x^\star$.
+
+\paragraph{Motivation: Continuous exponential weights.}
+Motivated by the observation above, the key idea is to maintain continuous exponential weights $w_j^t:[0,1]\to\R_+$ for each coordinate $j\in[d]$, so that (ideally) the expert $z_j\in[0,1]$ gets rewarded when $z_j$ is close to $x^\star[j]$. Roughly speaking, $w_j^t(z_j)$ should correspond to ``how likely $z_j$ is close to $x^\star[j]$''. Therefore, to get more information about $x^\star$, the subroutine should return sets that are cheap with respect to the weights $w^t$.
+
+\begin{definition}[Localization oracle]\label{def:oracle}
+Let $\alpha\in(0,1]$ and $\rho\in(0,\frac12]$. A \emph{localization oracle} with parameters $(\alpha,\rho)$ receives weights $w=(w_1,\ldots,w_d)$ and returns either an accepted point $x\in\X$, or \emph{update sets} $S[1],\ldots,S[d]\subseteq[0,1]$, each a finite union of intervals, such that
+\begin{enumerate}
+  \item $\sum_{j=1}^dw_j(S[j])\le1-\alpha$, and
+  \item $C^\star[j]\subseteq S[j]$ for at least one $j\in[d]$.
+\end{enumerate}
+\end{definition}
+
+\begin{algorithm}[ht]
+\caption{\textsc{ExponentialWeights}}\label{alg:outer}
+\begin{algorithmic}[1]
+\Require $(1-\gamma)$-Lipschitz map $F:\X\to\X$, a localization oracle with parameters $(\alpha,\rho)$
+\State $w_j^1(z)\gets1$ for all $j\in[d]$ and $z\in[0,1]$, and $\eta\gets\alpha/2$ \Comment{uniform prior}
+\For{$t=1,2,\ldots$}
+  \State Call the oracle with the weights $w^t$
+  \If{it returns an accepted point $x$}
+    \State \Return $x$
+  \EndIf
+  \State Receive update sets $S^t[1],\ldots,S^t[d]$
+  \For{$j\in[d]$}
+    \State $w_j^{t+1}(z)\gets e^{\eta\indicator\{z\in S^t[j]\}}\,w_j^t(z)\big/\bigl(1+(e^\eta-1)\,w_j^t(S^t[j])\bigr)$ for $z\in[0,1]$ \Comment{exponential weights}\label{line:ew}
+  \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+The stepsize $\eta$ depends on $\alpha$, and some $\alpha>0$ is necessary: if the update sets could have total weight $1$, for instance $S[j]=[0,1]$, then Line~\ref{line:ew} would leave the weights unchanged, whatever $\eta$ is.
+
+\begin{proposition}\label{prop:outer}
+\Cref{alg:outer} returns an accepted point after at most $T\deq\lfloor4d\ln(1/\rho)/\alpha^2\rfloor+1$ calls of the oracle. In round $t$, every $w_j^t$ is a weight with maximum at most $e^{\eta(t-1)}$, and the endpoints of its pieces are endpoints of intervals of the update sets $S^1[j],\ldots,S^{t-1}[j]$, or $0$ and $1$.
+\end{proposition}
+
+\begin{proof}
+The statements about $w_j^t$ follow by induction from Line~\ref{line:ew}, since the normalization in Line~\ref{line:ew} is at least $1$, and $\int_0^1w_j^{t+1}=1$.
+
+It remains to bound the number of rounds. For the sake of completeness, in the following, we repeat the standard argument for exponential weights~\cite{AHK12}. Consider the potential $\Upsilon^t\deq\sum_j\ln w_j^t(C^\star[j])$. Since $w_j^1$ is uniform and $\lvert C^\star[j]\rvert\ge\rho$, we have $\Upsilon^1\ge d\ln\rho$, and always $\Upsilon^t\le0$. Let $t$ be a round in which the oracle returns update sets, and write $a_j\deq w_j^t(S^t[j])$. By Line~\ref{line:ew},
+\begin{equation*}
+  w_j^{t+1}(C^\star[j])\ \ge\ \frac{w_j^t(C^\star[j])}{1+(e^\eta-1)\,a_j}\,,
+\end{equation*}
+and when $C^\star[j]\subseteq S^t[j]$,
+\begin{equation*}
+  w_j^{t+1}(C^\star[j])\ =\ \frac{e^\eta\,w_j^t(C^\star[j])}{1+(e^\eta-1)\,a_j}\,.
+\end{equation*}
+Since the latter holds for at least one $j$, by $\ln(1+y)\le y$, $e^\eta-1\le\eta+\eta^2$ for $\eta\le1$, and $\sum_ja_j\le1-\alpha$,
+\begin{equation*}
+  \Upsilon^{t+1}-\Upsilon^t\ \ge\ \eta-\sum_j\ln\bigl(1+(e^\eta-1)\,a_j\bigr)\ \ge\ \eta-(\eta+\eta^2)(1-\alpha)\ \ge\ \eta\alpha-\eta^2=\frac{\alpha^2}4\,.
+\end{equation*}
+So the number of rounds with update sets is at most $4d\ln(1/\rho)/\alpha^2$, and the next round returns an accepted point.
+\end{proof}
+
+\section{Tools for \texorpdfstring{$p>1$}{p>1}}\label{sec:tools}
+
+In \cref{sec:tools,sec:oracle,sec:inner,sec:costs}, $1<p<\infty$, $r\deq p-1$, $\tau=\min\{1,r\}$, and $F:\X\to\X$ is $(1-\gamma)$-Lipschitz in $\ell_p$ with fixed point $x^\star$, where $\gamma=\eps/(8d)$. We use the parameters
+\begin{equation}\label{eq:basic}
+  \rho\deq\frac{\gamma\eps}{1024d}\,,\qquad M_0\deq\frac{\gamma(\eps/8)^p}{16}\,,\qquad\xi\deq\frac{M_0}{64d}\,,\qquad\zeta\deq\frac\xi4\,,
+\end{equation}
+the dimension bound
+\begin{equation}\label{eq:S}
+  S\deq2\,\lceil8p\rceil\,(n_\zeta+1)\,\bigl\lceil\tau^{-1}\log_2(4p/\zeta)\bigr\rceil+4\,,\qquad n_\zeta\deq\lceil\log_2(4/\zeta)\rceil\,,
+\end{equation}
+and the neighborhood $\cN\deq\{y\in\X:\norm[\infty]{y-x^\star}\le\rho\}=\prod_{j=1}^dC^\star[j]$, with $C^\star[j]$ as in~\eqref{eq:Cstar}.
+
+\subsection{The duality map and a perturbed Minty inequality}
+
+For $s\in\R$, let $G(s)\deq\sgn(s)\,\lvert s\rvert^r$, with $G(0)\deq0$, and for $z\in\R^d$, let $G_p(z)\deq(G(z[j]))_{j\in[d]}$. We use $\langle z,G_p(z)\rangle=\norm[p]{z}^p$ and H\"older's inequality $\lvert\langle w,G_p(z)\rangle\rvert\le\norm[p]{w}\,\norm[p]{z}^{p-1}$.
+
+\begin{lemma}[Perturbed Minty inequality]\label{lem:minty}
+Let $x\in\X$ be rejected, and let $z,y\in\R^d$ satisfy $\norm[\infty]{z-x}\le\rho$ and $\norm[\infty]{y-x^\star}\le\rho$. Then
+\begin{equation}\label{eq:minty}
+  \bigl\langle F(x)-x,\,G_p(y-z)\bigr\rangle\ \ge\ 8M_0\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $R\deq\norm[p]{y-z}$ and $e\deq\norm[p]{y-x^\star}+\norm[p]{z-x}\le2d\rho=\gamma\eps/512$. By~\eqref{eq:rejected}, $R\ge\norm[p]{x-x^\star}-e>\eps/4-\eps/512>\eps/8$. Since $F(x^\star)=x^\star$,
+\begin{equation*}
+  F(x)-x=(y-z)+w\,,\qquad w\deq\bigl(F(x)-F(x^\star)\bigr)+(x^\star-y)+(z-x)\,,
+\end{equation*}
+and $\norm[p]{w}\le(1-\gamma)\,\norm[p]{x-x^\star}+e\le(1-\gamma)(R+e)+e\le(1-\gamma)R+2e$. By H\"older's inequality,
+\begin{equation*}
+  \bigl\langle F(x)-x,G_p(y-z)\bigr\rangle\ \ge\ R^p-\norm[p]{w}\,R^{p-1}\ \ge\ (\gamma R-2e)\,R^{p-1}\ \ge\ \frac\gamma2\,R^p\ >\ \frac\gamma2\Bigl(\frac\eps8\Bigr)^p=8M_0\,,
+\end{equation*}
+where we used $2e\le\gamma\eps/256<\gamma R/2$.
+\end{proof}
+
+\subsection{Ellipsoid against hope}
+
+Both levels use the ellipsoid against hope method~\cite{PR08,JLB15,FP24} as a black box: a level specifies its hope sets, its payoffs and an algorithm for good-enough responses, and \cref{lem:eah} turns them into a certificate. We state the method for a product of hope sets with one ellipsoid for each factor, which the outer level needs; the inner level has a single hope set.
+
+\paragraph{Setting.}
+Let $n,k\ge1$, let $P_1,\ldots,P_k\subseteq\R^n$ be nonempty polytopes, the \emph{hope sets}, each given by linear inequalities, and let $\omega,L>0$. A \emph{move} of block $b\in[k]$ is an affine function $h:\R^n\to\R$ with $\nrm{\nabla h}\le L$; it is the payoff to the dual player when the dual player plays $\vartheta\in P_b$ in block $b$. A \emph{GER oracle} receives a point $\vartheta_b\in P_b$ for every $b\in[k]$, and either \emph{exits} with an output of its own, or returns a block $b$ and a move $h$ of block $b$ with $h(\vartheta_b)\le-2\omega$, a \emph{good-enough response}. Let $\rho'\deq\omega/(2L\sqrt n)$, let $r_0>0$ be such that $P_b+\rho'B_2\subseteq r_0B_2$ for every $b$, and for $s>1$ let
+\begin{equation}\label{eq:NE}
+  \NE(n,s)\deq\bigl\lceil2n(n+1)\ln s\bigr\rceil+1\,.
+\end{equation}
+A \emph{central cut} of an ellipsoid $\cE$ with center $c$ by a closed halfspace $H$ whose boundary contains $c$ replaces $\cE$ by the ellipsoid of least volume that contains $\cE\cap H$; it multiplies the volume by at most $\exp(-1/(2n+2))$~\cite{GLS88}.
+
+\begin{algorithm}[ht]
+\caption{\textsc{EllipsoidAgainstHope}}\label{alg:eah}
+\begin{algorithmic}[1]
+\Require Hope sets $P_1,\ldots,P_k\subseteq\R^n$, the numbers $\omega$, $\rho'$ and $r_0$, and a GER oracle
+\State For $b\in[k]$: let $\cE_b\gets r_0B_2$ and $\cR_b\gets\emptyset$, and run \textsc{Locate}$(b)$
+\Loop
+  \State Call the GER oracle on $(\vartheta_1,\ldots,\vartheta_k)$; \textbf{if} it exits, \Return its output
+  \State Receive a block $b$ and a move $h$ of block $b$, and add $h$ to $\cR_b$
+  \State \textbf{if} $h$ is constant, \Return $(b,\dirac_h)$
+  \State Cut $\cE_b$ through its center $c_b$ by the halfspace $\{\vartheta:h(\vartheta)\ge h(c_b)\}$ \Comment{response cut}
+  \State Run \textsc{Locate}$(b)$
+\EndLoop
+\Statex \textsc{Locate}$(b)$: while $P_b$ has no point in $c_b+[-\rho',\rho']^n$, cut $\cE_b$ through $c_b$ by a halfspace that contains $P_b+\rho'B_2$ (a \emph{separation cut}); then let $\vartheta_b$ be a point of $P_b$ in $c_b+[-\rho',\rho']^n$.
+\Statex As soon as some $\cE_b$ has received $\NE(n,r_0/\rho')$ cuts, the method returns $(b,\lambda)$, where $\lambda\in\Delta(\cR_b)$ consists of the entries, on the constraints $h(\vartheta)\ge s$, of a basic optimal dual solution of the linear program $\max\{s:\vartheta\in P_b,\ h(\vartheta)\ge s\ \forall h\in\cR_b\}$.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{lemma}[Ellipsoid against hope]\label{lem:eah}
+\Cref{alg:eah} calls the GER oracle at most $k\,\NE(n,r_0/\rho')$ times, makes at most $k\,\NE(n,r_0/\rho')$ central cuts in $\R^n$, and solves at most $3k\,\NE(n,r_0/\rho')+1$ linear programs with at most $n+1$ variables. It returns an output of the oracle, or a block $b$ and a distribution $\lambda$ on at most $n+1$ moves that the oracle returned with block $b$, such that
+\begin{equation}\label{eq:eah}
+  \sum_h\lambda_h\,h(\vartheta)\ <\ -\omega\qquad\text{for all }\vartheta\in P_b\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix $b$, and let $\cK_b$ be the set of $\vartheta\in P_b$ with $h(\vartheta)\ge-\omega$ for every $h\in\cR_b$. We show that $\cE_b$ always contains $\cK_b+\rho'B_2$. This holds for the initial ball, and adding moves to $\cR_b$ only shrinks $\cK_b$. If $P_b$ has no point in $c_b+[-\rho',\rho']^n$, the linear program $\min\{t:\vartheta\in P_b,\ \norm[\infty]{\vartheta-c_b}\le\rho'+t\}$ has a positive value, and its optimal dual solution gives $\upsilon\in\R^n$ with $\norm{\upsilon}\le1$ and $\upsilon^\top(\vartheta-c_b)>\rho'$ for all $\vartheta\in P_b$; since $\nrm\upsilon\le1$, the halfspace $\{\vartheta:\upsilon^\top(\vartheta-c_b)\ge0\}$ contains $P_b+\rho'B_2\supseteq\cK_b+\rho'B_2$. For a response cut by a move $h$ returned at $\vartheta_b$, we have $\nrm{\vartheta_b-c_b}\le\sqrt n\,\rho'$, so
+\begin{equation*}
+  h(c_b)\ \le\ -2\omega+L\sqrt n\,\rho'\ =\ -\frac32\,\omega\ \le\ -\omega-L\rho'\ \le\ h(\vartheta)\qquad\text{for all }\vartheta\in\cK_b+\rho'B_2\,,
+\end{equation*}
+and its halfspace contains $\cK_b+\rho'B_2$. After $K$ cuts of $\cE_b$, its volume is at most $\exp(-K/(2n+2))\,r_0^n$ times the volume of $B_2$. If $\cK_b$ contained a point, $\cE_b$ would contain a ball of radius $\rho'$, so $K\le2n(n+1)\ln(r_0/\rho')<\NE(n,r_0/\rho')$.
+
+So when $\cE_b$ has received $\NE(n,r_0/\rho')$ cuts, $\cK_b=\emptyset$, and the linear program in the last line of \cref{alg:eah} has an optimal value $s^\star<-\omega$. Write $P_b$ by inequalities. By linear programming duality, an optimal dual solution consists of multipliers for the inequalities of $P_b$ and a distribution $\lambda\in\Delta(\cR_b)$ on the constraints $h(\vartheta)\ge s$, such that $\sum_h\lambda_hh(\vartheta)\le s^\star$ for all $\vartheta\in P_b$. The dual program has one equality constraint for each of the $n+1$ variables $\vartheta$ and $s$, so a basic optimal dual solution has at most $n+1$ nonzero entries. If the method returns $(b,\dirac_h)$ for a constant move $h$, then $h\equiv h(\vartheta_b)\le-2\omega$, and~\eqref{eq:eah} holds.
+
+Every call of the oracle that does not end the method is followed by a response cut, and the method ends once some ellipsoid has $\NE(n,r_0/\rho')$ cuts; so there are at most $k\,(\NE(n,r_0/\rho')-1)+1$ cuts and at most $k\,\NE(n,r_0/\rho')$ calls. Every check in \textsc{Locate} that fails is followed by a separation cut, and every run of \textsc{Locate} ends with one check that succeeds; there are at most $k$ runs plus one for each response cut. With the final linear program, this gives at most $3k\,\NE(n,r_0/\rho')+1$ linear programs.
+\end{proof}
+
+In the terminology of~\cite{PR08,FP24}, $P_b$ is a hope set, a response cut comes from a good-enough response, and $\lambda$ certifies that the hope fails. The margin $\rho'$ replaces the bounds on encoding lengths in~\cite{PR08,JLB15} and~\cite[Theorem~3.1]{FP24}, since our responses have real coefficients. Our hope sets need not be full-dimensional, a difficulty also faced in~\cite{AFSZ25}; the margin lets every cut keep a neighborhood of the surviving set. One ellipsoid per block suffices because every move involves one block only. When a hope set is a box, \textsc{Locate} needs no linear program: it takes the point of the box nearest to $c_b$, or cuts along a coordinate in which $c_b$ is farther than $\rho'$ from the box, with $O(n)$ arithmetic operations.
+
+\section{The outer cutting-plane method}\label{sec:oracle}
+
+In this section we build the localization oracle for $p>1$, with parameters $\alpha=7/16$ and $\rho$ as in~\eqref{eq:basic}. It uses the inner method of \cref{sec:inner} as a subroutine, through \cref{lem:inner} only.
+
+\subsection{Quantile partitions, cases and parameters}
+
+\paragraph{Quantile partitions.}
+Let $w=(w_1,\ldots,w_d)$ be weights, and let $N$ be a power of two. The cumulative distribution function $z\mapsto w_j([0,z])$ is continuous and strictly increasing. The \emph{quantile points} of $w_j$ are the points $q_{j,i}$ with $w_j([0,q_{j,i}])=i/N$, $0\le i\le N$; they form the \emph{quantile partition} $\Theta_j$, with median $m_j\deq q_{j,N/2}\in(0,1)$, and the open intervals $(q_{j,i},q_{j,i+1})$ are its \emph{cells}, each of weight $1/N$. A \emph{box of cells} is a box $I=\prod_jI[j]$ with $I[j]=[a_j,b_j]$ for consecutive quantile points $a_j<b_j$ of $\Theta_j$.
+
+\paragraph{Cases.}
+Let $\cL\deq[d]\times\{-1,+1\}$. For $j\in[d]$ and $z\in[0,1]$, the \emph{side} of $z$ is $\sigma_j(z)\deq+1$ if $z>m_j$ and $\sigma_j(z)\deq-1$ if $z\le m_j$. A \emph{case} $\ell=(j,\sigma)\in\cL$ has the \emph{half-box} $H_\ell\deq\{y\in\X:\sigma_j(y[j])=\sigma\}$. The half-boxes of the two cases of an axis partition $\X$, and the other side $\{z\in[0,1]:\sigma_j(z)\ne\sigma\}$ has weight $w_j$ equal to $\frac12$.
+
+\paragraph{Parameters.}
+Let
+\begin{equation}\label{eq:outer-params}
+  \beta\deq\frac1{128d^2}\,,\qquad L\deq32d^2S\,,\qquad M\deq\bigl\lceil(L/\beta)^{1/r}\bigr\rceil\,,
+\end{equation}
+so that $LM^{-r}\le\beta$. We take for $N$ the least power of two with
+\begin{equation}\label{eq:N}
+  N\ \ge\ 16d\,(D+1)\,,
+\end{equation}
+where $D$ is the dimension defined in \cref{sec:axis}; it exists by \cref{lem:sizes}.
+
+\subsection{An approximate decomposition on an axis}\label{sec:axis}
+
+For $j\in[d]$, let $\delta_j>0$ be the smallest distance from $m_j$ to a point of $\Theta_j\setminus\{m_j\}$, and let $\delta\deq\min_j\delta_j$ and
+\begin{equation}\label{eq:K}
+  K\deq\bigl\lfloor4M\ln(1/\delta)+N/L\bigr\rfloor+4\,.
+\end{equation} The outer method represents an unknown coordinate $u\in[0,1]$ of axis $j$ by a probability vector $\bPhi_j(u)$, and evaluates $G(u-v)$ through the vectors $\bPsi_j(v)$ and $\be_j(v)$ of the following lemma. The quantile points enter only through the bound~(5) on the slacks. How they are built does not matter here. The construction, in \cref{app:axis}, applies the local decomposition of \cref{lem:common} to the intervals of a partition of $[0,1]$ that is fine near $m_j$; each vector is computed with $O(SK)$ arithmetic operations. The lemma is all that the outer method uses.
+
+\begin{lemma}[Approximate decomposition on an axis]\label{lem:target}
+Let $j\in[d]$. There are a partition $[SK]=W_j^-\cup W_j^+$, for every $u\in[0,1]$ a vector $\bPhi_j(u)\in\Delta_{SK}$, and for every $v\in[0,1]$ vectors $\bPsi_j(v)\in[-2,2]^{SK}$ and $\be_j(v)\in[0,1]^{SK}$, with the following properties.
+\begin{enumerate}
+  \item $\bPhi_j(u)$ vanishes outside $W_j^{\sigma_j(u)}$, for every $u\in[0,1]$.
+  \item $\lvert\langle\bPhi_j(u),\bPsi_j(v)\rangle-G(u-v)\rvert\le\zeta+\langle\bPhi_j(u),\be_j(v)\rangle$ for all $u,v\in[0,1]$.
+  \item $\bPsi_j(0)\ge0\ge\bPsi_j(1)$, and $\be_j(v)=0$ for $v\in\{0,m_j,1\}$.
+  \item If $v<m_j$, the entries of $\bPsi_j(v)$ in $W_j^+$ are at least $\frac12(m_j-v)^r$. If $v>m_j$, the entries of $\bPsi_j(v)$ in $W_j^-$ are at most $-\frac12(v-m_j)^r$.
+  \item $\sum_{v\in\Theta_j\setminus\{m_j\}}\be_j(v)/\lvert v-m_j\rvert^r\le\beta\,\mathbf 1$.
+\end{enumerate}
+\end{lemma}
+
+\paragraph{Outer strategies and representations.}
+Let $\Pi\deq(\Delta_{SK})^d\subseteq\R^D$, where $D\deq dSK$. The \emph{representation} of $y\in\X$ is $\bPhi(y)\deq(\bPhi_j(y[j]))_j\in\Pi$. For $\varphi=(\varphi_j)_j\in\R^D$, $j\in[d]$ and $v\in[0,1]$, we call $\langle\varphi_j,\bPsi_j(v)\rangle$ the \emph{value} and $\langle\varphi_j,\be_j(v)\rangle$ the \emph{slack} of $\varphi$ at $v$. By \cref{lem:target}(2), for every $y\in\X$, $j\in[d]$ and $v\in[0,1]$,
+\begin{equation}\label{eq:readout}
+  \bigl\langle\bPhi_j(y[j]),\bPsi_j(v)-\be_j(v)\bigr\rangle\le G(y[j]-v)+\zeta\,,\qquad\bigl\langle\bPhi_j(y[j]),-\bPsi_j(v)-\be_j(v)\bigr\rangle\le-G(y[j]-v)+\zeta\,.
+\end{equation}
+
+\subsection{The game}\label{sec:outer-game}
+
+\paragraph{What the inner method provides.}
+For a box $I=\prod_j[a_j,b_j]$, $f\in[d]\times\PM$ and $y\in\X$, let $E_{j,-}(y)\deq G(y[j]-a_j)$ and $E_{j,+}(y)\deq-G(y[j]-b_j)$. By \cref{lem:inner}, the inner method on $I$ (\cref{sec:inner-method}) either returns an accepted point, or returns $\mu\in\R_{\ge0}^{[d]\times\PM}$ with $\sum_f\mu_f\le1$ and the boundary inequality $\sum_f\mu_fE_f(y)<-2\xi$ for every $y\in\cN$ with $y[j]\notin(a_j,b_j)$ for all $j$.
+
+\paragraph{Payoffs and the valid inequality.}
+For a box of cells $I=\prod_j[a_j,b_j]$ and $\mu\in\R_{\ge0}^{[d]\times\PM}$ with $\sum_f\mu_f\le1$, let
+\begin{equation}\label{eq:coarse-row}
+  C_{I,\mu}(\varphi)\deq\sum_{j\in[d]}\Bigl(\mu_{j,-}\,\bigl\langle\varphi_j,\bPsi_j(a_j)-\be_j(a_j)\bigr\rangle+\mu_{j,+}\,\bigl\langle\varphi_j,-\bPsi_j(b_j)-\be_j(b_j)\bigr\rangle\Bigr)\,.
+\end{equation}
+It is linear in $\varphi$, and its gradient has entries in $[-3,3]$, so $\nrm{\nabla C_{I,\mu}}\le3\sqrt D$. If $\mu$ is returned by the inner method on $I$, then~\eqref{eq:readout} and the boundary inequality give the \emph{valid inequality}
+\begin{equation}\label{eq:coarse-valid}
+  C_{I,\mu}(\bPhi(y))\ \le\ \sum_f\mu_fE_f(y)+\zeta\ <\ -\frac{3\xi}2\qquad\text{for every }y\in\cN\text{ with }y[j]\notin(a_j,b_j)\ \forall j\,.
+\end{equation}
+
+\paragraph{Hope sets.}
+For $\ell=(j_0,\sigma)\in\cL$, the \emph{hope set} $P_\ell$ is the set of $\varphi\in\Pi$ such that $\varphi_{j_0}$ vanishes outside $W_{j_0}^\sigma$. It is a polytope, and $\bPhi(y)\in P_\ell$ for every $y\in H_\ell$ by \cref{lem:target}(1).
+
+\paragraph{The game.}
+The outer method is \cref{alg:eah} for the following game, with one block for each case.
+\begin{itemize}
+  \item \emph{Dual strategies:} profiles $(\varphi^\ell)_{\ell\in\cL}\in\prod_\ell P_\ell$, one guess for each case.
+  \item \emph{Primal moves:} triples $(\ell,I,\mu)$ of a case $\ell$, a box of cells $I$ and the output $\mu$ of the inner method on $I$.
+  \item \emph{Payoff:} the primal player receives $C_{I,\mu}(\varphi^\ell)$, which involves only the guess of the case $\ell$. In the notation of \cref{lem:eah}, the move $(\ell,I,\mu)$ is the move $-C_{I,\mu}-\xi$ of block $\ell$, and $\omega\deq\xi/2$.
+\end{itemize}
+The good-enough response (\cref{alg:outer-ger}) answers every profile with a move of payoff $C_{I,\mu}(\varphi^\ell)\ge0$, unless the inner method finds an accepted point. Ellipsoid against hope then ends with one case $\ell$ and a distribution on at most $D+1$ moves $(I,\mu)$ of this case whose expected payoff exceeds $-\xi/2$ at every $\varphi\in P_\ell$ (\cref{lem:outer-method}). By~\eqref{eq:coarse-valid}, every $y\in\cN\cap H_\ell$ then meets one of their boxes.
+
+\subsection{The good-enough response}\label{sec:ger}
+
+Given a profile of guesses $\varphi^\ell\in P_\ell$, the good-enough response (\cref{alg:outer-ger}) has to find a move $(\ell,I,\mu)$ with $C_{I,\mu}(\varphi^\ell)\ge0$. It combines the guesses into one vector $\bar\varphi\in\Pi$, and finds on every axis $j$ consecutive quantile points $a_j<b_j$ with
+\begin{equation}\label{eq:pm-coarse}
+  \bigl\langle\bar\varphi_j,\bPsi_j(a_j)-\be_j(a_j)\bigr\rangle\ge0\qquad\text{and}\qquad\bigl\langle\bar\varphi_j,\bPsi_j(b_j)+\be_j(b_j)\bigr\rangle\le0\,.
+\end{equation}
+These are the Poincar\'e--Miranda inequalities for $\bar\varphi$ on the box of cells $I\deq\prod_j[a_j,b_j]$, with margin. They make every term of~\eqref{eq:coarse-row} nonnegative at $\bar\varphi$, so $C_{I,\mu}(\bar\varphi)\ge0$ for every $\mu\ge0$, in particular for the output $\mu$ of the inner method on $I$; by linearity, one of the guesses does as well.
+
+\begin{algorithm}[ht]
+\caption{\textsc{OuterResponse}}\label{alg:outer-ger}
+\begin{algorithmic}[1]
+\Require Guesses $\varphi^\ell\in P_\ell$ for $\ell\in\cL$
+\State Run \textsc{SignWeights} (\cref{alg:weights}) on the rows and thresholds~\eqref{eq:rows}; let $\nu$ be its output, and $\lambda_\ell\deq\nu_\ell/\sum_{\ell'}\nu_{\ell'}$ for $\ell\in\cL$
+\State $\bar\varphi\gets\sum_\ell\lambda_\ell\varphi^\ell$ \Comment{combine the guesses}
+\State For $j\in[d]$, find consecutive quantile points $a_j<b_j$ of $\Theta_j$ with~\eqref{eq:pm-coarse} \Comment{one cell per axis}
+\State Run the inner method (\cref{sec:inner-method}) on $I\deq\prod_j[a_j,b_j]$; \textbf{if} it returns an accepted point $x$, \Return $x$
+\State Receive $\mu$, and \Return a case $\ell$ with $C_{I,\mu}(\varphi^\ell)\ge0$ and the move $(\ell,I,\mu)$ \Comment{pick a case}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{lemma}[Outer good-enough response]\label{lem:outer-ger}
+Let $\varphi^\ell\in P_\ell$ for every $\ell\in\cL$. Then the points $a_j<b_j$ in \cref{alg:outer-ger} exist, and \cref{alg:outer-ger} returns an accepted point, or a move $(\ell,I,\mu)$ with $C_{I,\mu}(\varphi^\ell)\ge0$, where $I$ is a box of cells and $\mu$ is the output of the inner method on $I$.
+\end{lemma}
+
+\begin{proof}
+The points $a_j<b_j$ exist by \cref{lem:pooling} below. By~\eqref{eq:pm-coarse}, every term of~\eqref{eq:coarse-row} is nonnegative at $\bar\varphi$, so $C_{I,\mu}(\bar\varphi)\ge0$. Since $C_{I,\mu}$ is linear, $\sum_\ell\lambda_\ell\,C_{I,\mu}(\varphi^\ell)=C_{I,\mu}(\bar\varphi)\ge0$, so some case $\ell$ has $C_{I,\mu}(\varphi^\ell)\ge0$.
+\end{proof}
+
+\paragraph{Why the guesses are combined.}
+Finding the points $a_j<b_j$ in \cref{alg:outer-ger} is a discrete intermediate value argument: every $\varphi\in\Pi$ has a nonnegative value at $0$ and a nonpositive value at $1$, with no slack there, so if every quantile point is \emph{decided}, that is, its value exceeds its slack in absolute value, then some cell has a decided positive left end and a decided negative right end. A single guess need not be decided anywhere except where its case forces it: in case $(j,+1)$, \cref{lem:target}(1) and~(4) give $\langle\varphi^\ell_j,\bPsi_j(v)\rangle\ge\frac12(m_j-v)^r$ at every $v<m_j$, which is large compared with the slack, but they say nothing on the other side of $m_j$ or on other axes. A combination of the guesses can still cancel at a point: the forced value of one case can be offset by the value of another case. Write $\lambda=\nu/(\mathbf 1^\top\nu)$ with $\nu\in[1,2]^\cL$, and for $v\in\Theta_j\setminus\{m_j\}$ let
+\begin{equation}\label{eq:rows}
+  r_v\deq\bigl(\langle\varphi^\ell_j,\bPsi_j(v)\rangle\bigr)_{\ell\in\cL}\in\R^\cL\,,\qquad\tilde h_v\deq2\sum_{\ell\in\cL}\langle\varphi^\ell_j,\be_j(v)\rangle\,,
+\end{equation}
+the values of the guesses at $v$ and twice their total slack, where points of different axes are different rows. Then $v$ is decided for $\bar\varphi$ if $\lvert\langle r_v,\nu\rangle\rvert>\tilde h_v$ (\cref{lem:pooling}): the vector $\nu$ must avoid the slab $\{\nu:\lvert\langle r_v,\nu\rangle\rvert\le\tilde h_v\}$ around a hyperplane through the origin, for every row. Some entry of $r_v$ is a forced value, so after dividing $r_v$ and $\tilde h_v$ by $\norm[\infty]{r_v}$ the slabs have half-widths $h_v$ with $\sum_vh_v\le\frac1{16}$, by the bound~(5) on the slacks. A slab whose normal has largest entry $1$ meets the cube $[1,2]^\cL$ in volume at most $2h_v$, so a uniformly random $\nu$ would avoid all slabs with probability at least $\frac78$. To find $\nu$ deterministically we use Bang's lemma from the solution of Tarski's plank problem~\cite{Ban51}, in the form of~\cite[Lemma~3]{Bal91}: for unit vectors $u_\theta$, reals $m_\theta$ and $w_\theta\ge0$, signs $\varsigma$ that maximize $\nrm{x}^2-2\sum_\theta\varsigma_\theta w_\theta m_\theta$, where $x\deq\sum_\theta\varsigma_\theta w_\theta u_\theta$, satisfy $\lvert\langle u_\theta,x\rangle-m_\theta\rvert\ge w_\theta$ for every $\theta$. \Cref{alg:weights} takes for $u_\theta$ the unit normal of the slab of row $\theta$, for $w_\theta$ slightly more than its half-width, $x=\nu-\frac32\mathbf 1$ and $m_\theta=-\langle u_\theta,\frac32\mathbf 1\rangle$; then $\lvert\langle u_\theta,x\rangle-m_\theta\rvert\ge w_\theta$ says that $\nu$ avoids the slab, and the maximized function is $\nrm{\nu}^2$ up to a constant. It replaces the maximization over all signs by a local search: while $\nu$ lies in some slab, it flips the sign of that row, which increases $\nrm{\nu}^2$ by a fixed amount.
+
+\begin{algorithm}[ht]
+\caption{\textsc{SignWeights}}\label{alg:weights}
+\begin{algorithmic}[1]
+\Require Rows $r_\theta\in\R^\cL\setminus\{0\}$ and thresholds $\tilde h_\theta\ge0$, indexed by $\theta\in\cT$, with $N'\deq\lvert\cT\rvert$
+\State $a_\theta\gets r_\theta/\norm[\infty]{r_\theta}$, $h_\theta\gets\tilde h_\theta/\norm[\infty]{r_\theta}$ and $\kappa_\theta\gets h_\theta+\delta_0$ for $\theta\in\cT$, where $\delta_0\deq1/(100(N'+1))$
+\State $\varsigma_\theta\gets+1$ for $\theta\in\cT$, and $\nu\deq\frac32\,\mathbf 1+\sum_\theta\varsigma_\theta\kappa_\theta\,a_\theta/\nrm{a_\theta}^2$ \Comment{$\nu$ is updated with $\varsigma$}
+\While{some $\theta$ has $\lvert\langle a_\theta,\nu\rangle\rvert\le h_\theta$}
+  \State $\varsigma_\theta\gets-\varsigma_\theta$ for one such $\theta$
+\EndWhile
+\State \Return $\nu$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{lemma}[Bang's lemma by local search]\label{lem:weights}
+If $\sum_\theta h_\theta\le1/16$ in \cref{alg:weights}, then $\nu\in[1,2]^\cL$ throughout, the loop ends after at most $\lvert\cL\rvert^2/\delta_0^2$ sign changes, and the output satisfies $\lvert\langle r_\theta,\nu\rangle\rvert>\tilde h_\theta$ for every $\theta$.
+\end{lemma}
+
+\begin{proof}
+Since $\nrm{a_\theta}\ge\norm[\infty]{a_\theta}=1$, every entry of $\kappa_\theta a_\theta/\nrm{a_\theta}^2$ has absolute value at most $\kappa_\theta$, and $\sum_\theta\kappa_\theta\le\frac1{16}+N'\delta_0<\frac12$; so $\nu\in[1,2]^\cL$. When $\varsigma_\theta$ changes sign at a row with $\lvert\langle a_\theta,\nu\rangle\rvert\le h_\theta$, the new vector is $\nu'=\nu-2\varsigma_\theta\kappa_\theta a_\theta/\nrm{a_\theta}^2$, and
+\begin{equation*}
+  \nrm{\nu'}^2-\nrm{\nu}^2=\frac{4\kappa_\theta\bigl(\kappa_\theta-\varsigma_\theta\langle a_\theta,\nu\rangle\bigr)}{\nrm{a_\theta}^2}\ge\frac{4\kappa_\theta(\kappa_\theta-h_\theta)}{\nrm{a_\theta}^2}\ge\frac{4\delta_0^2}{\lvert\cL\rvert}\,.
+\end{equation*}
+Since $\lvert\cL\rvert\le\nrm\nu^2\le4\lvert\cL\rvert$, there are at most $\lvert\cL\rvert^2/\delta_0^2$ sign changes. At the end, $\lvert\langle a_\theta,\nu\rangle\rvert>h_\theta$ for every $\theta$, which is the claim. (The computation of $\nrm{\nu'}^2-\nrm{\nu}^2$ is the proof of~\cite[Lemma~3]{Bal91}.)
+\end{proof}
+
+\begin{lemma}\label{lem:pooling}
+Suppose that $\varphi^\ell\in P_\ell$ for every $\ell\in\cL$. Then \cref{alg:weights}, applied to the rows $r_v$ and thresholds $\tilde h_v$ of~\eqref{eq:rows}, $v\in\Theta_j\setminus\{m_j\}$, $j\in[d]$, returns $\nu$ such that $\bar\varphi\deq\sum_\ell\lambda_\ell\varphi^\ell$, $\lambda_\ell\deq\nu_\ell/\sum_{\ell'}\nu_{\ell'}$, satisfies $\lvert\langle\bar\varphi_j,\bPsi_j(v)\rangle\rvert>\langle\bar\varphi_j,\be_j(v)\rangle$ for every $j$ and $v\in\Theta_j\setminus\{m_j\}$. Moreover, every $j$ has consecutive quantile points $a_j<b_j$ of $\Theta_j$ with~\eqref{eq:pm-coarse}.
+\end{lemma}
+
+\begin{proof}
+Let $v\in\Theta_j\setminus\{m_j\}$. If $v<m_j$, then $\varphi^{(j,+1)}_j\ge0$ sums to $1$ and vanishes outside $W_j^+$, so $\langle\varphi^{(j,+1)}_j,\bPsi_j(v)\rangle\ge\frac12(m_j-v)^r$ by \cref{lem:target}(4); if $v>m_j$, then symmetrically $\langle\varphi^{(j,-1)}_j,\bPsi_j(v)\rangle\le-\frac12(v-m_j)^r$. So $\norm[\infty]{r_v}\ge\frac12\lvert v-m_j\rvert^r>0$. Since every $\varphi^\ell_j$ is nonnegative and sums to $1$, \cref{lem:target}(5) gives
+\begin{equation*}
+  \sum_v\frac{\tilde h_v}{\norm[\infty]{r_v}}\ \le\ 4\sum_{\ell\in\cL}\sum_{j\in[d]}\Bigl\langle\varphi^\ell_j,\sum_{v\in\Theta_j\setminus\{m_j\}}\frac{\be_j(v)}{\lvert v-m_j\rvert^r}\Bigr\rangle\ \le\ 4\cdot2d\cdot d\cdot\beta\ =\ \frac1{16}\,,
+\end{equation*}
+and \cref{lem:weights} applies. Since $\nu_\ell\le2$,
+\begin{equation*}
+  \langle\bar\varphi_j,\bPsi_j(v)\rangle=\frac{\langle r_v,\nu\rangle}{\sum_\ell\nu_\ell}\,,\qquad\langle\bar\varphi_j,\be_j(v)\rangle=\frac{\sum_\ell\nu_\ell\,\langle\varphi^\ell_j,\be_j(v)\rangle}{\sum_\ell\nu_\ell}\le\frac{\tilde h_v}{\sum_\ell\nu_\ell}\,,
+\end{equation*}
+so $\lvert\langle\bar\varphi_j,\bPsi_j(v)\rangle\rvert>\langle\bar\varphi_j,\be_j(v)\rangle$.
+
+Call a point $v\in\Theta_j\setminus\{m_j\}$ positive if $\langle\bar\varphi_j,\bPsi_j(v)-\be_j(v)\rangle>0$ and negative if $\langle\bar\varphi_j,\bPsi_j(v)+\be_j(v)\rangle<0$; call $m_j$ positive if $\langle\bar\varphi_j,\bPsi_j(m_j)\rangle\ge0$ and negative otherwise. By \cref{lem:target}(3), $0$ is positive and $1$ is negative. So there are consecutive quantile points $a_j<b_j$ with $a_j$ positive and $b_j$ negative, which gives~\eqref{eq:pm-coarse}, recalling $\be_j(m_j)=0$.
+\end{proof}
+
+\subsection{The outer method and its certificate}\label{sec:outer-method}
+
+The \emph{outer method} is \cref{alg:eah} with the blocks $\ell\in\cL$, the hope sets $P_\ell\subseteq\R^D$, $\omega=\xi/2$, and \cref{alg:outer-ger} as the GER oracle, where the move $(\ell,I,\mu)$ is the move $-C_{I,\mu}-\xi$ of block $\ell$. We use
+\begin{equation}\label{eq:coarse-params}
+  L_{\mathrm c}\deq3\sqrt D\,,\qquad\rho_{\mathrm c}\deq\frac\omega{2L_{\mathrm c}\sqrt D}=\frac\xi{12D}\,,\qquad r_{\mathrm c}\deq\sqrt D+1\,,\qquad\Nc\deq\NE(D,r_{\mathrm c}/\rho_{\mathrm c})\,.
+\end{equation}
+
+\begin{lemma}[Outer method]\label{lem:outer-method}
+The outer method calls \cref{alg:outer-ger} at most $2d\Nc$ times, and returns either an accepted point, or a \emph{certificate}: a case $\ell\in\cL$ and a set $\cI$ of at most $D+1$ boxes of cells such that
+\begin{equation}\label{eq:certificate}
+  \forall\,y\in\cN\cap H_\ell\ \ \exists\,I\in\cI,\ j\in[d]:\ \ y[j]\in\operatorname{int}I[j]\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We apply \cref{lem:eah} with $n=D$, $k=2d$, $L=L_{\mathrm c}$, $\rho'=\rho_{\mathrm c}$ and $r_0=r_{\mathrm c}$. The hope sets are nonempty polytopes in $[0,1]^D$ and $\rho_{\mathrm c}\le1$, so $P_\ell+\rho_{\mathrm c}B_2\subseteq r_{\mathrm c}B_2$. The move $-C_{I,\mu}-\xi$ has a gradient of norm at most $3\sqrt D=L_{\mathrm c}$. By \cref{lem:outer-ger}, \cref{alg:outer-ger} returns an accepted point, or a move with $-C_{I,\mu}(\varphi^\ell)-\xi\le-\xi=-2\omega$. So, by \cref{lem:eah}, the outer method calls \cref{alg:outer-ger} at most $2d\Nc$ times, and returns an accepted point, or a case $\ell$ and a distribution $\lambda$ on at most $D+1$ moves $(\ell,I,\mu)$ returned by \cref{alg:outer-ger} such that
+\begin{equation*}
+  \sum_{(I,\mu)}\lambda_{I,\mu}\,C_{I,\mu}(\varphi)\ >\ -\frac\xi2\qquad\text{for all }\varphi\in P_\ell\,.
+\end{equation*}
+Let $\cI$ be the set of their boxes. Suppose that $y\in\cN\cap H_\ell$ has $y[j]\notin\operatorname{int}I[j]$ for every $I\in\cI$ and every $j$. Then $\bPhi(y)\in P_\ell$, and $C_{I,\mu}(\bPhi(y))<-3\xi/2$ for every move in the support of $\lambda$, by~\eqref{eq:coarse-valid}, since its $\mu$ is the output of the inner method on $I$. This contradicts the display, which proves~\eqref{eq:certificate}.
+\end{proof}
+
+\subsection{The update sets}\label{sec:oracle-sets}
+
+Given a certificate $(\ell,\cI)$ with $\ell=(j_0,\sigma)$, the update sets are
+\begin{equation}\label{eq:update}
+  S[j]\deq\bigcup_{I\in\cI}\operatorname{int}I[j]\quad(j\ne j_0)\,,\qquad S[j_0]\deq\bigcup_{I\in\cI}\operatorname{int}I[j_0]\ \cup\ \{z\in[0,1]:\sigma_{j_0}(z)\ne\sigma\}\,.
+\end{equation}
+
+\begin{lemma}\label{lem:oracle}
+The outer method, followed by~\eqref{eq:update} when it returns a certificate, is a localization oracle with parameters $\alpha=7/16$ and $\rho=\gamma\eps/(1024d)$.
+\end{lemma}
+
+\begin{proof}
+An accepted point is a valid output, so consider a certificate. For property~(1) of \cref{def:oracle}, every $\operatorname{int}I[j]$ is a cell of weight $1/N$, and $\lvert\cI\rvert\le D+1$, so by~\eqref{eq:N} the cells contribute at most $d(D+1)/N\le\frac1{16}$ to $\sum_jw_j(S[j])$; the other side of $m_{j_0}$ contributes $\frac12$, since $m_{j_0}$ is the median of $w_{j_0}$. So $\sum_jw_j(S[j])\le\frac9{16}=1-\alpha$.
+
+For property~(2), suppose that $C^\star[j]\not\subseteq S[j]$ for every $j$, and choose $y[j]\in C^\star[j]\setminus S[j]$ for every $j$. Then $y\in\prod_jC^\star[j]=\cN$. Since $y[j]\notin S[j]\supseteq\operatorname{int}I[j]$, the point $y$ avoids $\operatorname{int}I[j]$ for all $I\in\cI$ and $j$. Since $y[j_0]\notin S[j_0]$, we have $\sigma_{j_0}(y[j_0])=\sigma$, that is, $y\in H_\ell$. This contradicts~\eqref{eq:certificate}.
+\end{proof}
+
+\section{The inner cutting-plane method}\label{sec:inner}
+
+In this section a box $I=\prod_jI[j]\subseteq\X$ with $I[j]=[a_j,b_j]$ and $a_j<b_j$ is fixed; in the oracle it is a box of cells. We prove \cref{lem:inner}, which is what \cref{sec:oracle} uses.
+
+\subsection{A local approximate decomposition}\label{sec:common}
+
+The inner method represents the fields of the points outside $I$ through the following decomposition of $G(u-v)$, for $u$ in an interval and $v$ outside its interior. How it is built does not matter here: the construction, a truncated binomial series on a geometric mesh of the interval, is in \cref{app:local}, and each vector is computed with $O(S)$ arithmetic operations.
+
+\begin{lemma}[Local approximate decomposition]\label{lem:common}
+Let $I=[a,b]\subseteq[0,1]$ with $a<b$. There are, for every $u\in I$, a vector $\Phi_I(u)\in\Delta_S$, and for every $v\in[0,1]\setminus\operatorname{int}I$ a vector $\Psi_I(v)\in[-2,2]^S$, with the following properties, where $S$ is as in~\eqref{eq:S}.
+\begin{enumerate}
+  \item $\lvert\langle\Phi_I(u),\Psi_I(v)\rangle-G(u-v)\rvert\le\zeta$ for all $u\in I$, and $\langle\Phi_I(u),\Psi_I(v)\rangle=G(u-v)$ for $u\in\{a,b\}$.
+  \item If $v\le a$, every entry of $\Psi_I(v)$ is at least $\frac12(a-v)^r$. If $v\ge b$, every entry of $\Psi_I(v)$ is at most $-\frac12(v-b)^r$.
+\end{enumerate}
+\end{lemma}
+
+\subsection{The inner game and the inner method}\label{sec:inner-method}
+
+\paragraph{Dual strategies.}
+The inner method works in $\cB\deq([-2,2]^S)^d\subseteq\R^{dS}$. A point $\psi=(\psi_j)_j\in(\R^S)^d$ has the field
+\begin{equation}\label{eq:field}
+  V_j(u)\deq\bigl\langle\Phi_{I[j]}(u),\psi_j\bigr\rangle\qquad(j\in[d],\ u\in I[j])\,,
+\end{equation}
+which is linear in $\psi$; when several points are involved, we write $V_j(u)(\psi)$. For $y\in\X$ with $y[j]\notin(a_j,b_j)$ for all $j$, the point $\psi^y\deq(-\Psi_{I[j]}(y[j]))_j\in\cB$ represents the field of $y$: since $G$ is odd, \cref{lem:common}(1) gives
+\begin{equation}\label{eq:inner-target}
+  \bigl\lvert V_j(u)(\psi^y)-G(y[j]-u)\bigr\rvert\le\zeta\quad(u\in I[j])\,,\qquad V_j(u)(\psi^y)=G(y[j]-u)\quad(u\in\{a_j,b_j\})\,.
+\end{equation}
+
+\paragraph{Primal moves and payoffs.}
+The primal moves are the rejected queries $x\in I$, each with a point $z\in I$ with $\norm[\infty]{z-x}\le\rho$, and the $2d$ faces $f\in[d]\times\PM$ of $I$, with the payoffs~\eqref{eq:inner-payoff} to the dual player. The payoff of the face $f$ is the \emph{inward boundary value}
+\begin{equation}\label{eq:boundary}
+  E_{j,-}(\psi)\deq V_j(a_j)\,,\qquad E_{j,+}(\psi)\deq-V_j(b_j)\,,
+\end{equation}
+which at $\psi^y$ equals $E_f(y)$ of \cref{sec:outer-game}, by~\eqref{eq:inner-target}. A point $\psi$ satisfies the Poincar\'e--Miranda inequalities on $I$ up to $4\xi$ if $E_f(\psi)\ge-4\xi$ for all $f$; this is~\eqref{eq:pm-intro}.
+
+\paragraph{The good-enough response.}
+At $\psi\in\cB$, a face $f$ with $E_f(\psi)<-4\xi$ is a GER. Otherwise, on every axis, $V_j$ is at most $4\xi$ in absolute value at an endpoint, or $V_j(a_j)>4\xi$ and $V_j(b_j)<-4\xi$, and then bisection on $[a_j,b_j]$, which keeps a positive left end and a nonpositive right end, finds $s_j<s'_j$ with $s'_j-s_j\le\rho$ and $V_j(s_j)>0\ge V_j(s'_j)$ after at most $\lceil\log_2(1/\rho)\rceil$ evaluations of $V_j$. The query at the points $s_j$, with $z[j]\in\{s_j,s'_j\}$ on the side where $F(x)-x$ and $V_j$ have opposite signs, is a GER if it is rejected.
+
+\begin{algorithm}[ht]
+\caption{\textsc{InnerResponse}}\label{alg:inner-ger}
+\begin{algorithmic}[1]
+\Require Box $I=\prod_j[a_j,b_j]$, and $\psi\in\cB$
+\State \textbf{if} $E_f(\psi)<-4\xi$ for some $f\in[d]\times\PM$, \Return the face $f$ \Comment{boundary response}
+\For{$j\in[d]$} \Comment{now $V_j(a_j)\ge-4\xi$ and $V_j(b_j)\le4\xi$}
+  \State \textbf{if} $\lvert V_j(a_j)\rvert\le4\xi$, let $s_j=s'_j\deq a_j$; \textbf{else if} $\lvert V_j(b_j)\rvert\le4\xi$, let $s_j=s'_j\deq b_j$
+  \State \textbf{else} find $s_j<s'_j$ in $[a_j,b_j]$ with $s'_j-s_j\le\rho$ and $V_j(s_j)>0\ge V_j(s'_j)$, by bisection
+\EndFor
+\State Query $x\deq(s_1,\ldots,s_d)$; \textbf{if} $x$ is accepted, \Return $x$
+\State $g\gets F(x)-x$; choose $z[j]\in\{s_j,s'_j\}$ with $g[j]\,V_j(z[j])\le0$ for every $j$, and \Return the move $(x,z)$ \Comment{query response}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{lemma}[Inner good-enough response]\label{lem:inner-ger}
+Let $\psi\in\cB$. \Cref{alg:inner-ger} makes at most one query, and returns an accepted point, or a move $m$ with $a(m,\psi)\le-4\xi$, whose payoff $a(m,\cdot)$ is affine on $\R^{dS}$ with a gradient of Euclidean norm at most $\sqrt d$.
+\end{lemma}
+
+\begin{proof}
+A face $f$ is returned only if $E_f(\psi)<-4\xi$. Its payoff $E_f$ has the gradient $\pm\Phi_{I[j]}(\cdot)$ on the block of axis $j$ and zero elsewhere, a vector of Euclidean norm at most $1$. For a query move, on every axis with $s_j<s'_j$ we have $g[j]\,V_j(z[j])\le0$, and on the others $\lvert g[j]\,V_j(z[j])\rvert\le4\xi$ since $\lvert g[j]\rvert\le1$; hence $a((x,z),\psi)\le4d\xi-M_0\le-4\xi$. Its gradient consists of the vectors $g[j]\,\Phi_{I[j]}(z[j])$ on the blocks of the axes, so it has Euclidean norm at most $\nrm g\le\sqrt d$.
+\end{proof}
+
+\paragraph{The inner method.}
+The \emph{inner method} on $I$ is \cref{alg:eah} with one block, the hope set $\cB$, $\omega\deq2\xi$, and \cref{alg:inner-ger} as the GER oracle, where a move $m$ is its payoff $a(m,\cdot)$ of~\eqref{eq:inner-payoff}. We use
+\begin{equation}\label{eq:fine-params}
+  L_{\mathrm f}\deq\sqrt d\,,\qquad\rho_{\mathrm f}\deq\frac\omega{2L_{\mathrm f}\sqrt{dS}}=\frac\xi{d\sqrt S}\,,\qquad r_{\mathrm f}\deq3\sqrt{dS}\,,\qquad\Nf\deq\NE(dS,r_{\mathrm f}/\rho_{\mathrm f})\,.
+\end{equation}
+If \cref{alg:eah} returns a distribution $\lambda$ on moves, the inner method returns the masses $\mu_f\deq\lambda_f$ of the faces $f\in[d]\times\PM$, with $\mu_f\deq0$ for faces outside the support of $\lambda$.
+
+\begin{lemma}[Inner method]\label{lem:inner}
+The inner method on $I$ makes at most $\Nf$ queries, and returns either an accepted point, or $\mu\in\R_{\ge0}^{[d]\times\PM}$ with $\sum_f\mu_f\le1$ such that
+\begin{equation}\label{eq:boundary-ineq}
+  \sum_{f\in[d]\times\PM}\mu_f\,E_f(y)\ =\ \sum_{j\in[d]}\Bigl(\mu_{j,-}\,G(y[j]-a_j)-\mu_{j,+}\,G(y[j]-b_j)\Bigr)\ <\ -2\xi
+\end{equation}
+for every $y\in\cN$ with $y[j]\notin(a_j,b_j)$ for all $j\in[d]$.
+\end{lemma}
+
+\begin{proof}
+We apply \cref{lem:eah} with $n=dS$, $k=1$, $L=L_{\mathrm f}$, $\rho'=\rho_{\mathrm f}$ and $r_0=r_{\mathrm f}$. The set $\cB$ lies in the ball of radius $2\sqrt{dS}$, and $\rho_{\mathrm f}\le1$, so $\cB+\rho_{\mathrm f}B_2\subseteq r_{\mathrm f}B_2$. By \cref{lem:inner-ger}, \cref{alg:inner-ger} makes at most one query, and returns an accepted point or a move $m$ with $a(m,\psi)\le-4\xi=-2\omega$ and $\nrm{\nabla a(m,\cdot)}\le L_{\mathrm f}$. By \cref{lem:eah}, it is called at most $\Nf$ times, and the inner method returns an accepted point, or $\mu$ from a distribution $\lambda$ on moves with $\sum_m\lambda_m\,a(m,\psi)<-2\xi$ for all $\psi\in\cB$; then $\sum_f\mu_f\le1$.
+
+Let $y\in\cN$ with $y[j]\notin(a_j,b_j)$ for all $j$, so that $\psi^y\in\cB$. A face $f$ has $a(f,\psi^y)=E_f(\psi^y)=E_f(y)$ by~\eqref{eq:inner-target}. A query move $(x,z)$ with $g=F(x)-x$ has, since $x$ is rejected, $\norm[\infty]{z-x}\le\rho$ and $\norm g\le d$, by~\eqref{eq:inner-target} and \cref{lem:minty},
+\begin{equation*}
+  a\bigl((x,z),\psi^y\bigr)\ \ge\ \sum_jg[j]\,G(y[j]-z[j])-d\zeta-M_0\ \ge\ 8M_0-d\zeta-M_0\ >\ 0\,.
+\end{equation*}
+Hence $\sum_f\mu_fE_f(y)\le\sum_m\lambda_m\,a(m,\psi^y)<-2\xi$.
+\end{proof}
+
+\section{Costs and the proof of \texorpdfstring{\cref{thm:main}}{Theorem 1}}\label{sec:costs}
+
+The following sizes are bounded by a computation, which is given in \cref{app:sizes}.
+
+\begin{lemma}\label{lem:sizes}
+Run \cref{alg:outer} with the oracle of \cref{lem:oracle}. In every run of the outer method, the following hold.
+\begin{enumerate}
+  \item $\ln(1/\xi)\le12p\Lambda$ and $S\le2^{14}p^3\Lambda^2/\tau$.
+  \item For every power of two $N$, $\ln(1/\delta)\le\ln N+42d\Lambda$.
+  \item Let $X\deq128d^2SM$ and $Z\deq42d\Lambda+2\ln X+2$. The integer $N$ in~\eqref{eq:N} exists, $N\le8XZ$, and $D\le64dSMZ$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof of \cref{thm:main}]
+Let $\gamma$ and $\Ftil$ be as in the discounting paragraph of \cref{sec:prelim}, and run \cref{alg:outer} on $\Ftil$ with the oracle of \cref{lem:oracle}. By \cref{prop:outer}, it returns an accepted point $x$ for $\Ftil$, which satisfies $\norm[p]{F(x)-x}\le5\eps/8$, after at most $T\le\frac{1024}{49}d\ln(1/\rho)+1\le190d\Lambda$ rounds.
+
+\emph{Counts per round.} By \cref{lem:outer-method}, the outer method calls \cref{alg:outer-ger} at most $2d\Nc$ times, and each call runs the inner method once, with at most $\Nf$ queries by \cref{lem:inner}. So $F$ is evaluated at most
+\begin{equation}\label{eq:queries}
+  T\cdot2d\Nc\cdot\Nf
+\end{equation}
+times in total. By \cref{lem:eah}, the outer method of a round solves at most $6d\Nc+1$ linear programs, with at most $D+1$ variables and $O(D+\Nc)$ constraints. Since $\cB$ is a box, every run of the inner method solves only its final linear program, with $dS+1$ variables and at most $2dS+\Nf$ constraints. So a round solves at most $9d\Nc$ linear programs. Among the other arithmetic operations, \cref{alg:weights} has at most $4d^2/\delta_0^2=O(d^4N^2)$ sign changes on $N'\le d\,(N+1)$ rows; after each, the $N'$ inner products $\langle a_\theta,\nu\rangle$ are updated with $O(d^2N)$ operations, so one run costs $O(d^6N^3)$ operations, which also covers forming the rows. A cut of an ellipsoid costs $O(D^2)$ or $O(d^2S^2)$ operations, \textsc{Locate} on $\cB$ costs $O(dS)$, and a vector of \cref{lem:common} costs $O(S)$; so the other operations of a call of \cref{alg:outer-ger}, together with the cuts and the run of \textsc{Locate} that follow it, are covered by $O(d^6N^3+D^2+\Nf(d^2S^2+dS\Lambda))$.
+
+\emph{General $p$.} By~\eqref{eq:NE}, $\Nc\le2D(D+1)\ln(r_{\mathrm c}/\rho_{\mathrm c})+2$ and $\Nf\le2dS(dS+1)\ln(r_{\mathrm f}/\rho_{\mathrm f})+2$, where $\ln(r_{\mathrm c}/\rho_{\mathrm c})=\ln(12D(\sqrt D+1)/\xi)$ and $\ln(r_{\mathrm f}/\rho_{\mathrm f})=\ln(3d^{3/2}S/\xi)$. By \cref{lem:sizes}, $S\le2^{14}p^3\Lambda^2/\tau$ and $M\le2\,(2^{26}d^4p^3\Lambda^2/\tau)^{1/r}$, and $1/r\le1/\tau$; so $X$, $Z$, $D$, $N$, $\Nc$ and $\Nf$ are at most $(dp\Lambda/\tau)^{O(1/\tau)}$, and so are all counts above.
+
+\emph{Fixed $p$.} Now the constants in $O(\cdot)$ depend on $p$. By \cref{lem:sizes}, $S=O(\Lambda^2)$ and $M=O((d^4\Lambda^2)^{1/r})$, so $\ln X=O(\Lambda)$ and $Z=O(d\Lambda)$, using $\log_2d\le\Lambda$. Hence
+\begin{equation*}
+  D=O\bigl(d^{2+4/r}\Lambda^{3+2/r}\bigr)\,,\qquad N=O\bigl(d^{3+4/r}\Lambda^{3+2/r}\bigr)\,,\qquad dS=O(d\Lambda^2)\,,
+\end{equation*}
+and since $\ln D$, $\ln(dS)$ and $\ln(1/\xi)$ are $O(\Lambda)$, $\Nc=O(D^2\Lambda)=O(d^{4+8/r}\Lambda^{7+4/r})$ and $\Nf=O(d^2S^2\Lambda)=O(d^2\Lambda^5)$. By~\eqref{eq:queries}, $F$ is evaluated $O(d\Lambda\cdot d\cdot d^{4+8/r}\Lambda^{7+4/r}\cdot d^2\Lambda^5)=O(d^{8+8/r}\Lambda^{13+4/r})$ times. There are $O(Td\Nc)=O(d^{6+8/r}\Lambda^{8+4/r})$ linear programs, with $O(D+\Nc)=O(d^{4+8/r}\Lambda^{7+4/r})$ variables and constraints each. There are $O(Td\Nc)=O(d^{6+8/r}\Lambda^{8+4/r})$ calls of \cref{alg:outer-ger}, each with $O(d^6N^3)=O(d^{15+12/r}\Lambda^{9+6/r})$ other operations, since $D^2$ and $\Nf(d^2S^2+dS\Lambda)=O(d^4\Lambda^9)$ are smaller; this gives $O(d^{21+20/r}\Lambda^{17+10/r})$ other operations.
+\end{proof}
+
+\section{The case \texorpdfstring{$p=1$}{p=1}}\label{sec:l1}
+
+In this section, $p=1$, all norms are $\ell_1$ norms, and $F:\X\to\X$ is $(1-\gamma)$-Lipschitz in $\ell_1$ with fixed point $x^\star$, where $\gamma=\eps/(8d)$. We recall the primitive of~\cite{L1draft} and show that it is a localization oracle, which recovers~\cite[Theorem~1]{L1draft} through \cref{prop:outer}.
+
+\paragraph{Primitive: concentrated expected fixed points.}
+For a map $G:\R^d\to\R^d$ and a finitely supported distribution $P$ over $\R^d$, we say that $P$ is an expected $\eps_0$-fixed point of $G$ if
+\begin{equation}
+  \norm{\E_{X\sim P}[G(X)-X]}\leq \eps_0\,.
+\end{equation}
+Let $I$ be the smallest box that contains $\supp P$:
+\begin{equation}\label{eq:box}
+  I[j]\deq\Bigl[\min_{x\in\supp P}x[j],\ \max_{x\in\supp P}x[j]\Bigr]\,,\qquad I\deq \prod_{j=1}^d I[j]\,,
+\end{equation}
+and let the width of $P$ be $\width(P)\deq\sum_j\lvert I[j]\rvert$. A distribution $P$ with $\width(P)\lesssim1$ is ``concentrated'': its support lies in the box $I$, whose side lengths $\lvert I[j]\rvert$ are $\lesssim1/d$ on average. For concentrated expected fixed points of a $(1-\gamma)$-Lipschitz map $G$, we may read off nontrivial information about the exact fixed point of $G$.
+
+\begin{lemma}[{\cite[Lemma~1.1]{L1draft}}]\label{lem:box}
+Suppose that $G:\X\to\X$ is $(1-\gamma)$-Lipschitz for some $\gamma\in(0,1]$, and $x^\star$ is the unique fixed point of $G$. Let $P$ be an expected $\eps_0$-fixed point of $G$, and let $I$ be the box in~\eqref{eq:box}. Then either $x^\star[j]\in I[j]$ for some $j\in[d]$, or $\E_{X\sim P}\norm{X-x^\star}\le\eps_0/\gamma$.
+\end{lemma}
+
+\begin{proof}
+Suppose that $x^\star[j]\notin I[j]$ for every $j\in[d]$. Then the sign vector $s\deq\sgn(x^\star-x)\in\{\pm1\}^d$ is the same for all $x\in\supp P$, and $s^\top(x^\star-x)=\norm{x^\star-x}$. By $G(x^\star)=x^\star$, for any $x\in\supp P$,
+\begin{equation*}
+  s^\top(G(x)-x)=\norm{x^\star-x}+s^\top\bigl(G(x)-G(x^\star)\bigr)
+  \geq \norm{x^\star-x}-\norm{G(x)-G(x^\star)}\ge\gamma\,\norm{x-x^\star}\,.
+\end{equation*}
+Taking the expectation over $X\sim P$, we get
+\begin{equation*}
+  \gamma\,\E\norm{X-x^\star}\le s^\top\E[G(X)-X]\le\norm{\E[G(X)-X]}\le\eps_0\,.\qedhere
+\end{equation*}
+\end{proof}
+
+\Cref{lem:box} is the case $p=1$ of the principle behind the inner method of \cref{sec:inner}: on a box that $x^\star$ avoids in every coordinate, the duality map $\sgn(x^\star-x)$ has a short description, here one sign per coordinate, and it wins against every point of the box.
+
+\paragraph{Weighted width.}
+For probability densities $w=(w_1,\ldots,w_d)$ on $[0,1]$, the weighted width of $P$ is $\width_w(P)\deq\sum_jw_j(I[j])$. Algorithm~\textsc{WeightedHomotopy} of~\cite[Section~2.1]{L1draft} runs the homotopy of~\cite[Algorithm~1]{L1draft} on a map obtained from $G$ by a coordinatewise change of variables, so that the box becomes small under $w$. We use its guarantee.
+
+\begin{corollary}[{\cite[Corollary~2.3]{L1draft}}]\label{cor:weighted}
+Let $G:\X\to\X$ be $(1-\gamma)$-Lipschitz with fixed point $x^\star$, let $w=(w_1,\ldots,w_d)$ be piecewise linear probability densities on $[0,1]$, and let $\eps_0,W\in(0,1]$. Then \textup{\textsc{WeightedHomotopy}} returns a distribution $P$ over $\X$ supported on at most $d+1$ points, with box $I$, such that $\width_w(P)\le2W$, and at least one of the following holds:
+\begin{itemize}
+  \item $\E_{X\sim P}\norm{X-x^\star}\le4\eps_0/\gamma$, or
+  \item $\bigl[x^\star[j]-\eps_0/d,\,x^\star[j]+\eps_0/d\bigr]\cap[0,1]\subseteq I[j]$ for some $j\in[d]$.
+\end{itemize}
+For $W=1/8$, it evaluates $G$ at $\poly(d,\log(1/\eps_0))$ points and solves as many linear programs with $\poly(d)$ variables and constraints~\cite[Theorem~2]{L1draft}.
+\end{corollary}
+
+\begin{lemma}\label{lem:l1-oracle}
+Let $\eps_0\deq\gamma\eps/16$. The following is a localization oracle with parameters $\alpha=3/4$ and $\rho=\eps_0/d$: run \textup{\textsc{WeightedHomotopy}} on $F$ with the weights $w$, $\eps_0$ and $W=1/8$; if some $x\in\supp P$ is accepted, return it; otherwise return $S[j]\deq I[j]$ for $j\in[d]$.
+\end{lemma}
+
+\begin{proof}
+Property~(1) of \cref{def:oracle} holds since $\sum_jw_j(I[j])=\width_w(P)\le2W=1-\alpha$. For property~(2), suppose that no point of $\supp P$ is accepted. Then every $x\in\supp P$ has $\norm{F(x)-x}>\eps/2$, hence $\norm{x-x^\star}>\eps/4=4\eps_0/\gamma$ by~\eqref{eq:rejected}. So $\E_{X\sim P}\norm{X-x^\star}>4\eps_0/\gamma$, and \cref{cor:weighted} gives $C^\star[j]\subseteq I[j]$ for some $j$.
+\end{proof}
+
+\begin{theorem}[{\cite[Theorem~1]{L1draft}}]\label{thm:l1}
+Let $F:\X\to\X$ be an $\ell_1$-contraction. For $0<\eps\le1$, there is a deterministic algorithm that returns a point $x\in\X$ satisfying $\norm{F(x)-x}\le\eps$. It evaluates $F$ at $\poly(d,\log(1/\eps))$ points, solves $\poly(d,\log(1/\eps))$ linear programs with $\poly(d)$ variables and constraints, and performs $\poly(d,\log(1/\eps))$ other arithmetic operations.
+\end{theorem}
+
+\begin{proof}
+Run \cref{alg:outer} on $\Ftil=(1-\gamma)F$ with the oracle of \cref{lem:l1-oracle}. By \cref{prop:outer} with $\alpha=3/4$, it returns an accepted point after at most $\frac{64}9\,d\ln(16d/(\gamma\eps))+1$ rounds, and the accepted point satisfies $\norm{F(x)-x}\le5\eps/8$ by the discounting paragraph of \cref{sec:prelim}. The weights are piecewise constant with $O(T)$ pieces, so every round costs as stated in \cref{cor:weighted}, plus $\poly(d,\log(1/\eps))$ operations for the weights and the change of variables.
+\end{proof}
+
+\appendix
+
+\section{Constructions of the decompositions, and sizes}\label{app:constructions}
+
+\subsection{Proof of \texorpdfstring{\cref{lem:common}}{Lemma 4.1}}\label{app:local}
+
+We use two scalar facts. First,
+\begin{equation}\label{eq:binom}
+  \Bigl\lvert\binom ri\Bigr\rvert\le p^i\qquad\text{for }i\ge0\,,
+\end{equation}
+since $\lvert\binom ri\rvert=\prod_{q=0}^{i-1}\lvert r-q\rvert/(q+1)$ and $\lvert r-q\rvert\le r+q\le p\,(q+1)$. Second,
+\begin{equation}\label{eq:modulus}
+  \lvert G(z)-G(z')\rvert\le p\,\lvert z-z'\rvert^\tau\qquad\text{for }z,z'\in[-1,1]\text{ with }zz'\ge0\,.
+\end{equation}
+Indeed, since $G$ is odd we may assume $0\le z'\le z\le1$; if $r\le1$, then $z^r\le z'^r+(z-z')^r$, since $\theta\mapsto\theta^r$ is concave and vanishes at $0$, and if $r\ge1$, then $z^r-z'^r\le r\,(z-z')$ by the mean value theorem.
+
+\begin{proof}[Proof of \cref{lem:common}]
+\emph{Pieces.} Let $\delta\deq(b-a)/2\le\frac12$, $w_\star\deq(\zeta/(4p))^{1/\tau}$, $q\deq\lceil8p\rceil$ and $n\deq n_\zeta$, and $H\deq\lceil\tau^{-1}\log_2(4p/\zeta)\rceil$, so that $2^{-H}\delta\le w_\star$. The \emph{terminal pieces} are $[a,a+2^{-H}\delta]$ and $[b-2^{-H}\delta,b]$. For $1\le i\le H$, the intervals $[a+2^{-i}\delta,a+2^{1-i}\delta]$ and $[b-2^{1-i}\delta,b-2^{-i}\delta]$ are each cut into $q$ intervals of equal length, the \emph{nonterminal pieces}. The pieces cover $I$, and we assign every $u\in I$ to one piece that contains it, $a$ and $b$ to the terminal pieces. The index set $[S]$ is the disjoint union of a block $\{0,1\}$ for each terminal piece and a block $\{0,\ldots,n\}$ for each nonterminal piece, since $2Hq\,(n+1)+4=S$ by~\eqref{eq:S}. The vector $\Phi_I(u)$ vanishes outside the block of the piece of $u$, and $\Psi_I(v)$ is defined blockwise; then $\langle\Phi_I(u),\Psi_I(v)\rangle$ is the inner product of the blocks of the piece of $u$. Throughout, $v\in[0,1]\setminus\operatorname{int}I$, so for every $u\in I$ the number $u-v$ has the weak sign of $a-v$ if $v\le a$, and of $b-v$ if $v\ge b$.
+
+\emph{Nonterminal pieces.} Let $P=[c,c+h]$ be a nonterminal piece, obtained from the interval with index $i$. Then $h=2^{-i}\delta/q$, and $\lvert c-v\rvert\ge2^{-i}\delta=qh\ge8ph$: on the left half, $c-a\ge2^{-i}\delta$ and $b-c\ge\delta$, and on the right half, $b-c\ge2^{-i}\delta$ and $c-a\ge\delta$. For $u\in P$ let $\theta\deq(u-c)/h\in[0,1]$, and let the block of $\Phi_I(u)$ be
+\begin{equation*}
+  \phi_i\deq2^{-i}\theta^i\quad(1\le i\le n)\,,\qquad\phi_0\deq1-\sum_{i=1}^n\phi_i\,;
+\end{equation*}
+these are nonnegative and sum to $1$. Let the block of $\Psi_I(v)$ be
+\begin{equation*}
+  \psi_0\deq G(c-v)\,,\qquad\psi_i\deq\psi_0\Bigl(1+\binom ri\Bigl(\frac{2h}{c-v}\Bigr)^i\Bigr)\quad(1\le i\le n)\,.
+\end{equation*}
+By~\eqref{eq:binom} and $\lvert2h/(c-v)\rvert\le1/(4p)$, we have $\lvert\psi_i-\psi_0\rvert\le4^{-i}\lvert\psi_0\rvert\le\frac14\lvert\psi_0\rvert$. Let $u\in P$ and $w\deq(u-c)/(c-v)$, so that $\lvert w\rvert\le1/(8p)$ and $u-v=(c-v)(1+w)$. Since $\phi_i(\psi_i-\psi_0)=\psi_0\binom riw^i$ for $i\ge1$,
+\begin{equation*}
+\begin{gathered}
+  \sum_{i=0}^n\phi_i\psi_i=\psi_0+\sum_{i=1}^n\phi_i\,(\psi_i-\psi_0)=G(c-v)\sum_{i=0}^n\binom riw^i\,,\\
+  G(u-v)=G(c-v)\,(1+w)^r=G(c-v)\sum_{i\ge0}\binom riw^i\,.
+\end{gathered}
+\end{equation*}
+By~\eqref{eq:binom} and $\lvert G(c-v)\rvert\le1$, the difference is at most $\sum_{i>n}8^{-i}\le2^{-n}\le\zeta/4$. The entries $\psi_i$ have the sign of $c-v$, and $\lvert\psi_i\rvert\ge\frac34\lvert c-v\rvert^r$ and $\lvert\psi_i\rvert\le\frac54$.
+
+\emph{Terminal pieces.} Let $P=[a,a+h]$ with $h=2^{-H}\delta\le w_\star$. For $u\in P$ let $\theta\deq(u-a)/h$, let the block of $\Phi_I(u)$ be $(1-\theta,\theta)$, and let the block of $\Psi_I(v)$ be $(G(a-v),G(a+h-v))$. At $u=a$ the inner product is $G(a-v)$. For $u\in P$, the numbers $a-v$, $a+h-v$ and $u-v$ lie in $[-1,1]$ and have one weak sign, so by~\eqref{eq:modulus} both entries are within $p\,h^\tau\le\zeta/4$ of $G(u-v)$, and so is their convex combination. The piece $[b-h,b]$ is symmetric, with the block $(\theta,1-\theta)$ of $\Phi_I(u)$ for $\theta\deq(b-u)/h$, and the block $(G(b-h-v),G(b-v))$ of $\Psi_I(v)$.
+
+This proves~(1). For~(2), let $v\le a$. The entries of the terminal blocks are values $G(z-v)$ with $z\in I$, hence at least $(a-v)^r$, and the entries of a nonterminal block are at least $\frac34(c-v)^r\ge\frac12(a-v)^r$; the case $v\ge b$ is symmetric. All entries have absolute value at most $\frac54\le2$. Each block is computed with $O(n)$ operations, the binomial coefficients by their recurrence.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{lem:target}}{Lemma 3.1}}\label{app:axis}
+
+\begin{proof}[Proof of \cref{lem:target}]
+\emph{The partition.} Let $\cA_j$ be the partition of $[0,1]$ into the closed intervals between consecutive points of the following set: $0$, $1$ and $m_j$; the points $m_j\pm\delta_j(1+1/M)^k$, $k\ge0$, that lie in $[0,1]$; and the quantile points $q_{j,iL}$, $1\le i\le N/L$. For $v\in[0,1]$ that lies in the interior of an interval of $\cA_j$, we call this interval $A_j(v)$. We use three facts.
+\begin{itemize}
+  \item If $v\in\Theta_j\setminus\{m_j\}$ lies in the interior of $A_j(v)$, then $\lvert A_j(v)\rvert\le\lvert v-m_j\rvert/M$. Indeed, let $\sigma\deq\sgn(v-m_j)$ and let $k\ge0$ with $\delta_j(1+1/M)^k\le\lvert v-m_j\rvert<\delta_j(1+1/M)^{k+1}$, which exists since $\lvert v-m_j\rvert\ge\delta_j$. The endpoint $m_j+\sigma\delta_j(1+1/M)^k$ lies between $m_j$ and $v$, and $v$ lies before the next point $m_j+\sigma\delta_j(1+1/M)^{k+1}$ or before $0$ or $1$, whichever comes first; so $A_j(v)$ lies in an interval of length at most $\delta_j(1+1/M)^k/M\le\lvert v-m_j\rvert/M$.
+  \item Every interval of $\cA_j$ contains at most $L$ points of $\Theta_j$ in its interior, since consecutive points of $\{q_{j,0},q_{j,L},q_{j,2L},\ldots,q_{j,N}\}$ are endpoints of $\cA_j$.
+  \item $\lvert\cA_j\rvert\le K$, since $\ln(1+1/M)\ge1/(2M)$, so each side of $m_j$ has at most $2M\ln(1/\delta_j)+1\le2M\ln(1/\delta)+1$ points $m_j\pm\delta_j(1+1/M)^k$ in $[0,1]$, and the set of endpoints has at most $4M\ln(1/\delta)+N/L+5$ points.
+\end{itemize}
+
+We refine $\cA_j$ by further endpoints until it has exactly $K$ intervals; the three facts remain true.
+
+\emph{The vectors.} We apply \cref{lem:common} to every $A\in\cA_j$; a vector in $\R^{SK}$ consists of one block in $\R^S$ for every $A\in\cA_j$. Since $m_j$ is an endpoint of $\cA_j$, every interval lies on one side of $m_j$, and $W_j^+$ and $W_j^-$ are the unions of the index sets of the intervals in $[m_j,1]$ and in $[0,m_j]$. We assign every $u\in[0,1]$ to an interval $A_u\in\cA_j$ with $u\in A_u$ on its side: $A_u\subseteq[m_j,1]$ if $u>m_j$, and $A_u\subseteq[0,m_j]$ if $u\le m_j$. Then $\bPhi_j(u)$ has the block $\Phi_{A_u}(u)$ on $A_u$ and zero blocks elsewhere; $\bPsi_j(v)$ has the block $\Psi_A(v)$ on every $A$ with $v\notin\operatorname{int}A$ and the zero block on $A_j(v)$; and $\be_j(v)$ has the block $\lvert A_j(v)\rvert^r\,\mathbf 1$ on $A_j(v)$ and zero blocks elsewhere, with $\be_j(v)\deq0$ if $v$ is an endpoint of $\cA_j$.
+
+Property~(1) follows from \cref{lem:common} and the choice of $A_u$. For~(2), if $v\notin\operatorname{int}A_u$, then the inner product $\langle\bPhi_j(u),\bPsi_j(v)\rangle$ equals $\langle\Phi_{A_u}(u),\Psi_{A_u}(v)\rangle$, which is within $\zeta$ of $G(u-v)$ by \cref{lem:common}(1); otherwise $A_u=A_j(v)$, $\langle\bPhi_j(u),\bPsi_j(v)\rangle=0$, and $\lvert G(u-v)\rvert=\lvert u-v\rvert^r\le\lvert A_u\rvert^r=\langle\bPhi_j(u),\be_j(v)\rangle$. For~(3), the points $0$, $m_j$ and $1$ are endpoints of $\cA_j$, and every entry of $\Psi_A(0)$ is nonnegative and every entry of $\Psi_A(1)$ is nonpositive by \cref{lem:common}(2). For~(4), if $v<m_j$ and $A\subseteq[m_j,1]$, then $v$ lies left of $A$, and every entry of $\Psi_A(v)$ is at least $\frac12(m_j-v)^r$ by \cref{lem:common}(2); the case $v>m_j$ is symmetric. For~(5), by the first two facts, every entry of $\sum_v\be_j(v)/\lvert v-m_j\rvert^r$ in the block of an interval $A$ is $\sum_{v\in\Theta_j\cap\operatorname{int}A}\lvert A\rvert^r/\lvert v-m_j\rvert^r\le LM^{-r}\le\beta$. Finally, $\bPhi_j(u)$ costs $O(S)$ operations and $\bPsi_j(v)$ and $\be_j(v)$ cost $O(SK)$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{lem:sizes}}{Lemma 5.1}}\label{app:sizes}
+
+\begin{proof}[Proof of \cref{lem:sizes}]
+For~(1), $\xi=\eps^{p+1}/(2^{13+3p}d^2)$ and $1+\log_2d+\log_2(1/\eps)\le\Lambda$, so
+\begin{equation*}
+  \log_2\frac1\xi=13+3p+2\log_2d+(p+1)\log_2\frac1\eps\le13+3p+(p+1)(\Lambda-1)\le(3p+13)\Lambda\le16p\Lambda\,,
+\end{equation*}
+and $\ln(1/\xi)\le16\ln2\cdot p\Lambda\le12p\Lambda$. Hence $\log_2(1/\zeta)\le18p\Lambda$, $n_\zeta+1\le22p\Lambda$, $\lceil\tau^{-1}\log_2(4p/\zeta)\rceil\le\tau^{-1}(3+p+18p\Lambda)\le22p\Lambda/\tau$ and $\lceil8p\rceil\le9p$, so $S\le2\cdot9p\cdot22p\Lambda\cdot22p\Lambda/\tau+4\le2^{14}p^3\Lambda^2/\tau$ by~\eqref{eq:S}.
+
+For~(2), let the call be in round $t$ of \cref{alg:outer}. By \cref{prop:outer}, $t\le T$ and the weights are at most $e^{\eta(T-1)}$, where $\eta=\alpha/2$ and $\eta(T-1)\le2d\ln(1/\rho)/\alpha=\frac{32}7d\ln(1/\rho)$. The cells of $\Theta_j$ next to $m_j$ have weight $1/N$, so $\delta_j\ge e^{-\eta(T-1)}/N$ for every $j$, and $\ln(1/\delta)\le\ln N+\frac{32}7d\ln(1/\rho)$. Since $\log_2(1/\rho)=13+2\log_2(d/\eps)\le11+2\Lambda\le13\Lambda$, we have $\frac{32}7\ln(1/\rho)\le\frac{32}7\cdot13\ln2\cdot\Lambda\le42\Lambda$, which gives~(2).
+
+For~(3), by~\eqref{eq:K} and~(2), $D=dSK\le dS\,(4M(\ln N+42d\Lambda)+N/L+4)$, so with $L=32d^2S$,
+\begin{equation*}
+  16d\,(D+1)\ \le\ 64d^2SM\,(\ln N+42d\Lambda)+\frac N2+64d^2S+16d\,.
+\end{equation*}
+Hence~\eqref{eq:N} holds once $N\ge X(\ln N+42d\Lambda)+128d^2S+32d$, and, since $128d^2S+32d\le2X$, once $N\ge X(\ln N+42d\Lambda+2)$. At $N=4XZ$ the right side is $X(\ln4+\ln X+\ln Z+42d\Lambda+2)\le X(\ln4+Z+\ln Z)\le4XZ$, and $N-X\ln N$ increases for $N\ge X$. So every power of two $N\ge4XZ$ satisfies~\eqref{eq:N}, and the least one is at most $8XZ$. Then~\eqref{eq:N} gives $D\le N/(16d)\le XZ/(2d)=64dSMZ$.
+\end{proof}
+
+
+\bibliographystyle{alpha}
+\bibliography{main,overview}
+
+\end{document}
