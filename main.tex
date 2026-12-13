@@ -108,7 +108,7 @@ for a fixed $\rho>0$. In other words, the algorithm either succeeds in finding a
 % \end{equation}
 In Section~\ref{sec:outer}, we present an algorithm (\cref{alg:outer}) that maintains exponential weights for each coordinate. Intuitively, at every step, the box produced by our subroutine allows us to upweight the neighborhood of the fixed point $x^\star$ in at least one coordinate, without downweighting the neighborhoods in the other coordinates too much.
 
-\section{Subroutine: }\label{sec:inner}
+\section{Subroutines}\label{sec:inner}
 
 % [todo use $k=0,1,\cdots,K$ for homotopy ]
 
@@ -125,8 +125,10 @@ Importantly, if $P_k$ is an expected fixed point of $G_k$, then it is an expecte
   \lambda_k\deq1-\Bigl(1-\frac h{2d}\Bigr)^k\,,\qquad K\asymp \frac{d\log(d/\rho)}{h},
 \end{equation} 
 so that $P_K$ is an $\eps$-expected fixed point of $G$.
-\item With $P_k$'s chosen in this way, each $h^{-1}X_k$ is a sum of $k$ independent random coordinate vectors and therefore $P_k$ has nice concentration property. However, the support size can be multiplied by $2d$ at every round, and $\supp P_K$ can be exponentially large. To avoid the exponential blowup, we instead construct $P_{k+1}$ from $P_k$ based on the following two criterions: (1) $P_{k+1}$ needs to be an expected fixed point of $G_{k+1}$ with $\supp P_{k+1}\leq O(d)$, and (2) $P_{k+1}$ needs to have nice concentration property similar to the naive construction of the form $\mathrm{Law}(X_k+hE_k)$. Our LP approach ensures (1) by picking a basic solution and ensures (2) by optimizing with a linear objective that controls the sub-Gaussian potential of $P_{k+1}$.
+\item With $P_k$'s chosen in this way, each $h^{-1}X_k$ is a sum of $k$ independent random coordinate vectors and therefore $X\sim P_k$ satisfies $\norm{X-\E_{P_K}[X]}\lesssim \widetilde{O}(d\sqrt{h})$ with \emph{high probability}. However, the support size can be multiplied by $2d$ at every round, and $\supp P_K$ can be exponentially large. To avoid the exponential blowup, we instead construct $P_{k+1}$ from $P_k$ based on the following two criterions: (1) $P_{k+1}$ needs to be an expected fixed point of $G_{k+1}$ with $\supp P_{k+1}\leq O(d)$, and (2) $P_{k+1}$ needs to have nice concentration property similar to the naive construction of the form $\mathrm{Law}(X_k+hE_k)$. Our LP approach ensures (1) by picking a basic solution and ensures (2) by optimizing with a linear objective that controls the sub-Gaussian potential of $P_{k+1}$.
 \end{itemize}
+
+\paragraph{Controlling weighted width}
 
 
 \subsection{Computing a concentrated expected fixed point}
