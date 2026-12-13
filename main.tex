@@ -31,7 +31,7 @@ give algorithms with polynomial query complexity for computing fixed points of $
 Let $F:\X\to\X$ be $\ell_1$-non-expansive. For $0<\varepsilon\le 1$, there is a deterministic algorithm that returns a point $x\in\X$ satisfying $\norm{F(x)-x}\le\varepsilon$. It evaluates $F$ at $\poly(d,\log(1/\varepsilon))$ points, solves $\poly(d,\log(1/\varepsilon))$ linear programs with $\poly(d)$ variables and constraints, and performs $\poly(d,\log(1/\varepsilon))$ other arithmetic operations.
 \end{theorem}
 
-For simplicity of exposition, we assume that we can perform real-arithmetic in unit cost and evaluate the map $F$ at unit cost. It is standard to extend our results to the case where $F$ is given in the input as an explicit arithmetic circuit, and count binary operations. See~\cite{daskalakis2011continuous,daskalakiscontinuous,} for how .
+For simplicity of exposition, we assume that we can perform real-arithmetic in unit cost and evaluate the map $F$ at unit cost. It is standard to extend our results to the case where $F$ is given in the input as an explicit arithmetic circuit, and count binary operations. See~\cite{daskalakis2011continuous,daskalakiscontinuous,fearnley2022complexity} for how this is usually formalized.
 
 \paragraph{AI Usage.} In interactions with the authors, GPT Astra 6.2 first developed a quasi-polynomial-time algorithm for $\ell_1$-contractions and then improved the ideas to obtain a polynomial-time algorithm. The authors then interacted with GPT Astra and Claude Opus to check the proof, extract the key ideas, simplify the algorithm and analysis, and prepare the manuscript.
 
