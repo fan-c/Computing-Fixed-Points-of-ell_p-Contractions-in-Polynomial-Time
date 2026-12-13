@@ -105,21 +105,23 @@ In particular, for a $W$-concentrated distribution $P$, the support of $P$ lies 
 
 \subsection{Locating the fixed point by exponential weights}\label{sec:ew-overview}
 
-When the target width $W$ is as small as $\eps$, computing a $W$-concentrated expected $\eps$-fixed point is as hard as computing an approximate fixed point. Nevertheless, for a $(1-\gamma)$-Lipschitz map $F$ with fixed point $x^\star$, \cref{lem:box} below shows that the box $I^P$ of an expected $\eps$-fixed point $P$ of $F$ must contain $x^\star$ in \emph{at least one} coordinate, unless $\supp P$ already contains an approximate fixed point. 
+When the target width $W$ is as small as $\eps$, computing a $W$-concentrated expected $\eps$-fixed point is as hard as computing an approximate fixed point. Unfortunately, the complexity of our \cref{alg:homotopy} for computing concentrated expected fixed points scales polynomially with $1/W$; see \cref{thm:inner}. So it is not an option for us to set $W$ as small as $\eps$. What we will leverage is that, even for larger values of the width $W$, we get something useful from a concentrated expected fixed point. Indeed, suppose that $F$ is a $(1-\gamma)$-Lipschitz map  with fixed point $x^\star$. \cref{lem:box} below shows that the box $I^P$ of an expected $\eps$-fixed point $P$ of $F$ must contain $x^\star$ in \emph{at least one} coordinate, unless $\supp P$ already contains an approximate fixed point. 
 
 \begin{lemma}\label{lem:box}
-Suppose that $F:\X\to\X$ is $(1-\gamma)$-Lipschitz for some $\gamma\in(0,1]$, and $x^\star$ is the unique fixed point of $F$. Let $P$ be an expected $\eps$-fixed point of $F$, and let $I\equiv I^P$ be the box defined in~\eqref{eq:box}. Then either $x^\star[j]\in I[j]$ for some $j\in[d]$, or $\E_{X\sim P}\norm{X-x^\star}\le\eps/\gamma$.\footnote{Proof: Suppose that $x^\star[j]\notin I[j]$ for every $j\in[d]$. Then the sign vector $s\deq\sgn(x^\star-x)\in\{\pm1\}^d$ is the same for all $x\in\supp P$, and $s^\top(x^\star-x)=\norm{x^\star-x}$. Since $F(x^\star)=x^\star$, every $x\in\supp P$ satisfies
+Suppose that $F:\X\to\X$ is $(1-\gamma)$-Lipschitz for some $\gamma\in(0,1]$, and $x^\star$ is the unique fixed point of $F$. Let $P$ be an expected $\eps$-fixed point of $F$, and let $I\equiv I^P$ be the box defined in~\eqref{eq:box}. Then either $x^\star[j]\in I[j]$ for some $j\in[d]$, or $\E_{X\sim P}\norm{X-x^\star}\le\eps/\gamma$.
+\end{lemma}
+\begin{proof}
+    Suppose $x^\star[j]\notin I[j]$ for every $j\in[d]$. Then the sign vector $s\deq\sgn(x^\star-x)\in\{\pm1\}^d$ is the same for all $x\in\supp P$, and $s^\top(x^\star-x)=\norm{x^\star-x}$. Since $F(x^\star)=x^\star$, every $x\in\supp P$ satisfies
 \begin{equation*}
   s^\top(F(x)-x)=\norm{x^\star-x}+s^\top\bigl(F(x)-F(x^\star)\bigr)
   \geq \norm{x^\star-x}-\norm{F(x)-F(x^\star)}\ge\gamma\,\norm{x-x^\star}\,.
 \end{equation*}
-Taking the expectation over $X\sim P$, we get $\gamma\,\E\norm{X-x^\star}\le s^\top\E[F(X)-X]\le\norm{\E[F(X)-X]}\le\eps$.}
-\end{lemma}
+Taking the expectation over $X\sim P$: $\gamma\,\E\norm{X-x^\star}\le s^\top\E[F(X)-X]\le\norm{\E[F(X)-X]}\le\eps$.
+\end{proof}
 
+In view of this lemma, we can invoke \cref{alg:homotopy} to efficiently compute a concentrated expected fixed points for some moderate value of $W$, and from this we can either find an approximate fixed point, or obtain $d$ intervals $I[1],\ldots,I[d]$ of total length at most $W$, at least one of which contains the corresponding coordinate of $x^\star$ (though we do not know \emph{which} one). 
 
-In other words, since \cref{alg:homotopy} efficiently computes concentrated expected fixed points, we can either find an approximate fixed point, or obtain $d$ intervals $I[1],\ldots,I[d]$ of total length at most $W$, at least one of which contains the corresponding coordinate of $x^\star$ (though we do not know \emph{which} one). 
-
-\paragraph{Continuous exponential weights.} Based on the observation above, the key idea is to maintain continuous exponential weights $w_j^t:[0,1]\to \R_+$ for each coordinate $j\in[d]$, so that (ideally) each point $z_j\in[0,1]$, viewed as an expert, gets rewarded when $z_j$ is close to $x^\star[j]$. Roughly speaking, $w_j^t(z_j)$ should correspond to ``how likely it is that $z_j$ is close to $x^\star[j]$''. 
+\paragraph{Continuous exponential weights.} Given the above observations, we will run the continuous exponential weights algorithm for each coordinate $j\in[d]$, where each point $z_j\in[0,1]$ is viewed as an expert. The algorithm will maintain a weight function $w_j^t:[0,1]\to \R_+$ for each coordinate $j\in[d]$ and, ideally, we would like to reward each expert $z_j\in[0,1]$ by how close it  is to $x^\star[j]$. We would like that $w_j^t(z_j)$ is a belief of ``how likely it is that $z_j$ is close to $x^\star[j]$'' and we want this belief to become more accurate as $t$ increases. However, we do not know $x^\star[j]$ so we cannot properly reward our experts. \cref{alg:outer-meta} presents the scaffold of our algorithm, and we discuss below what a good choice for the subroutine \textsc{Locate} might be. 
 
 \begin{algorithm}[ht]
 \caption{\textsc{ExponentialWeightsTemplate}}\label{alg:outer-meta}
@@ -131,13 +133,13 @@ In other words, since \cref{alg:homotopy} efficiently computes concentrated expe
   \State Compute a box $I^t\gets\textsc{Locate}(F,w^t)$
   \For{$j\in[d]$}
     \State $r_j^t(z_j)\gets\indicator\{z_j\in I^t[j]\}$ for $z_j\in[0,1]$ \Comment{reward}
-    \State $w_j^{t+1}(z_j)\propto e^{r_j^t(z_j)}\,w_j^t(z_j)$ for $z_j\in[0,1]$ \Comment{exponential weights}
+    \State $w_j^{t+1}(z_j)\propto e^{r_j^t(z_j)}\,w_j^t(z_j)$ for $z_j\in[0,1]$ \Comment{exponential weights update}
   \EndFor
 \EndFor
 \end{algorithmic}
 \end{algorithm}
 
-Intuitively, to get more information about the exact fixed point $x^\star$, the subroutine for step $t$ should try to find a box $I^t$ that is ``small'' with respect to the densities $w^t$. To make this intuition more precise, we note that, by the guarantee of exponential weights~\citep{AHK12}, we have 
+The way we reward our experts depends on the box $I^t$ returned by {\sc Locate} at every step. Intuitively, to improve our information about the exact fixed point $x^\star$, we would like that the output of \textsc{Locate} at step $t$ is a box $I^t$ that contains the fixed point and is ``small'' with respect to the densities $w^t$. To make this intuition more precise, we note that, by the guarantee of exponential weights~\citep{AHK12}, we have 
 \begin{equation}\label{eq:regret}
   \sum_{t=1}^{T} \sum_{j=1}^d \E_{z_j\sim\mathrm{Unif}(C^\star[j])}\,r_j^t(z_j)\leq d\ln(1/\rho)+2\sum_{t=1}^{T}\sum_{j=1}^d \E_{z_j\sim w_j^t}\,r_j^t(z_j)\,,
 \end{equation}
@@ -146,41 +148,41 @@ where $C^\star$ is the neighborhood of $x^\star$ defined by
     C^\star\deq C^\star[1]\times \cdots \times C^\star[d]\,, \qquad C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]\,,
 \end{equation}
 for a sufficiently small $\rho>0$. 
-The two sides of~\eqref{eq:regret} motivate the following two objectives for the subroutine $\textsc{Locate}(F,w^t)$:
+The two sides of~\eqref{eq:regret} motivate the following two properties that we would like the output of subroutine $\textsc{Locate}(F,w^t)$ to have:
 \begin{itemize}
   \item \emph{Some neighborhood $C^\star[j]$ is fully rewarded}: In every round, there exists a coordinate $j$ such that $C^\star[j]\subseteq I^t[j]$, so that
-  \begin{equation}
+  \begin{align}
     \sum_{j=1}^d \E_{z_j\sim\mathrm{Unif}(C^\star[j])}\,r_j^t(z_j)
-    \geq \sum_{j=1}^d \indicator\{C^\star[j]\subseteq I^t[j]\}\geq 1\,.
-  \end{equation}
+    \geq \sum_{j=1}^d \indicator\{C^\star[j]\subseteq I^t[j]\}\geq 1\,. ~~~~(*)
+  \end{align}
   \item \emph{Only a small part of the current weights $w^t$ is rewarded}: 
-  \begin{equation}
-    \sum_{j=1}^d \E_{z_j\sim w_j^t}\,r_j^t(z_j)=\sum_{j=1}^d w_j^t(I^t[j])\leq \frac{1}{4}\,.
-  \end{equation}
+  \begin{align}
+    \sum_{j=1}^d \E_{z_j\sim w_j^t}\,r_j^t(z_j)=\sum_{j=1}^d w_j^t(I^t[j])\leq \frac{1}{4}\,. ~~~~(**)
+  \end{align}
 \end{itemize}
 Intuitively, at every step, the box produced by our subroutine allows us to upweight the neighborhood of the fixed point $x^\star$ in at least one coordinate, without downweighting the neighborhoods in the other coordinates too much.
 % so that , $\geqsim 1$ is nontrivial. Then, as long as we can make sure $\sum_{j=1}^d \E_{z_j\sim w_j^t}\,r_j^t(z_j)=\sum_{j=1}^dw_j^t(I^t[j])\ll 1$ for every failed round, 
 By~\eqref{eq:regret}, within a total of $T=O(d\log(1/\rho))$ rounds, there must be a round $t$ in which the subroutine $\textsc{Locate}(F,w^t)$ fails to produce a box $I^t$ satisfying both conditions.
 
-In \cref{sec:weighted}, we present \cref{alg:weighted}, which either produces such a box $I^t$ or directly returns an approximate fixed point. Therefore, in the above framework, we can force \cref{alg:weighted} to return an approximate fixed point within $T=O(d\log(1/\rho))$ rounds. Details are presented in \cref{sec:outer}.
+In \cref{sec:weighted}, we present \cref{alg:weighted}, which either produces a box $I^t$ satisfying~(*) and (**), or directly returns an approximate fixed point. Therefore, in the above framework, we can force \cref{alg:weighted} to return an approximate fixed point within $T=O(d\log(1/\rho))$ rounds. Details are presented in \cref{sec:outer}.
 
 
 
 
 
 \subsection{Roadmap} 
-\Cref{sec:unweighted} computes concentrated expected fixed points (\cref{alg:homotopy}), and \cref{sec:weighted} extends \cref{alg:homotopy} to small weighted width (\cref{alg:weighted}). \Cref{sec:outer} uses \cref{alg:weighted} as the subroutine $\textsc{Locate}$ of \cref{alg:outer-meta} and proves \cref{thm:main}.
+\Cref{sec:unweighted} provides an efficient algorithm for computing concentrated expected fixed points (\cref{alg:homotopy}), and \cref{sec:weighted} extends this algorithm to output  expected fixed points that are concentrated with respect to a  weighted width (\cref{alg:weighted}). \Cref{sec:outer} uses \cref{alg:weighted} as the subroutine $\textsc{Locate}$ of \cref{alg:outer-meta} and proves \cref{thm:main}.
 
 % for computing $P$ with a small \emph{weighted} width, while returning a $P$  (roughly) the following property:
 % \begin{equation}
 %   \text{either } \exists \text{approximate fixed point } x\in \supp P, \text{ or } \exists j\in[d], [x^\star[j]-\rho,x^\star[j]+\rho]\subseteq I[j]
 % \end{equation}
 
-\section{Subroutines}\label{sec:inner}
+\section{Concentrated Expeced Fixed Point Computation}\label{sec:inner}
 
 % [todo use $k=0,1,\cdots,K$ for homotopy ]
 
-In this section, we show how to compute an expected fixed point whose support is concentrated along every coordinate (\cref{sec:unweighted}), and how to make its box small with respect to given weights (\cref{sec:weighted}). Throughout this section, $G:\R^d\to\X$ is non-expansive. 
+In this section, we show how to efficiently compute a concentrated expected fixed point (\cref{sec:unweighted}), and how to make its box small with respect to given weights (\cref{sec:weighted}). Throughout this section, $G:\R^d\to\X$ is non-expansive. 
 % [TODO: change to $G$ for this section]
 
 
@@ -188,22 +190,24 @@ In this section, we show how to compute an expected fixed point whose support is
 
 
 % \paragraph{Computing a concentrated expected fixed point}
-To ensure the expected fixed point is concentrated, we consider the homotopy $G_k(x)\deq \lambda_k\,G(x)$ with an appropriately chosen sequence $0=\lambda_0<\lambda_1<\cdots<\lambda_K\leq 1$, so that we may start from the (trivially concentrated) $P_0=\dirac_0$, compute an expected fixed point $P_k$ of $G_k$ while ensuring that $P_k$ is (nearly) concentrated, and finally return $P_K$ at step $K$ (which is an expected $\eps$-fixed point of $G$ as long as $1-\lambda_K\leq \frac{\eps}{d}$).
+To compute an expected fixed point that is concentrated, we consider the homotopy $G_k(x)\deq \lambda_k\,G(x)$ with an appropriately chosen sequence $0=\lambda_0<\lambda_1<\cdots<\lambda_K\leq 1$, so that we may start from the (trivially concentrated) expected fixed point $P_0=\dirac_0$ of $G_0$, progressively compute an expected fixed point $P_k$ of each $G_k$ while ensuring that $P_k$ is concentrated (up to some small probability mass that $P_k$ puts outside a small-width box), and finally return $P_K$ at step $K$, which is an expected $\eps$-fixed point of $G$ as long as $1-\lambda_K\leq \frac{\eps}{d}$.
 
-Two observations guide the construction:
+Two observations guide our construction:
 \begin{itemize}
-  \item Suppose that $d(\lambda_{k+1}-\lambda_k)\leq h(1-\lambda_{k+1})$ for some $h>0$. Then, starting from $P_k$, we may use one linear program (LP) to construct an expected fixed point of $G_{k+1}$ of the form $\mathrm{Law}(X_k+hE_k)$ for independent $X_k\sim P_k$ and $E_k\sim\pi_k$, where $\pi_k$ is supported on the coordinate vectors $\pm e_1,\ldots,\pm e_d$. Therefore, we may choose the parameters as
+  \item Suppose that $d(\lambda_{k+1}-\lambda_k)\leq h(1-\lambda_{k+1})$ for some $h>0$. Then, starting from an expected fixed point $P_k$ of $G_k$, we can formulate a linear program (LP) to compute an expected fixed point of $G_{k+1}$. We argue that this linear program is feasible, and that it has a solution $P_{k+1}$ that takes the form $\mathrm{Law}(X_k+hE_k)$, where $X_k$ and $E_k$ are independent, sampled from $P_k$ and $\pi_k$ respectively, where $\pi_k$ is an appropriately chosen distribution over the coordinate vectors $\pm e_1,\ldots,\pm e_d$. We may choose our parameters in the following way
 \begin{equation}\label{eq:schedule-overview}
   \lambda_k\deq1-\Bigl(1-\frac h{2d}\Bigr)^k\,,\qquad K\asymp \frac{d\log(d/\eps)}{h}\,,
 \end{equation} 
-so that $P_K$ is an expected $\eps$-fixed point of $G$.
-\item With $P_k$'s chosen in this way, each $h^{-1}X_k$ is a sum of $k$ independent random coordinate vectors and therefore $X\sim P_k$ satisfies $\norm{X-\E_{P_k}[X]}=\widetilde{O}(d\sqrt{h})$ with \emph{high probability}. However, the support size can be multiplied by $2d$ at every round, and $\supp P_K$ can be exponentially large. To avoid the exponential blowup, we instead construct $P_{k+1}$ from $P_k$ based on the following two criteria: (1) $P_{k+1}$ is an expected fixed point of $G_{k+1}$ with small support, and (2) $P_{k+1}$ has a concentration property similar to that of the naive construction $\mathrm{Law}(X_k+hE_k)$. Our LP approach ensures (1) by picking a basic solution and ensures (2) by optimizing with a linear objective that controls the sub-Gaussian potential of $P_{k+1}$.
+so that our preconditions hold and our homotopy computes an expected fixed point $P_K$ of $G_K$ and thus an expected $\eps$-fixed point of $G$.
+\item With $P_k$'s chosen in this way, each $h^{-1}X_k$ is a sum of $k$ independent random coordinate vectors and therefore $X\sim P_k$ satisfies $\norm{X-\E_{P_k}[X]}=\widetilde{O}(h\sqrt{dK})=\widetilde{O}(d\sqrt{h})$ with \emph{high probability}. This yields a small-width box that $P_k$ puts most of its mass on. The width bound of this box becomes a constant if $h=\widetilde \Theta(1/d^2)$. 
+
+\item The challenge with the construction above is that the support size might be multiplied by a factor of $2d$ at every round, so $\supp P_K$ can become exponentially large. To avoid this exponential blowup, we instead construct $P_{k+1}$ from $P_k$ based on the following two criteria: (1) $P_{k+1}$ is an expected fixed point of $G_{k+1}$ with small support, and (2) $P_{k+1}$ has a concentration property similar to that of the naive construction $\mathrm{Law}(X_k+hE_k)$. We ensure (1) by picking a basic feasible solution of the LP, and ensure (2) by optimizing a linear objective that controls the concentration of $P_{k+1}$.
 \end{itemize}
 
 % \paragraph{Extension: controlling weighted width}
 
 
-\paragraph{The algorithm.} We consider the homotopy $G_k(x)\deq \lambda_k\,G(x)$ with an appropriately chosen sequence $0=\lambda_0<\lambda_1<\cdots<\lambda_K\leq 1$. Note that the map $G_k$ is $\lambda_k$-Lipschitz, since $G$ is non-expansive. 
+\paragraph{The algorithm.} We now pin down the details of the above outline. Consider the homotopy $G_k(x)\deq \lambda_k\,G(x)$ with the choice of parameters $0=\lambda_0<\lambda_1<\cdots<\lambda_K\leq 1$ above. We will commit to the constant factor in the definition of $K$ and the precise choice of $h=\widetilde{\Theta}(1/d^2)$ later. Note that the map $G_k$ is $\lambda_k$-Lipschitz, since $G$ is non-expansive. 
 Our algorithm computes an expected fixed point $P_k$ of $G_k$ for $k=0,1,\ldots,K$, starting from $P_0=\dirac_0$, while guaranteeing that every such distribution is nearly ``concentrated.'' 
 
 \begin{algorithm}[ht]
