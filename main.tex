@@ -143,7 +143,7 @@ In view of this lemma, we can invoke \cref{alg:homotopy} to efficiently compute 
 
 The way we reward our experts depends on the box $I^t$ returned by {\sc Locate} at every step. Intuitively, to improve our information about the exact fixed point $x^\star$, we would like that the output of \textsc{Locate} at step $t$ is a box $I^t$ that contains the fixed point and is ``small'' with respect to the densities $w^t$. To make this intuition more precise, we note that, by the guarantee of exponential weights~\citep{AHK12}, we have 
 \begin{equation}\label{eq:regret}
-  \sum_{t=1}^{T} \sum_{j=1}^d \E_{z_j\sim\mathrm{Unif}(C^\star[j])}\,r_j^t(z_j)\leq d\ln(1/\rho)+2\sum_{t=1}^{T}\sum_{j=1}^d \E_{z_j\sim w_j^t}\,r_j^t(z_j)\,,
+  \sum_{t=1}^{T} \sum_{j=1}^d \E_{z_j\sim\mathrm{Unif}(C^\star[j])}\,r_j^t(z_j)\leq d\log(1/\rho)+2\sum_{t=1}^{T}\sum_{j=1}^d \E_{z_j\sim w_j^t}\,r_j^t(z_j)\,,
 \end{equation}
 where $C^\star$ is the neighborhood of $x^\star$ defined by
 \begin{equation}
@@ -202,14 +202,14 @@ Two observations guide our construction:
 \end{equation} 
 so that our preconditions hold and our homotopy computes an expected fixed point $P_K$ of $G_K$ and thus an expected $\eps$-fixed point of $G$.
 \item With $P_k$'s chosen in this way, each $h^{-1}X_k$ is a sum of $k$ independent random coordinate vectors and therefore $X\sim P_k$ satisfies $\norm{X-\E_{P_k}[X]}=\widetilde{O}(h\sqrt{dK})=\widetilde{O}(d\sqrt{h})$ with \emph{high probability}. This yields a small-width box that $P_k$ puts most of its mass on. The width bound of this box becomes a constant if $h=\widetilde \Theta(1/d^2)$. 
-
-\item The challenge with the construction above is that the support size might be multiplied by a factor of $2d$ at every round, so $\supp P_K$ can become exponentially large. To avoid this exponential blowup, we instead construct $P_{k+1}$ from $P_k$ based on the following two criteria: (1) $P_{k+1}$ is an expected fixed point of $G_{k+1}$ with small support, and (2) $P_{k+1}$ has a concentration property similar to that of the naive construction $\mathrm{Law}(X_k+hE_k)$. We ensure (1) by picking a basic feasible solution of the LP, and ensure (2) by optimizing a linear objective that controls the concentration of $P_{k+1}$.
 \end{itemize}
+The challenge with the construction above is that the support size might be multiplied by a factor of $2d$ at every round, so $\supp P_K$ can become exponentially large. To avoid this exponential blowup, we instead construct $P_{k+1}$ from $P_k$ based on the following two criteria: (1) $P_{k+1}$ is an expected fixed point of $G_{k+1}$ with small support, and (2) $P_{k+1}$ has a concentration property similar to that of the naive construction $\mathrm{Law}(X_k+hE_k)$. We ensure (1) by picking a basic feasible solution of the LP, and ensure (2) by optimizing a linear objective that controls the concentration of $P_{k+1}$.
+
 
 % \paragraph{Extension: controlling weighted width}
 
 
-\paragraph{The algorithm.} We now pin down the details of the above outline. Consider the homotopy $G_k(x)\deq \lambda_k\,G(x)$ with the choice of parameters $0=\lambda_0<\lambda_1<\cdots<\lambda_K\leq 1$ above. We will commit to the constant factor in the definition of $K$ and the precise choice of \(h\asymp d^{-2}\ln^{-2}(d/\eps)\) later. Note that the map $G_k$ is $\lambda_k$-Lipschitz, since $G$ is non-expansive. 
+\paragraph{The algorithm.} We now pin down the details of the above outline. Consider the homotopy $G_k(x)\deq \lambda_k\,G(x)$ with the choice of parameters $0=\lambda_0<\lambda_1<\cdots<\lambda_K\leq 1$ above. We will commit to the constant factor in the definition of $K$ and the precise choice of \(h\asymp d^{-2}\log^{-2}(d/\eps)\) later. Note that the map $G_k$ is $\lambda_k$-Lipschitz, since $G$ is non-expansive. 
 Our algorithm computes an expected fixed point $P_k$ of $G_k$ for $k=0,1,\ldots,K$, starting from $P_0=\dirac_0$, while guaranteeing that every such distribution is ``nearly concentrated,'' i.e.~places most of its mass in a small-width box. 
 
 \begin{algorithm}[ht]
@@ -278,18 +278,18 @@ where the last inequality holds because $\E_{X\sim P_k}[G_k(X)-X]=0$ and thus $r
 
 \paragraph{Enforcing low width.} Note that $\cQ_k$ is defined by nonnegativity constraints along with $d+1$ linear equations (including the normalization constraint). Thus each vertex of $\cQ_{k}$ is supported on at most $d+1$ points from the set $S_k$. Our goal is to choose a vertex $P_{k+1}\in \cQ_k$ such that $P_{k+1}$ is also nearly concentrated, i.e.~places most of its mass in a small-width box. To this end, we aim to choose a distribution $Q\in\cQ_{k}$ with a small potential $\Phi(Q)$, defined as follows: 
 \begin{equation}\label{eq:potential}
-  \Phi(Q)\deq\sum_{j=1}^d\sum_{\sigma\in\{-1,1\}}\ln\E_{X\sim Q}\exp(\sigma\cdot \eta X[j])\,,
+  \Phi(Q)\deq\sum_{j=1}^d\sum_{\sigma\in\{-1,1\}}\log\E_{X\sim Q}\exp(\sigma\cdot \eta X[j])\,,
 \end{equation}
-where $\eta>0$ is a parameter that will be chosen later in~\eqref{eq:zeta}, and will work out to be $\eta\asymp  d\ln\frac d\eps$. This quantity is a measure of the average concentration of coordinates about their mean.
+where $\eta>0$ is a parameter that will be chosen later in~\eqref{eq:zeta}, and will work out to be $\eta\asymp  d\log\frac d\eps$. This quantity is a measure of the average concentration of coordinates about their mean.
 % \footnote{Intuitively, the reason we might expect concentration is that, from \cref{lem:feasible}, we may recursively define $P_{k+1}$ to be the law of $X_k+hE_k$ for independent $X_k\sim P_k$ and $E_k\sim\pi_k$, where $\pi_k$ is from the lemma. If we can indeed choose our $P_k$'s in this way, then each $h^{-1}X_k$ is a sum of $k$ independent random coordinate vectors, and therefore $P_k$ is well concentrated. However, the support size can be multiplied by $2d$ at every round in this procedure, and our LP approach can be regarded as a way to preserve the nice concentration property while ensuring bounded support size.}
 
 This potential is concave in $Q$ and therefore hard to minimize. Instead, we consider the following surrogate loss:
 \begin{equation}\label{eq:linear-objective}
   L_{k}(Q)\deq -2d+\sum_{j=1}^d\sum_{\sigma\in\{-1,1\}}\frac{\E_{X\sim Q}\exp(\sigma\eta X[j])}{\E_{X\sim P_k}\exp(\sigma\eta X[j])}\,.
 \end{equation}
-Since $\ln y\le y-1$, we have
+Since $\log y\le y-1$, we have
 \begin{equation}\label{eq:linearization}
-  \Phi(Q)-\Phi(P_k)=\sum_{j,\sigma}\ln\frac{\E_{X\sim Q}\exp(\sigma\eta X[j])}{\E_{X\sim P_k}\exp(\sigma\eta X[j])}\le L_k(Q)\,, \qquad \forall Q\in\cQ_k\,.
+  \Phi(Q)-\Phi(P_k)=\sum_{j,\sigma}\log\frac{\E_{X\sim Q}\exp(\sigma\eta X[j])}{\E_{X\sim P_k}\exp(\sigma\eta X[j])}\le L_k(Q)\,, \qquad \forall Q\in\cQ_k\,.
 \end{equation}
 The resulting problem $\min_{Q\in\cQ_k}L_k(Q)$ is an LP, and its basic optimal solutions are vertices of $\cQ_k$. 
 
@@ -305,24 +305,24 @@ where the second equality uses the independence of $X$ and $E$, the third uses $
 
 As $P_{k+1}$ is chosen to be a basic optimal solution of $\min_{Q\in\cQ_k} L_k(Q)$, it is a vertex of $\cQ_k$, so it is supported on at most $d+1$ points, and $L_k(P_{k+1})\leq L_k(Q_k)\leq 2(\eta h)^2$. Therefore, by~\eqref{eq:linearization}, $\Phi(P_{k+1})-\Phi(P_k)\leq 2(\eta h)^2$.
 
-\paragraph{Truncation.} At step $K$, telescoping gives $\Phi(P_K)\leq \Phi(P_0)+2K(\eta h)^2=2K(\eta h)^2$. This allows us to argue that $X\sim P_K$ must belong to a small box with \emph{high probability}. Therefore, to produce a distribution with low width, we can simply truncate $P_K$ to $P$ as in Line~\ref{line:truncate} of \cref{alg:homotopy}, for some $\zeta \asymp\frac{\eps}{d^2\ln(d/\eps)}$ to be made precise later. This choice of $\zeta$ guarantees that the set $\{x\in \supp P_K:P_K(x)\ge\zeta\}$ is non-empty because $P_K$ has support $d+1$. Thus, $P$ is well-defined and the following are also well-defined
+\paragraph{Truncation.} At step $K$, telescoping gives $\Phi(P_K)\leq \Phi(P_0)+2K(\eta h)^2=2K(\eta h)^2$. This allows us to argue that $X\sim P_K$ must belong to a small box with \emph{high probability}. Therefore, to produce a distribution with low width, we can simply truncate $P_K$ to $P$ as in Line~\ref{line:truncate} of \cref{alg:homotopy}, for some $\zeta \asymp\frac{\eps}{d^2\log(d/\eps)}$ to be made precise later. This choice of $\zeta$ guarantees that the set $\{x\in \supp P_K:P_K(x)\ge\zeta\}$ is non-empty because $P_K$ has support $d+1$. Thus, $P$ is well-defined and the following are also well-defined
 \begin{equation}
   x_-[j]\deq\min_{x\in\supp P}x[j]\,, \qquad x_+[j]\deq\max_{x\in\supp P}x[j]\,.
 \end{equation}
 Since $\supp P$ is non-empty and every point in $\supp P$ has $P_K$-probability at least $\zeta$, we have
 \begin{equation*}
-  2K(\eta h)^2\ge\Phi(P_K)\ge \sum_{j=1}^d \brk*{\ln\bigl(\zeta\,e^{\eta x_+[j]}\bigr)+\ln\bigl(\zeta\,e^{-\eta x_-[j]}\bigr)}=\eta\sum_{j=1}^d \,(x_+[j]-x_-[j])-2d\ln\frac1\zeta\,.
+  2K(\eta h)^2\ge\Phi(P_K)\ge \sum_{j=1}^d \brk*{\log\bigl(\zeta\,e^{\eta x_+[j]}\bigr)+\log\bigl(\zeta\,e^{-\eta x_-[j]}\bigr)}=\eta\sum_{j=1}^d \,(x_+[j]-x_-[j])-2d\log\frac1\zeta\,.
 \end{equation*}
 Rearranging gives
 \begin{equation}\label{eq:up-width}
-  \width(P)=\sum_{j=1}^d \,(x_+[j]-x_-[j])\leq \frac{2d\ln(1/\zeta)}{\eta}+2K\eta h^2\,,
+  \width(P)=\sum_{j=1}^d \,(x_+[j]-x_-[j])\leq \frac{2d\log(1/\zeta)}{\eta}+2K\eta h^2\,,
 \end{equation}
 and, with our choice of parameters below, the right hand side will work out to be any desired $W$.
 Moreover, the truncation step throws away at most $(d+1)\zeta$ probability mass from $P_K$. Thus, to keep the discarded mass small and to minimize the right-hand side of~\eqref{eq:up-width}, we choose
 \begin{equation}\label{eq:zeta}
-  \zeta\deq\frac{\eps}{4(d+1)(d+Kh)}\,,\qquad\eta\deq\frac1h\sqrt{\frac{d\ln(1/\zeta)}{K}}\,,
+  \zeta\deq\frac{\eps}{4(d+1)(d+Kh)}\,,\qquad\eta\deq\frac1h\sqrt{\frac{d\log(1/\zeta)}{K}}\,,
 \end{equation}
-where $\eps\in(0,1]$ is the target accuracy. With this choice, $\eta h\le1$ holds as long as $K\ge d\ln(1/\zeta)$. Finally, to ensure the condition $d\,(\lambda_{k+1}-\lambda_k)\le h\,(1-\lambda_{k+1})$ of \cref{lem:feasible}, we choose the schedule as 
+where $\eps\in(0,1]$ is the target accuracy. With this choice, $\eta h\le1$ holds as long as $K\ge d\log(1/\zeta)$. Finally, to ensure the condition $d\,(\lambda_{k+1}-\lambda_k)\le h\,(1-\lambda_{k+1})$ of \cref{lem:feasible}, we choose the schedule as 
 \begin{equation}\label{eq:schedule}
   \lambda_k\deq1-\Bigl(1-\frac h{2d}\Bigr)^k\,.
 \end{equation}
@@ -334,22 +334,22 @@ Collecting the arguments above and upper bounding the truncation error of going 
 \begin{theorem}[Concentrated expected fixed point]\label{thm:inner}
 Let $G:\R^d\to\X$ be non-expansive, and let $\eps, W\in(0,1]$. Suppose that the step size $h>0$ and the number of rounds $K$ are chosen as 
 \begin{equation}\label{eq:steps}
-   h\deq\frac{W^2}{256\,d^2\Lambda^2}\,\qquad~~\text{and}~~\qquad K\deq\Bigl\lceil\frac{2d\Lambda}h\Bigr\rceil\,,\qquad\text{where}~~~\Lambda\deq\Bigl\lceil\log_2\frac{2d}\eps\Bigr\rceil\,,
+   h\deq\frac{W^2}{256\,d^2\Lambda^2}\,\qquad~~\text{and}~~\qquad K\deq\Bigl\lceil\frac{2d\Lambda}h\Bigr\rceil\,,\qquad\text{where}~~~\Lambda\deq\Bigl\lceil\log\frac{2d}\eps\Bigr\rceil\,,
 \end{equation}
 the probability cutoff $\zeta$ and inverse temperature parameter $\eta$ of the objective function are chosen as in~\cref{eq:zeta} and the homotopy schedule $\lambda_k$ is chosen as in~\cref{eq:schedule}.
 Then \cref{alg:homotopy} returns a distribution $P$ supported on at most $d+1$ points, together with its box $I$, such that $P$ is an expected $\eps$-fixed point of $G$ and
 \begin{equation}\label{eq:width}
   \width(P)=\sum_{j=1}^d \lvert I[j]\rvert \le W\,.
 \end{equation}
-It solves $K$ linear programs, each with at most $2d(d+1)$ variables and $d+1$ equality constraints, and evaluates $G$ at most $2d(d+1)K=O\left(d^5\left(\log_2\frac{2d}\eps\right)^3W^{-2}\right)$ times.
+It solves $K$ linear programs, each with at most $2d(d+1)$ variables and $d+1$ equality constraints, and evaluates $G$ at most $2d(d+1)K=O\left(d^5\left(\log\frac{2d}\eps\right)^3W^{-2}\right)$ times.
 \end{theorem}
 
 % [Note to claude: It is ok that some standard calculations are NOT stated; You should not silently add those back without my approval (same for other trimmed proof). But you can tell me what you think is worth adding back in chat]
 
 \begin{proof}[Proof of \cref{thm:inner}]
-By definition, $h\leq 1$, and $\lambda_{k+1}-\lambda_k=\frac h{2d}\,(1-\lambda_k)$ and $1-\lambda_{k+1}=\bigl(1-\frac h{2d}\bigr)(1-\lambda_k)\ge\frac12\,(1-\lambda_k)$, so $d\,(\lambda_{k+1}-\lambda_k)=\frac h2\,(1-\lambda_k)\le h\,(1-\lambda_{k+1})$ as needed by Lemma~\ref{lem:feasible}. It is also straightforward to verify that $\ln(1/\zeta)\leq 4\Lambda$ and $K\geq d\ln(1/\zeta)$, so $\eta h\leq 1$. By~\eqref{eq:up-width} and~\eqref{eq:zeta}, and since $Kh\le2d\Lambda+h\le3d\Lambda$,
+By definition, $h\leq 1$, and $\lambda_{k+1}-\lambda_k=\frac h{2d}\,(1-\lambda_k)$ and $1-\lambda_{k+1}=\bigl(1-\frac h{2d}\bigr)(1-\lambda_k)\ge\frac12\,(1-\lambda_k)$, so $d\,(\lambda_{k+1}-\lambda_k)=\frac h2\,(1-\lambda_k)\le h\,(1-\lambda_{k+1})$ as needed by Lemma~\ref{lem:feasible}. It is also straightforward to verify that $\log(1/\zeta)\leq 4\Lambda$ and $K\geq d\log(1/\zeta)$, so $\eta h\leq 1$. By~\eqref{eq:up-width} and~\eqref{eq:zeta}, and since $Kh\le2d\Lambda+h\le3d\Lambda$,
 \begin{equation*}
-  \width(P)\le4h\sqrt{Kd\ln(1/\zeta)}\le4\sqrt h\,\sqrt{3d\Lambda\cdot4d\Lambda}=4\sqrt{12}\,d\Lambda\sqrt h=\frac{\sqrt{12}}4\,W\le W\,.
+  \width(P)\le4h\sqrt{Kd\log(1/\zeta)}\le4\sqrt h\,\sqrt{3d\Lambda\cdot4d\Lambda}=4\sqrt{12}\,d\Lambda\sqrt h=\frac{\sqrt{12}}4\,W\le W\,.
 \end{equation*}
 
 % [TODO: change to $\mu$]
@@ -455,7 +455,7 @@ Combining the two bounds gives $\gamma\,\E_{X\sim P}\norm{X-x^\star}\le4\eps_0$.
 
 \section{Proof of Theorem~\ref{thm:main}}\label{sec:outer}
 
-In this section, $F:\X\to\X$ is $(1-\gamma)$-Lipschitz for a known $\gamma\in(0,1]$, and we describe how to use \cref{alg:weighted} as a subroutine to approximate its fixed point. Let $x^\star$ be the unique fixed point of $F$, and let $\eps\in(0,1]$ be the target approximation.
+We describe how to use \cref{alg:weighted} as a subroutine for \cref{alg:outer-meta}. Let $F:\X\to\X$ be $(1-\gamma)$-Lipschitz for a known $\gamma\in(0,1]$, let $x^\star$ be the unique fixed point of $F$, and let $\eps\in(0,1]$ be the target approximation.
 % [todo: use $\eps_0$ for the tolarance of the subroutine in this section]
 
 % \paragraph{Intuition.} We may attempt to apply \cref{alg:homotopy} directly to the map $F$ and get an expected $\eps_0$-fixed point $P$ of $F$, with support contained in the box $I$ and $\width(P)\leq W$. However, knowing $I$ is not enough to locate the fixed point: the parameter $W$ cannot be too small, as the complexity of \cref{alg:homotopy} scales with $W^{-2}$. Nevertheless, as \cref{lem:box} indicates, the box $I$ must contain the fixed point $x^\star$ in \emph{at least one} coordinate, unless $\supp P$ already contains an approximate fixed point. Indeed, if $x^\star[j]\notin I[j]$ for every $j\in[d]$, then \cref{lem:box} gives $\norm{x-x^\star}\le\eps/\gamma$ for some $x\in\supp P$. In other words, each call of \cref{alg:homotopy} either finds an approximate fixed point, or returns $d$ intervals $I[1],\ldots,I[d]$ of total length at most $W$, at least one of which contains the corresponding coordinate of $x^\star$ (though we do not know \emph{which} one). 
@@ -495,7 +495,7 @@ We specify the algorithm in \cref{alg:outer}. By the argument in \cref{sec:ew-ov
 \end{algorithm}
 
 \begin{proposition}\label{prop:outer}
-\Cref{alg:outer} returns a point $x$ with $\norm{F(x)-x}\le\eps$ within $2d\ln(8d/(\gamma\eps))+1$ rounds. It evaluates $F$ at $\poly(d,\log(1/\gamma),\log(1/\eps))$ points, solves $\poly(d,\log(1/\gamma),\log(1/\eps))$ linear programs with $O(d^2)$ variables and constraints, and performs $\poly(d,\log(1/\gamma),\log(1/\eps))$ other arithmetic operations.
+\Cref{alg:outer} returns a point $x$ with $\norm{F(x)-x}\le\eps$ within $2d\log(8d/(\gamma\eps))+1$ rounds. It evaluates $F$ at $\poly(d,\log(1/\gamma),\log(1/\eps))$ points, solves $\poly(d,\log(1/\gamma),\log(1/\eps))$ linear programs with $O(d^2)$ variables and constraints, and performs $\poly(d,\log(1/\gamma),\log(1/\eps))$ other arithmetic operations.
 \end{proposition}
 \begin{proof}
 Let $\rho\deq\gamma\eps/(8d)$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$ for $j\in[d]$. In every round $t$, the weights $w^t=(w_1^t,\ldots,w_d^t)$ are probability densities, and \cref{cor:weighted} with $w=w^t$, $\eps_0=\gamma\eps/8$ and $W=1/8$ gives
@@ -516,11 +516,11 @@ and when $C^\star[j]\subseteq I^t[j]$,
 \begin{equation}
   w_j^{t+1}(C^\star[j])\geq \frac{e\,w_j^t(C^\star[j])}{1+(e-1)\,w_j^t(I^t[j])}\,.
 \end{equation}
-By $\ln(1+y)\le y$ and~\eqref{eq:cheap-bets},
+By $\log(1+y)\le y$ and~\eqref{eq:cheap-bets},
 \begin{equation*}
-  \ln\frac{\Psi^{t+1}}{\Psi^t}\ge1-\sum_{j=1}^d\ln\bigl(1+(e-1)\,w_j^t(I^t[j])\bigr)\ge1-\frac{e-1}4\,.
+  \log\frac{\Psi^{t+1}}{\Psi^t}\ge1-\sum_{j=1}^d\log\bigl(1+(e-1)\,w_j^t(I^t[j])\bigr)\ge1-\frac{e-1}4\,.
 \end{equation*}
-So the number $T$ of failed rounds satisfies $T(1-(e-1)/4)\le\ln(1/\rho^d)=d\ln(1/\rho)$. This gives the claimed bound on the number of rounds.
+So the number $T$ of failed rounds satisfies $T(1-(e-1)/4)\le\log(1/\rho^d)=d\log(1/\rho)$. This gives the claimed bound on the number of rounds.
 
 Finally, we analyze the complexity of \cref{alg:outer}. There are $T+1$ calls to \cref{alg:homotopy}, each of which requires solving $K=O(d^3\log^3(d/(\gamma\eps)))$ linear programs (each with at most $2d(d+1)$ variables and $d+1$ equality constraints) and evaluating $F$ at most $2d(d+1)K$ times. The remaining work in each step of \cref{alg:homotopy} and \cref{alg:weighted} takes $\poly(d)$ arithmetic operations. In particular, $w_j^t$ is piecewise constant with at most $2t-1$ pieces, so $\psi_j$ and $\phi_j$ can be evaluated with $O(t)$ arithmetic operations. The polynomial complexity therefore follows immediately.
 \end{proof}
