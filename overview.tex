@@ -68,7 +68,7 @@ Henceforth we write $F$ for the discounted map, $x^\star$ for its fixed point, a
 
 A key idea of~\citet{CD26} is to run the continuous exponential weights algorithm for each coordinate $j\in[d]$, where each point $u\in[0,1]$ is viewed as an expert. The algorithm maintains a weight function $w_j^t:[0,1]\to \R_+$ for each coordinate $j\in[d]$ and, ideally, we would like to reward each expert $u\in[0,1]$ by how close it is to $x^\star[j]$. We would like that $w_j^t(u)$ is a belief of ``how likely it is that $u$ is close to $x^\star[j]$'' and we want this belief to become more accurate as $t$ increases. For specifying the rewards, \citet{CD26} developed a subroutine that can either find an approximate fixed point, or obtain $d$ intervals $I[1],\ldots,I[d]$ of small total weight, at least one of which contains the corresponding coordinate of $x^\star$ (even though the subroutine does not know \emph{which} one). The rewards are then the indicators of these intervals.
 
-In this work, we adopt this algorithmic framework while allowing slightly more general rewards returned by the subroutine. Any nonnegative rewards are allowed, which is why we use the linear update of multiplicative weights~\citep{AHK12}. Formally, a \emph{weight} is a positive piecewise constant probability density on $[0,1]$ with finitely many pieces, and we write $w_j(A)=\int_A w_j(u)\,du$.
+In this work, we adopt this algorithmic framework while allowing general non-negative rewards returned by the subroutine.
 
 \begin{algorithm}[ht]
 \caption{\textsc{MultiplicativeWeights}}\label{alg:outer}
@@ -113,12 +113,14 @@ Intuitively, at every step, the rewards allow us to upweight the neighborhood of
 \Cref{alg:outer} returns an accepted point after at most
 \begin{equation*}
  \Tmw\deq\left\lfloor \frac{d\ln(1/\rho)}{\ln(3/2)-3/8}\right\rfloor+1
-       = O(d\Lambda)
+       = O(d\log(1/\rho))
 \end{equation*}
-calls of the localization oracle. Every $w_j^t$ is a weight. Its breakpoints belong to the union of the breakpoints of $R_j^1,\ldots,R_j^{t-1}$ and $\{0,1\}$.
+calls of the localization oracle. 
+% [TODO: discuss piecewise linearity in proof of main]
 \end{proposition}
 \begin{proof}
-The assertion about the weights follows from Line~\ref{line:mw} of \cref{alg:outer}. In every round that returns rewards, \eqref{eq:regret} and~\eqref{eq:reward} give $w^{t+1}(y)/w^t(y)\ge(1+\eta)/e^{3\eta/4}=(3/2)/e^{3/8}$ for every $y\in\cN$. Integrating over $\cN$ and taking logarithms, the potential $\Upsilon^t\deq\sum_j\ln w_j^t(\cN[j])$ increases by at least $\ln(3/2)-3/8>0$. Since $|\cN[j]|\ge\rho$, we have $\Upsilon^1\ge d\ln\rho$ and always $\Upsilon^t\le0$. This proves the bound. Finally $\rho=\eps^2/(8192d^2)$, so $\ln(1/\rho)=O(\Lambda)$.
+The assertion about the weights follows from Line~\ref{line:mw} of \cref{alg:outer}. In every round that returns rewards, \eqref{eq:regret} and~\eqref{eq:reward} give $w^{t+1}(y)/w^t(y)\ge(1+\eta)/e^{3\eta/4}=(3/2)/e^{3/8}$ for every $y\in\cN$. Integrating over $\cN$ and taking logarithms, the potential $\Upsilon^t\deq\sum_j\ln w_j^t(\cN[j])$ increases by at least $\ln(3/2)-3/8>0$. Since $|\cN[j]|\ge\rho$, we have $\Upsilon^1\ge d\ln\rho$ and always $\Upsilon^t\le0$. This proves the bound. 
+% Finally $\rho=\eps^2/(8192d^2)$, so $\ln(1/\rho)=O(\Lambda)$.
 \end{proof}
 
 In \cref{sec:inner,sec:oracle}, we present a localization oracle, \cref{alg:localize}. Therefore \cref{alg:outer} returns an accepted point within $\Tmw$ rounds. Details are presented in \cref{sec:costs}.
@@ -198,7 +200,40 @@ We approximate the field locally by linear functions of few coefficients, and so
 
 \section{The inner cutting-plane method}\label{sec:inner}
 
-In this section we fix a box $I=\prod_jI[j]$ with sides $I[j]=[a_j,b_j]\subseteq[0,1]$, where $a_j<b_j$ for every $j$. The outer method of \cref{sec:oracle} calls the inner method on such boxes. We say that a point $y\in\X$ \emph{misses} $I$ if $y[j]\notin I[j]$ for every $j\in[d]$. The inner method either finds an accepted query in $I$, or returns coefficients $c^I$ as in the following definition. A box $I$ together with such coefficients will be called a \emph{certified box}.
+In this section we fix a box $I=\prod_jI[j]$ with sides $I[j]=[a_j,b_j]\subseteq[0,1]$, where $a_j<b_j$ for every $j$. The outer method of \cref{sec:oracle} calls the inner method on such boxes. 
+
+[In this section, we study how to compute an approximation and compute the distribution of the minmax game, blah blah blah. However, we need to consider the case that a point in an approximate fixed point does not belong to the box. ]
+We say that a point $y\in\X$ \emph{misses} $I$ if $y[j]\notin I[j]$ for every $j\in[d]$. [More specifically, we decompose the G into G-parallel and G-perpendicular. [take the outward part here] Blah blah blah. And to solve this question, we then apply the following approximation: linear decomposition, inner product decomposition of the field v as follows.]
+
+
+\paragraph{Linear approximation of the field $V$.}
+The functions $(v\mapsto V(u-v))_{u\in[0,1]}$ do not form a linear family. However, when $I[j]$ does not contain $y[j]$, the function $v\mapsto V(y[j]-v)$ can be well approximated by a low-dimensional linear function. The following lemma provides such an approximation. Its proof is in \cref{app:local}.
+
+\begin{lemma}[Local approximation]\label{lem:common}
+Let $C=[a,b]\subseteq[0,1]$ with $a<b$, and let $S=O(...)$ as in (ref to an eq in appendix).
+% \begin{equation}\label{eq:S}
+%   S\deq2\lceil8p\rceil\,\Bigl\lceil\frac1\tau\log_2\frac{8p}\zeta\Bigr\rceil\Bigl(\Bigl\lceil\log_2\frac8\zeta\Bigr\rceil+1\Bigr)+4\,.
+% \end{equation}
+There are maps $\Psi_C:C\to\Delta_S$ and $\Phi_C:[0,1]\to[-2,2]^S$ with the following properties.
+\begin{enumerate}[label=(\roman*)]
+  \item $|\langle\Phi_C(u),\Psi_C(v)\rangle-V(u-v)|\le\zeta$ for all $u\in[0,1]\setminus C$ and $v\in C$.
+  \item If $u>b$, every entry of $\Phi_C(u)$ is at least $\frac12(u-b)^r$. If $u<a$, every entry of $\Phi_C(u)$ is at most $-\frac12(a-u)^r$. If $a\leq u\leq b$, $\Phi_C(u)=0$.
+  \item For every $\psi\in\R^S$ with $\langle\psi,\Psi_C(a)\rangle>0>\langle\psi,\Psi_C(b)\rangle$, a point $v\in C$ with $\langle\psi,\Psi_C(v)\rangle=0$ can be computed with $O(S\tau^{-1}\log(4p/\zeta))$ arithmetic operations.
+\end{enumerate}
+For given $u,v$, both vectors $\Psi_C(v)$ and $\Phi_C(u)$ can be computed with $O(S)$ arithmetic operations.
+\end{lemma}
+
+Put $\psi_j=\Phi_{I[j]}(y[j])$. When $y[j]\notin I[j]$, \cref{lem:common}(i) gives $|\langle\psi_j,\Psi_{I[j]}(v)\rangle-V(y[j]-v)|\le\zeta$ for all $v\in I[j]$. As $|G(x)[j]|\le1$, we can bound
+\begin{equation*}
+  ...\geq -d\zeta+\sum_jG(x)[j]\,\langle\psi_j,\Psi_{I[j]}(x[j])\rangle\,,
+\end{equation*}
+which is linear in $\psi=(\psi_j)_j\in([-2,2]^S)^d$. Therefore, to study the field of $x\mapsto V(y-x)$ for $y$ that misses $I$, we only need to study the fields in the class $\{\widehat{V}_{I}(x;\psi)\deq ...: \psi\in ...\}$. [do not introduce the notation of guesses here or etc]
+
+\paragraph{The minimax game and EAH} [TODO: fill in]
+
+
+\paragraph{Output: approximate fixed point or witness}
+The inner method either finds an accepted query in $I$, or returns coefficients $c^I$ as in the following definition. A box $I$ together with such coefficients will be called a \emph{certified box}.
 \begin{definition}[Boundary inequality]\label[definition]{def:cert}
 For each axis $j$ the coefficients $c^I_{jv}$ vanish except possibly at $a_j,b_j$, and satisfy
 \begin{equation}\label{eq:signs}
@@ -212,29 +247,6 @@ Moreover,
 \end{definition}
 The left-hand side of~\eqref{eq:boundary} is a combination of the values of the field of $y$ at the $2d$ endpoints of $I$, with coefficients of known signs. Our starting point is the Minty inequality of \cref{lem:minty}: every rejected query $x$ satisfies $\langle G(x),V(y-x)\rangle\ge\mrg$ for every $y\in\cN$. We average this inequality over a distribution of queries in $I$, chosen so that the terms that do not come from the boundary of $I$ contribute little. Three ideas guide the construction.
 
-\paragraph{Linear approximation of the field.}
-The fields of different points do not form a linear family. However, on an interval that does not contain $y[j]$, the function $v\mapsto V(y[j]-v)$ is close to a linear function of a few coefficients. The following lemma provides such coefficients in a box, and features in the simplex. Its proof is in \cref{app:local}.
-
-\begin{lemma}[Local approximation]\label{lem:common}
-Let $C=[a,b]\subseteq[0,1]$ with $a<b$, and let
-\begin{equation}\label{eq:S}
-  S\deq2\lceil8p\rceil\,\Bigl\lceil\frac1\tau\log_2\frac{8p}\zeta\Bigr\rceil\Bigl(\Bigl\lceil\log_2\frac8\zeta\Bigr\rceil+1\Bigr)+4\,.
-\end{equation}
-There are maps $\Psi_C:C\to\Delta_S$ and $\Phi_C:[0,1]\to[-2,2]^S$ with the following properties.
-\begin{enumerate}[label=(\roman*)]
-  \item $|\langle\Phi_C(u),\Psi_C(v)\rangle-V(u-v)|\le\zeta$ for all $u\in[0,1]\setminus C$ and $v\in C$.
-  \item If $u>b$, every entry of $\Phi_C(u)$ is at least $\frac12(u-b)^r$. If $u<a$, every entry of $\Phi_C(u)$ is at most $-\frac12(a-u)^r$.
-  \item $\Phi_C(u)=0$ for $u\in C$.
-  \item For every $\psi\in\R^S$ with $\langle\psi,\Psi_C(a)\rangle>0>\langle\psi,\Psi_C(b)\rangle$, a point $v\in C$ with $\langle\psi,\Psi_C(v)\rangle=0$ can be computed with $O(S\tau^{-1}\log(4p/\zeta))$ arithmetic operations.
-\end{enumerate}
-Both vectors can be computed with $O(S)$ arithmetic operations.
-\end{lemma}
-
-For $y$ missing $I$, put $\psi_j=\Phi_{I[j]}(y[j])$. Since $y[j]\notin I[j]$, \cref{lem:common}(i) gives $|\langle\psi_j,\Psi_{I[j]}(v)\rangle-V(y[j]-v)|\le\zeta$ for all $v\in I[j]$. As $|G(x)[j]|\le1$, the left-hand side of the Minty inequality at a query $x\in I$ is within $d\zeta$ of
-\begin{equation*}
-  \sum_jG(x)[j]\,\langle\psi_j,\Psi_{I[j]}(x[j])\rangle\,,
-\end{equation*}
-which is linear in $\psi=(\psi_j)_j\in([-2,2]^S)^d$. We call any such $\psi$ a \emph{guess}, and the functions $Q_j(v)=\langle\psi_j,\Psi_{I[j]}(v)\rangle$ on $I[j]$ the \emph{guessed field}. The fields of all the points missing $I$ are thus replaced by a box of guesses with $dS$ coordinates. This box will be the hope set of ellipsoid against hope (\cref{thm:eah}).
 
 \paragraph{Answering a guess by cases.}
 Given a guess $\psi$, we choose each coordinate of a query $x\in I$ by distinguishing three cases. If $Q_j(a_j)\le0$, we take $x[j]=a_j$. Otherwise, if $Q_j(b_j)\ge0$, we take $x[j]=b_j$. Otherwise $Q_j(a_j)>0>Q_j(b_j)$, and we take for $x[j]$ a zero of $Q_j$, computed by \cref{lem:common}(iv). In the third case the $j$-th term $G(x)[j]\,Q_j(x[j])$ vanishes. In the first case it is nonpositive unless $G(x)[j]<0$, that is, unless $F$ pushes $x$ out of $I$ through the face $\{x[j]=a_j\}$. In the second case it is nonpositive unless $G(x)[j]>0$, that is, unless $F$ pushes $x$ out of $I$ through the face $\{x[j]=b_j\}$. Thus a single query makes the payoff nonpositive, except for the components of $G(x)$ that point out of $I$ through a face containing $x$. We cannot control these components, since we choose $x$ before we see $G(x)$. This is unavoidable. If $F$ pushes $x$ out through the face $\{x[j]=a_j\}$ and $y[j]<a_j$, then $G(x)[j]\,V(y[j]-x[j])>0$, as in the Minty inequality.
