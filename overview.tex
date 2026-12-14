@@ -20,12 +20,11 @@ We give a deterministic polynomial-time algorithm for computing approximate fixe
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
-
-While computing a fixed point of a general Lipschitz function on $\X$ is known to be PPAD-hard~\citep{Pap94,etessami2010complexity}, the complexity of computing fixed points of contractive maps has long been an open question. We have known since the nineties that there exist polynomial-time algorithms for $\ell_2$-contractions~\citep{sikorski1993ellipsoid,huang1999approximating}. However, for $\ell_p$-contractions with $p \neq 2$, we have been lacking polynomial-time algorithms. The problem lies in Unique End of Potential Line~\citep{fearnley2020unique}, which lies inside CLS, but not only had we been lacking polynomial-time algorithms but even polynomial query upper bounds. Meanwhile, for contractions under general (input-provided) metrics we have known that the problem is CLS-complete~\citep{daskalakis2018converse}.
+While computing a fixed point of a general Lipschitz function on $\X$ is known to be PPAD-hard~\citep{Pap94,etessami2010complexity}, the complexity of computing fixed points of contractive maps has long been an open question. We have known since the nineties that there exist polynomial-time algorithms for $\ell_2$-contractions~\citep{sikorski1993ellipsoid,huang1999approximating}. However, for $\ell_p$-contractions with $p \neq 2$, we have been lacking polynomial-time algorithms. The problem lies in Unique End of Potential Line~\citep{fearnley2020unique}, which lies inside CLS~\cite{daskalakis2011continuous}, but not only had we been lacking polynomial-time algorithms but even polynomial query upper bounds. Meanwhile, for contractions under general (input-provided) metrics we have known that the problem is CLS-complete~\citep{daskalakis2018converse}.
 
 
 Recent breakthroughs~\citep{CLY24,HLSW25}
-give algorithms with polynomial query complexity for computing fixed points of $\ell_p$-contractions on $\X$, in sharp contrast to PPAD-hard and CLS-hard problems, for which exponential query lower bounds are known~\citep{HPV89,HY20}. More recently, \citet*{DFZ26} and \citet{OpenAI26} (see also~\citep{soleymani2026quasipolynomial,Fea26}) gave polynomial-time algorithms for computing fixed points of $\ell_p$-contractions for all even $p$ and for $p=\infty$, respectively. Moreover, \citet{FK26} gave a polynomial-time algorithm for the ARRIVAL problem, which is known to reduce to $\ell_1$-contraction~\citep{Has25}. These advances give hope for a general polynomial-time algorithm for all $\ell_p$-contractions. In this work, we give a polynomial-time algorithm for every fixed $1<p<\infty$. Our main theorem is the following.
+give algorithms with polynomial query complexity for computing fixed points of $\ell_p$-contractions on $\X$, in sharp contrast to PPAD-hard and CLS-hard problems, for which exponential query lower bounds are known~\citep{HPV89,HY20}. More recently, \citet*{DFZ26} and \citet{OpenAI26} (see also~\citep{soleymani2026quasipolynomial,Fea26}) gave polynomial-time algorithms for computing fixed points of $\ell_p$-contractions for all even $p$ and for $p=\infty$, respectively. Moreover, \citet{FK26} gave a polynomial-time algorithm for the ARRIVAL problem, which is known to reduce to $\ell_1$-contraction~\citep{Has25}. These advances give hope for a general polynomial-time algorithm for all $\ell_p$-contractions. In a previous manuscript, we provide a polynomial-time algorithm for $p=1$~\cite{CD26}. In this paper, we give a polynomial-time algorithm for every fixed $1<p<\infty$. Our main theorem is the following.
 
 \begin{theorem}\label{thm:main}
 Let $1<p<\infty$, let $F:\X\to\X$ be $\ell_p$-non-expansive, and let $0<\eps\le1$. There is a deterministic algorithm that returns a point $x\in\X$ satisfying $\norm[p]{F(x)-x}\le\eps$. Writing
@@ -39,7 +38,7 @@ We analyze the algorithm in a real-arithmetic model of computation. We charge un
 
 % For simplicity of exposition, we assume that we can perform real-arithmetic in unit cost and evaluate the map $F$ at unit cost. It is standard to extend our results to the case where $F$ is given in the input as an explicit arithmetic circuit, and count binary operations. See~\citep{daskalakis2011continuous,daskalakiscontinuous,fearnley2022complexity} for how this is usually formalized.
 
-\paragraph{AI Usage.} In interactions with the authors, GPT Astra 6.2 first developed a quasi-polynomial-time algorithm for $\ell_1$-contractions and then improved the ideas to obtain a polynomial-time algorithm. The authors then interacted with GPT Astra and Claude Opus to check the proof, extract the key ideas, simplify the algorithm and analysis, and prepare the manuscript.
+\paragraph{AI Usage.} In interactions with the authors, GPT Astra 6.2 first developed a quasi-polynomial-time algorithm for $\ell_p$-contractions and then improved the ideas to obtain a polynomial-time algorithm. The authors then interacted with GPT Astra and Claude Opus to check the proof, extract the key ideas, simplify the algorithm and analysis, and prepare the manuscript.
 
 \section{Overview}\label{sec:prelim}
 % [TODO: use $v[j]$ for $j$-th index; reserve $i$ for the homotopy]
@@ -74,13 +73,13 @@ In this work, we adopt this algorithmic framework while allowing slightly more g
 \begin{algorithm}[ht]
 \caption{\textsc{MultiplicativeWeights}}\label{alg:outer}
 \begin{algorithmic}[1]
-\Require $(1-\gamma)$-Lipschitz map $F:\X\to\X$, tolerance $\eps\in(0,1]$ and a localization oracle (\cref{def:oracle})
+\Require $(1-\gamma)$-Lipschitz map $F:\X\to\X$, tolerance $\eps\in(0,1]$ and a localization oracle whose functionality is specified in \cref{def:oracle}
 \State $w_j^1(u)\gets1$ for all $j\in[d]$ and $u\in[0,1]$, and $\eta\gets1/2$ \Comment{uniform prior}
 \For{$t=1,2,\ldots$}
   \State Call the localization oracle with $w^t$. If it returns an accepted point $x$, \Return $x$
   \State Let $R_1^t,\ldots,R_d^t$ be the returned rewards
-  \For{$j\in[d]$}
-    \State $w_j^{t+1}\gets\dfrac{(1+\eta R_j^t)\,w_j^t}{1+\eta\,\E_{u\sim w_j^t}R_j^t(u)}$ \Comment{multiplicative weights update}\label{line:mw}
+  \For{$j\in[d], y\in [0,1]$}
+    \State $w_j^{t+1}(y)\gets\dfrac{(1+\eta R_j^t(y))\,w_j^t(y)}{1+\eta\,\E_{u\sim w_j^t}R_j^t(u)}$ \Comment{multiplicative weights update}\label{line:mw}
   \EndFor
 \EndFor
 \end{algorithmic}
@@ -94,10 +93,9 @@ To see what the rewards should satisfy, let $w^t(y)\deq\prod_jw_j^t(y[j])$ be th
  \ \ge\ \frac{1+\eta\sum_jR_j^t(y[j])}
                {\exp\bigl(\eta\sum_j\E_{u\sim w_j^t}R_j^t(u)\bigr)}\,.
 \end{equation}
-We apply this to the points of the neighborhood
+What we would like is that the weight of points in a neighborhood of the fixed point increases. We will target a neighborhood $\cN$ of small width along every axis about the fixed point, namely
 \begin{equation}\label{eq:nbhd}
- \rho\deq\frac{\gamma\eps}{1024d},\qquad
- \cN[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1],\qquad
+ \text{for}~\rho\deq\frac{\gamma\eps}{1024d},~\text{we~take}~~~~\cN[j]\deq [x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]~~~\text{and}~~~
  \cN\deq\prod_{j=1}^d \cN[j]\,.
 \end{equation}
 The two sides of~\eqref{eq:regret} motivate the following definition.
@@ -105,9 +103,7 @@ The two sides of~\eqref{eq:regret} motivate the following definition.
 \begin{definition}[Localization oracle]\label[definition]{def:oracle}
 A localization oracle receives weights $w=(w_1,\ldots,w_d)$ and returns either an accepted point or piecewise constant functions $R_j:[0,1]\to\R_{\ge0}$ with finitely many pieces satisfying
 \begin{equation}\label{eq:reward}
- \sum_{j=1}^d R_j(y[j])\ge1\quad\forall y\in\cN,
- \qquad\qquad
- \sum_{j=1}^d \E_{u\sim w_j} R_j(u)\le\frac34\,.
+ \sum_{j=1}^d R_j(y[j])\ge1,~\forall y\in\cN~~~~~\text{and}~~~~~\sum_{j=1}^d \E_{u\sim w_j} R_j(u)\le\frac34\,.
 \end{equation}
 \end{definition}
 
