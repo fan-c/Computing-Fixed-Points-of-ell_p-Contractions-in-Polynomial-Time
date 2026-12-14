@@ -1,88 +1,113 @@
 \documentclass[11pt]{article}
 \usepackage{parskip}
 \input{macros}
+\title{Computing Fixed Points of $\ell_p$-Contractions in Polynomial Time}
 
-\title{Computing Fixed Points of $\ell_p$-Contractions\\by Multiplicative Weights}
-\author{}
+\author{
+    Fan Chen\\
+    MIT\\
+    \texttt{fanchen@mit.edu}\\
+    \and
+    Constantinos Daskalakis\\
+    MIT\\
+    \texttt{costis@csail.mit.edu}
+}
 \date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-We give a deterministic polynomial-time algorithm for computing approximate fixed points of $\ell_p$-non-expansive maps on $[0,1]^d$, for every fixed $1<p<\infty$. We maintain a weight on $[0,1]$ for each coordinate of the fixed point. In each round we either find an approximate fixed point or compute nonnegative rewards whose sum is large near the fixed point and small in expectation under the current weights. We obtain the rewards by two applications of ellipsoid against hope. Both use the same polynomial approximation of the duality map. We use a bound on the approximation error as part of the reward.
+We give a deterministic polynomial-time algorithm for computing approximate fixed points of $\ell_p$-non-expansive maps on $[0,1]^d$, for any fixed $1<p<\infty$. 
 \end{abstract}
 
-\section{Introduction and overview}\label{sec:prelim}
+\section{Introduction}\label{sec:intro}
 
-Given a map $F:\X\to\X$ satisfying
-\begin{equation*}
-  \norm[p]{F(x)-F(y)}\le \norm[p]{x-y}\qquad\forall x,y\in\X\,,
-\end{equation*}
-how efficiently can we find a point $x$ for which $\norm[p]{F(x)-x}\le\eps$? We are interested in algorithms whose running time is polynomial in the dimension $d$ and in $\log(1/\eps)$. Throughout, $\norm[p]{v}\deq(\sum_{j=1}^d|v[j]|^p)^{1/p}$.
+While computing a fixed point of a general Lipschitz function on $\X$ is known to be PPAD-hard~\citep{Pap94,etessami2010complexity}, the complexity of computing fixed points of contractive maps has long been an open question. We have known since the nineties that there exist polynomial-time algorithms for $\ell_2$-contractions~\citep{sikorski1993ellipsoid,huang1999approximating}. However, for $\ell_p$-contractions with $p \neq 2$, we have been lacking polynomial-time algorithms. The problem lies in Unique End of Potential Line~\citep{fearnley2020unique}, which lies inside CLS, but not only had we been lacking polynomial-time algorithms but even polynomial query upper bounds. Meanwhile, for contractions under general (input-provided) metrics we have known that the problem is CLS-complete~\citep{daskalakis2018converse}.
 
-For the Euclidean norm, polynomial-time algorithms have been known since the nineties~\citep{sikorski1993ellipsoid,huang1999approximating}. More recently, \citet{CLY24} and \citet{HLSW25} obtained polynomial bounds on the number of queries for $\ell_p$-contractions, and \citet{DFZ26} gave a polynomial-time algorithm for even $p$. A useful property of even $p$ is that the function $u\mapsto\sgn(u)|u|^{p-1}$ is a polynomial. This allows one to write the inequalities obtained from different queries as linear functions of a common set of coefficients. We show how to use a local polynomial approximation to obtain a polynomial-time algorithm for every fixed real $p>1$.
+
+Recent breakthroughs~\citep{CLY24,HLSW25}
+give algorithms with polynomial query complexity for computing fixed points of $\ell_p$-contractions on $\X$, in sharp contrast to PPAD-hard and CLS-hard problems, for which exponential query lower bounds are known~\citep{HPV89,HY20}. More recently, \citet*{DFZ26} and \citet{OpenAI26} (see also~\citep{soleymani2026quasipolynomial,Fea26}) gave polynomial-time algorithms for computing fixed points of $\ell_p$-contractions for all even $p$ and for $p=\infty$, respectively. Moreover, \citet{FK26} gave a polynomial-time algorithm for the ARRIVAL problem, which is known to reduce to $\ell_1$-contraction~\citep{Has25}. These advances give hope for a general polynomial-time algorithm for all $\ell_p$-contractions. In this work, we give a polynomial-time algorithm for the case $p=1$, taking one more step towards this general goal. Our main theorem is the following.
 
 \begin{theorem}\label{thm:main}
-Let $1<p<\infty$, let $F:\X\to\X$ be $\ell_p$-non-expansive, and let $0<\eps\le1$. There is a deterministic algorithm that returns a point $x\in\X$ satisfying $\norm[p]{F(x)-x}\le\eps$. Writing
-\begin{equation*}
-  \Lambda\deq\lceil\log_2(2d/\eps)\rceil,\qquad \tau\deq\min\{1,p-1\}\,,
-\end{equation*}
-the number of evaluations of $F$, the number and sizes of linear programs, and the number of other arithmetic operations are each at most $(dp\Lambda/\tau)^{O(1/\tau)}$, with absolute constants in the exponent.
+Let $F:\X\to\X$ be $\ell_1$-non-expansive. For $0<\varepsilon\le 1$, there is a deterministic algorithm that returns a point $x\in\X$ satisfying $\norm{F(x)-x}\le\varepsilon$. It evaluates $F$ at $\poly(d,\log(1/\varepsilon))$ points, solves $\poly(d,\log(1/\varepsilon))$ linear programs with $\poly(d)$ variables and constraints, and performs $\poly(d,\log(1/\varepsilon))$ other arithmetic operations.
 \end{theorem}
 
-We count each evaluation of the map as one query. We use exact real arithmetic, including powers of positive numbers, square roots and logarithms, at unit cost. We solve linear programs exactly, with access to basic optimal dual solutions.
+We analyze the algorithm in a real-arithmetic model of computation. We charge unit cost for each scalar arithmetic operation, each evaluation of elementary functions, and each oracle call to evaluate $F$ at some point. We bound the number of evaluations of $F$, the number of LPs solved, the number of variables and constraints in each LP, and the number of arithmetic operations performed outside the LP solver. We assume that each LP solve returns an exact optimal solution.
 
-\paragraph{Notation and discounting.}
-We write $[d]\deq\{1,\ldots,d\}$ and $v[j]$ for the $j$-th coordinate of $v$. For a set $A$, $\Delta(A)$ denotes the set of finitely supported distributions on $A$, and $\supp P$ denotes the support of $P$. For an interval $C$, $|C|$ is its length, and $\dist(C,m)\deq\min_{v\in C}|v-m|$ for $m\in\R$. We write $\Delta_S\subseteq\R^S$ for the probability simplex.
+% For simplicity of exposition, we assume that we can perform real-arithmetic in unit cost and evaluate the map $F$ at unit cost. It is standard to extend our results to the case where $F$ is given in the input as an explicit arithmetic circuit, and count binary operations. See~\citep{daskalakis2011continuous,daskalakiscontinuous,fearnley2022complexity} for how this is usually formalized.
 
-A map is $\ell_p$-non-expansive if it is $1$-Lipschitz in $\ell_p$. To obtain a contraction, set $\gamma\deq\eps/(8d)$ and $\Ftil\deq(1-\gamma)F$. Then $\Ftil$ is $(1-\gamma)$-Lipschitz and has a unique fixed point. Every $x$ with $\norm[p]{\Ftil(x)-x}\le\eps/2$ satisfies
-\begin{equation*}
-  \norm[p]{F(x)-x}\le\norm[p]{\Ftil(x)-x}+\gamma\norm[p]{F(x)}
-  \le\eps/2+\gamma d^{1/p}\le 5\eps/8\,.
-\end{equation*}
-Henceforth we write $F$ for the discounted map, $x^\star$ for its fixed point, and $G(x)\deq F(x)-x$. We \emph{accept} a query $x$ if $\norm[p]{G(x)}\le\eps/2$, and \emph{reject} it otherwise.
+\paragraph{AI Usage.} In interactions with the authors, GPT Astra 6.2 first developed a quasi-polynomial-time algorithm for $\ell_1$-contractions and then improved the ideas to obtain a polynomial-time algorithm. The authors then interacted with GPT Astra and Claude Opus to check the proof, extract the key ideas, simplify the algorithm and analysis, and prepare the manuscript.
 
-\subsection{Locating the fixed point by multiplicative weights}\label{sec:outer}
+\section{Overview}\label{sec:prelim}
+% [TODO: use $v[j]$ for $j$-th index; reserve $i$ for the homotopy]
 
-[]
-
-Suppose that a subroutine either finds an approximate fixed point or returns $d$ intervals $I[1],\ldots,I[d]$ with the guarantee that $x^\star[j]\in I[j]$ for at least one $j$. We do not know \emph{which} coordinate this is. How can we use this information to find the fixed point?
-
-The idea is to maintain a weight $w_j$ on $[0,1]$ for every coordinate $j$. We view each $u\in[0,1]$ as a possible value of $x^\star[j]$, and reward $u$ if it belongs to $I[j]$. This is useful provided the intervals have small total weight under our current weights. For instance, if $\sum_j w_j(I[j])\le 3/4$, the fixed point receives a total reward of at least one, while the current weights receive a total reward of at most $3/4$ in expectation.
-
-Two observations will be important. First, since a single point has zero weight, we would like the same guarantee for every point in a small neighborhood of $x^\star$. Second, the argument only uses the \emph{sum} of the rewards at these points. In particular, several coordinates may contribute to this sum, and the rewards may take arbitrary nonnegative values.
-
-Formally, a \emph{weight} is a positive piecewise constant probability density on $[0,1]$ with finitely many pieces. We write $w_j(A)=\int_A w_j(u)\,du$. Let
-\begin{equation}\label{eq:nbhd}
- \rho\deq\frac{\gamma\eps}{1024d},\qquad
- \cN[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1],\qquad
- \cN\deq\prod_{j=1}^d \cN[j]\,.
+A map $F:\X\to\X$ is $L$-Lipschitz in $\ell_p$ if
+\begin{equation}
+  \norm[p]{F(x)-F(y)}\le L\,\norm[p]{x-y}\,,\qquad\forall x,y\in\X\,,
 \end{equation}
+where $\norm[p]{v}\deq\bigl(\sum_{j=1}^d\lvert v[j]\rvert^p\bigr)^{1/p}$ (and $\norm[\infty]{v}\deq\max_j\lvert v[j]\rvert$) is the $\ell_p$ norm. We say that $F$ is $\ell_p$-non-expansive (or non-expansive in $\ell_p$) if $F$ is $1$-Lipschitz in $\ell_p$, and that $F$ is an $\ell_p$-contraction (or contractive in $\ell_p$) if $F$ is $L$-Lipschitz in $\ell_p$ for some $L<1$. In the rest of this paper, all Lipschitz, non-expansive and contractive maps are with respect to the $\ell_1$ norm, and we write non-expansive for $\ell_1$-non-expansive.
 
-\begin{definition}[Localization oracle]\label[definition]{def:oracle}
-A localization oracle receives weights $w=(w_1,\ldots,w_d)$ and returns either an accepted point or piecewise constant functions $R_j:[0,1]\to\R_{\ge0}$ with finitely many pieces satisfying
-\begin{equation}\label{eq:reward}
- \sum_{j=1}^d R_j(y[j])\ge1\quad\forall y\in\cN,
- \qquad\qquad
- \sum_{j=1}^d \E_{u\sim w_j} R_j(u)\le\frac34\,.
-\end{equation}
-\end{definition}
+
+
+\paragraph{Notation.}
+We write $[d]\deq\{1,\ldots,d\}$ 
+% $\X\deq[0,1]^d$, 
+and $e_1,\ldots,e_d$ for the standard basis vectors in $\R^d$. For a vector $v\in\R^d$, $v[j]$ denotes its $j$-th coordinate. For a finite set $S$, $\Delta(S)$ denotes the set of distributions over $S$, and $\dirac_x$ denotes the point mass at $x$. For a finitely supported distribution $P$, we denote its support by $\supp P$. 
+
+
+
+\subsection{Locating the fixed point by exponential weights}\label{sec:ew-overview}
+
+In ..., a key idea is to run the continuous exponential weights algorithm for each coordinate $j\in[d]$, where each point $z_j\in[0,1]$ is viewed as an expert. The algorithm will maintain a weight function $w_j^t:[0,1]\to \R_+$ for each coordinate $j\in[d]$ and, ideally, we would like to reward each expert $z_j\in[0,1]$ by how close it  is to $x^\star[j]$. We would like that $w_j^t(z_j)$ is a belief of ``how likely it is that $z_j$ is close to $x^\star[j]$'' and we want this belief to become more accurate as $t$ increases. For specifying the rewards, [...] developed a subroutine that can either find an approximate fixed point, or obtain $d$ intervals $I[1],\ldots,I[d]$ of total length at most $W$, at least one of which contains the corresponding coordinate of $x^\star$ (even though the subroutine does not know \emph{which} one). The rewards are then chosen as...
+
+In this work, we adopt this algorithmic framework while allowing slightly more general reward returned by the subroutine.
 
 \begin{algorithm}[ht]
-\caption{\alg{MultiplicativeWeights}}\label{alg:outer}
-\Require{A $(1-\gamma)$-Lipschitz map $F$, tolerance $\eps$ and a localization oracle.}
-\begin{steps}
-\Step Set $w_j^1(u)\gets1$ for all $j\in[d]$ and $u\in[0,1]$, and $\eta\gets1/2$.
-\Step \textbf{For} $t=1,2,\ldots$ \textbf{do}
-\Step[1] Call the localization oracle with $w^t$. If it returns an accepted $x$, \Return $x$.
-\Step[1] Let $R_1^t,\ldots,R_d^t$ be the returned rewards.
-\Step[1] \textbf{For} $j\in[d]$ \textbf{do}
-\Step[2] $w_j^{t+1}\gets
- \displaystyle\frac{(1+\eta R_j^t)\,w_j^t}
- {1+\eta\,\E_{u\sim w_j^t}R_j^t(u)}$.\label{line:mw}
-\end{steps}
+\caption{\textsc{ExponentialWeightsTemplate}}\label{alg:outer-meta}
+\begin{algorithmic}[1]
+\Require $(1-\gamma)$-Lipschitz map $F:\X\to\X$, tolerance $\eps\in(0,1]$
+\State $w_j^1(z_j)\gets1$ for all $j\in[d]$ and $z_j\in[0,1]$ \Comment{uniform prior}
+% [use $z$ instead of $u$]
+\For{$t=1,2,\ldots$}
+  \State Compute rewards $(r_1^t,\cdots,r_d^t)\gets\textsc{Locate}(F,w^t)$
+  \For{$j\in[d]$}
+    \State $w_j^{t+1}(z_j)\propto e^{r_j^t(z_j)}\,w_j^t(z_j)$ for $z_j\in[0,1]$ \Comment{exponential weights update}
+  \EndFor
+\EndFor
+\end{algorithmic}
 \end{algorithm}
 
-We use the multiplicative weights method~\citep{AHK12} with the linear update in \cref{alg:outer}. To see why it works, consider the product density at any $y\in\cN$. The product of the reward multipliers in Line~\ref{line:mw} is at least $1+\eta\sum_j R_j^t(y[j])\ge1+\eta$, whereas the product of the normalizing constants is at most $e^{3\eta/4}$. Thus the weight of $\cN$ increases by a constant factor in every unsuccessful round. We give the short proof in \cref{sec:tools}.
+To make this intuition more precise, we note that, by the guarantee of exponential weights~\citep{AHK12}, we have 
+\begin{equation}\label{eq:regret}
+  [TODO: use the correct inequality]
+\end{equation}
+where $C^\star$ is the neighborhood of $x^\star$ defined by [TODO: change]
+\begin{equation}
+    \cN[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1],\qquad
+ \cN\deq\prod_{j=1}^d \cN[j]
+\end{equation}
+for a sufficiently small $\rho>0$. 
+The two sides of~\eqref{eq:regret} motivate the following two properties that we would like the output of subroutine $\textsc{Locate}(F,w^t)$ to have:
+\begin{itemize}
+  \item \emph{Some neighborhood $C^\star[j]$ is fully rewarded}: In every round, there exists a coordinate $j$ such that $C^\star[j]\subseteq I^t[j]$, so that
+  \begin{align}
+    [TODO: use the correct inequality]
+  \end{align}
+  \item \emph{Only a small part of the current weights $w^t$ is rewarded}: 
+  \begin{align}
+    [TODO: use the correct inequality]
+  \end{align}
+\end{itemize}
+Intuitively, at every step, the subroutine allows us to upweight the neighborhood of the fixed point $x^\star$ in at least one coordinate, without downweighting the neighborhoods in the other coordinates too much.
+By~\eqref{eq:regret}, within a total of $T=O(d\log(1/\rho))$ rounds, there must be a round $t$ in which the subroutine $\textsc{Locate}(F,w^t)$ fails to produce a box $I^t$ satisfying both conditions.
+
+In ..., we present ..., which either produces the desired rewards, or directly returns an approximate fixed point. Therefore, in the above framework, we can force \cref{alg:weighted} to return an approximate fixed point within $T=O(d\log(1/\rho))$ rounds. Details are presented in \cref{sec:outer}.
+
+
+
+
+
+
+
 
 \subsection{Proof sketch}\label{sec:roadmap}
 
@@ -152,33 +177,11 @@ The first term accounts for the points at which we cannot compare the two payoff
 \paragraph{Costs (\cref{sec:costs}).}
 The number of returned boxes is at most $2dn_{\rm c}+2$, where $n_{\rm c}=S\sum_j|\cC_j|$ is the number of coefficients of one guess. The cost of the first terms is therefore small once the ratio $N/K$ is a large polynomial in $d$, $S$ and $\log(1/\zeta)/r$. Since $\kappa$ is of order $1/(d^2N)$, the cost of the second terms is of order $d^2(N/K)/K^r$, which is small once $K^r$ is a large multiple of $d^2N/K$. All sizes are then at most $(dp\Lambda/\tau)^{O(1/\tau)}$.
 
-\paragraph{Organization.}
+\subsection{Roadmap} 
 \Cref{sec:tools} gives the multiplicative weights analysis, proves~\eqref{eq:minty-intro}, and states the version of ellipsoid against hope we use. \Cref{sec:oracle} constructs the localization oracle, using the inner method only through the boundary inequality~\eqref{eq:boundary-intro}. \Cref{sec:inner} gives the inner method. \Cref{sec:costs} sets the parameters and proves \cref{thm:main}. We defer the local approximation and the partitions to \cref{app:local,app:partitions}.
 
 \section{Preliminaries}\label{sec:tools}
 
-\subsection{Analysis of multiplicative weights}
-
-\begin{proposition}\label[proposition]{prop:outer}
-\Cref{alg:outer} returns an accepted point after at most
-\begin{equation*}
- \Tmw\deq\left\lfloor \frac{d\ln(1/\rho)}{\ln(3/2)-3/8}\right\rfloor+1
-       = O(d\Lambda)
-\end{equation*}
-calls of the localization oracle. Every $w_j^t$ is a weight. Its breakpoints belong to the union of the breakpoints of $R_j^1,\ldots,R_j^{t-1}$ and $\{0,1\}$.
-\end{proposition}
-\begin{proof}
-The assertion about the weights follows from Line~\ref{line:mw} of \cref{alg:outer}. Let $w^t(y)\deq\prod_j w_j^t(y[j])$ be the product density. In every round that returns rewards, for any $y\in\cN$ we have
-\begin{align*}
- \frac{w^{t+1}(y)}{w^t(y)}
- &=\frac{\prod_j (1+\eta R_j^t(y[j]))}
-         {\prod_j (1+\eta\,\E_{u\sim w_j^t}R_j^t(u))}
- \ \ge\ \frac{1+\eta\sum_jR_j^t(y[j])}
-               {\exp(\eta\sum_j\E_{u\sim w_j^t}R_j^t(u))}
- \ \ge\ \frac{3/2}{e^{3/8}}\,.
-\end{align*}
-The first inequality uses the nonnegativity of all the rewards. Integrating over $\cN$ and taking logarithms, the potential $\Upsilon^t\deq\sum_j\ln w_j^t(\cN[j])$ increases by at least $\ln(3/2)-3/8>0$. Since $|\cN[j]|\ge\rho$, we have $\Upsilon^1\ge d\ln\rho$ and always $\Upsilon^t\le0$. This proves the bound. Finally $\rho=\eps^2/(8192d^2)$, so $\ln(1/\rho)=O(\Lambda)$.
-\end{proof}
 
 \subsection{The duality map}
 
@@ -210,10 +213,6 @@ where $2d\rho\le\gamma A/2$ by~\eqref{eq:nbhd}.
 
 \subsection{Ellipsoid against hope}\label{sec:eah}
 
-We use the ellipsoid against hope method~\citep{PR08,JLB15,FP24} twice, with the same minimax formulation. The desired precision throughout the paper is
-\begin{equation}\label{eq:zeta}
-            \zeta\deq\frac{\mrg}{8d}\,.
-\end{equation}
 Consider a zero-sum game in which a primal player chooses a move $a$ from a set $\cA$ and a dual player chooses $b$ from a closed convex set $\cB\subseteq[-2,2]^n$ that contains a Euclidean ball of radius $1/2$. We call $\cB$ the \emph{hope set}. The dual player receives the utility $U(a,b)$, which is affine in $b$ for every $a\in\cA$, with a gradient of Euclidean norm at most $n$. The game is
 \begin{equation}\label{eq:eah-game}
  \inf_{\pi\in\Delta(\cA)}\ \max_{b\in\cB}\ \E_{a\sim\pi}U(a,b)\,.
