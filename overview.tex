@@ -196,77 +196,20 @@ We approximate the field locally by linear functions of few coefficients, and so
 [TODO: proof sketch of the outer ellipsoid against hope (\cref{sec:oracle}).]
 
 \subsection{Roadmap}
-\Cref{sec:inner} gives the inner method, which certifies one box. \Cref{sec:oracle} constructs the localization oracle, using the inner method only through the boundary inequality of \cref{def:cert}. \Cref{sec:costs} sets the parameters and proves \cref{thm:main}. We defer the local approximation and the partitions to \cref{app:local,app:partitions}.
+\Cref{sec:inner} gives the inner method, which certifies one box. \Cref{sec:oracle} constructs the localization oracle, using the inner method only through the boundary inequality of \cref{def:cert}. \Cref{sec:costs} sets the parameters and proves \cref{thm:main}. We defer the local approximation, the details of the inner method and the partitions to \cref{app:local,app:inner,app:partitions}.
 
 \section{The inner cutting-plane method}\label{sec:inner}
 
-In this section we fix a box $I=\prod_jI[j]$ with sides $I[j]=[a_j,b_j]\subseteq[0,1]$, where $a_j<b_j$ for every $j$. The outer method of \cref{sec:oracle} calls the inner method on such boxes. 
+In this section we fix a box $I=\prod_jI[j]$ with sides $I[j]=[a_j,b_j]\subseteq[0,1]$, where $a_j<b_j$ for every $j$. The outer method of \cref{sec:oracle} calls the inner method on such boxes.
 
-[In this section, we study how to compute an approximation and compute the distribution of the minmax game, blah blah blah. However, we need to consider the case that a point in an approximate fixed point does not belong to the box. ]
-We say that a point $y\in\X$ \emph{misses} $I$ if $y[j]\notin I[j]$ for every $j\in[d]$. [More specifically, we decompose the G into G-parallel and G-perpendicular. [take the outward part here] Blah blah blah. And to solve this question, we then apply the following approximation: linear decomposition, inner product decomposition of the field v as follows.]
-
-
-\paragraph{Linear approximation of the field $V$.}
-The functions $(v\mapsto V(u-v))_{u\in[0,1]}$ do not form a linear family. However, when $I[j]$ does not contain $y[j]$, the function $v\mapsto V(y[j]-v)$ can be well approximated by a low-dimensional linear function. The following lemma provides such an approximation. Its proof is in \cref{app:local}.
-
-\begin{lemma}[Local approximation]\label{lem:common}
-Let $C=[a,b]\subseteq[0,1]$ with $a<b$, and let $S=O(...)$ as in (ref to an eq in appendix).
-% \begin{equation}\label{eq:S}
-%   S\deq2\lceil8p\rceil\,\Bigl\lceil\frac1\tau\log_2\frac{8p}\zeta\Bigr\rceil\Bigl(\Bigl\lceil\log_2\frac8\zeta\Bigr\rceil+1\Bigr)+4\,.
-% \end{equation}
-There are maps $\Psi_C:C\to\Delta_S$ and $\Phi_C:[0,1]\to[-2,2]^S$ with the following properties.
-\begin{enumerate}[label=(\roman*)]
-  \item $|\langle\Phi_C(u),\Psi_C(v)\rangle-V(u-v)|\le\zeta$ for all $u\in[0,1]\setminus C$ and $v\in C$.
-  \item If $u>b$, every entry of $\Phi_C(u)$ is at least $\frac12(u-b)^r$. If $u<a$, every entry of $\Phi_C(u)$ is at most $-\frac12(a-u)^r$. If $a\leq u\leq b$, $\Phi_C(u)=0$.
-  \item For every $\psi\in\R^S$ with $\langle\psi,\Psi_C(a)\rangle>0>\langle\psi,\Psi_C(b)\rangle$, a point $v\in C$ with $\langle\psi,\Psi_C(v)\rangle=0$ can be computed with $O(S\tau^{-1}\log(4p/\zeta))$ arithmetic operations.
-\end{enumerate}
-For given $u,v$, both vectors $\Psi_C(v)$ and $\Phi_C(u)$ can be computed with $O(S)$ arithmetic operations.
-\end{lemma}
-
-Put $\psi_j=\Phi_{I[j]}(y[j])$. When $y[j]\notin I[j]$, \cref{lem:common}(i) gives $|\langle\psi_j,\Psi_{I[j]}(v)\rangle-V(y[j]-v)|\le\zeta$ for all $v\in I[j]$. As $|G(x)[j]|\le1$, we can bound
-\begin{equation*}
-  ...\geq -d\zeta+\sum_jG(x)[j]\,\langle\psi_j,\Psi_{I[j]}(x[j])\rangle\,,
-\end{equation*}
-which is linear in $\psi=(\psi_j)_j\in([-2,2]^S)^d$. Therefore, to study the field of $x\mapsto V(y-x)$ for $y$ that misses $I$, we only need to study the fields in the class $\{\widehat{V}_{I}(x;\psi)\deq ...: \psi\in ...\}$. [do not introduce the notation of guesses here or etc]
-
-\paragraph{The minimax game and EAH} [TODO: fill in]
-
-
-\paragraph{Output: approximate fixed point or witness}
-The inner method either finds an accepted query in $I$, or returns coefficients $c^I$ as in the following definition. A box $I$ together with such coefficients will be called a \emph{certified box}.
-\begin{definition}[Boundary inequality]\label[definition]{def:cert}
-For each axis $j$ the coefficients $c^I_{jv}$ vanish except possibly at $a_j,b_j$, and satisfy
-\begin{equation}\label{eq:signs}
- c^I_{ja_j}\le0\le c^I_{jb_j},\qquad
- \sum_v |c^I_{jv}|\le1,\qquad c^I_{j0}=c^I_{j1}=0\,.
+We study how to solve the minimax problem~\eqref{eq:ideal} approximately when the queries are restricted to $I$, that is, 
+\begin{equation}\label{eq:ideal-I}
+  \inf_{\lambda\in\Delta(I)}\ \max_{y\in\X}\
+  \E_{x\sim\lambda}\langle G(x),V(y-x)\rangle\,.
 \end{equation}
-Moreover,
-\begin{equation}\label{eq:boundary}
- \sum_{j,v}c^I_{jv}\,V(y[j]-v)\ge \frac34\mrg\qquad\text{for every $y\in\cN$ missing $I$}\,.
-\end{equation}
-\end{definition}
-The left-hand side of~\eqref{eq:boundary} is a combination of the values of the field of $y$ at the $2d$ endpoints of $I$, with coefficients of known signs. Our starting point is the Minty inequality of \cref{lem:minty}: every rejected query $x$ satisfies $\langle G(x),V(y-x)\rangle\ge\mrg$ for every $y\in\cN$. We average this inequality over a distribution of queries in $I$, chosen so that the terms that do not come from the boundary of $I$ contribute little. Three ideas guide the construction.
+If the dual player chooses a point $y\in I$, the query $x=y$ is a good-enough response, since $V(0)=0$. However, we need to consider the case that the fixed point does not belong to the box, and then we cannot query at $y$. We say that a point $y\in\X$ \emph{misses} $I$ if $y[j]\notin I[j]$ for every $j\in[d]$. Note that $y$ does not miss $I$ will receive rewards under $r_j(y)=\indicator(y[j]\in I[j])$, so here we only consider points $y$ that miss $I$.
 
-
-\paragraph{Answering a guess by cases.}
-Given a guess $\psi$, we choose each coordinate of a query $x\in I$ by distinguishing three cases. If $Q_j(a_j)\le0$, we take $x[j]=a_j$. Otherwise, if $Q_j(b_j)\ge0$, we take $x[j]=b_j$. Otherwise $Q_j(a_j)>0>Q_j(b_j)$, and we take for $x[j]$ a zero of $Q_j$, computed by \cref{lem:common}(iv). In the third case the $j$-th term $G(x)[j]\,Q_j(x[j])$ vanishes. In the first case it is nonpositive unless $G(x)[j]<0$, that is, unless $F$ pushes $x$ out of $I$ through the face $\{x[j]=a_j\}$. In the second case it is nonpositive unless $G(x)[j]>0$, that is, unless $F$ pushes $x$ out of $I$ through the face $\{x[j]=b_j\}$. Thus a single query makes the payoff nonpositive, except for the components of $G(x)$ that point out of $I$ through a face containing $x$. We cannot control these components, since we choose $x$ before we see $G(x)$. This is unavoidable. If $F$ pushes $x$ out through the face $\{x[j]=a_j\}$ and $y[j]<a_j$, then $G(x)[j]\,V(y[j]-x[j])>0$, as in the Minty inequality.
-
-\paragraph{The outward part.}
-We therefore split $G(x)=G_I^\perp(x)+G_I^\parallel(x)$, where the \emph{outward part} $G_I^\perp(x)$ keeps exactly the components just described and sets the others to zero. The inner game charges the dual player only through $G_I^\parallel$, and the query above is a good-enough response. Ellipsoid against hope then finds a distribution $\lambda_I$ of rejected queries in $I$ such that
-\begin{equation*}
-  \E_{x\sim\lambda_I}\sum_jG_I^\parallel(x)[j]\,\langle\psi_j,\Psi_{I[j]}(x[j])\rangle\le\zeta\qquad\text{for every guess $\psi$}\,,
-\end{equation*}
-unless it finds an accepted query. We test this at the guess $\psi_j=\Phi_{I[j]}(y[j])$ of a point $y\in\cN$ missing $I$, and compare with the Minty inequality. The outward parts must carry almost all of the payoff:
-\begin{equation*}
-  \E_{x\sim\lambda_I}\langle G_I^\perp(x),V(y-x)\rangle\ge\mrg-(d+1)\zeta\ge\tfrac34\mrg\,.
-\end{equation*}
-Since $G_I^\perp(x)[j]$ vanishes unless $x[j]$ is an endpoint of $I[j]$, the left-hand side is a combination of the values of the field of $y$ at the endpoints of $I$. Its coefficients $c^I_{jv}=\E_{x\sim\lambda_I}[G_I^\perp(x)[j]\,\indicator\{x[j]=v\}]$ are nonpositive at the left endpoints and nonnegative at the right endpoints, and they satisfy the boundary inequality. In words, on average $F$ pushes the queries out of $I$ towards $y$.
-
-We now pin down the details.
-
-\subsection{The game and the good-enough response}
-
-For $x\in I$, let
+More specifically, let $y$ miss $I$, and consider the query $x\in I$ nearest to $y$, that is, $x[j]=a_j$ if $y[j]<a_j$ and $x[j]=b_j$ if $y[j]>b_j$. The $j$-th term $G(x)[j]\,V(y[j]-x[j])<0$ iff $\sgn(...)=\sgn(...)$. We therefore decompose $G(x)=G_I^\perp(x)+G_I^\parallel(x)$, where
 \begin{equation}\label{eq:split}
  G_I^\perp(x)[j]\deq
  \begin{cases}
@@ -275,75 +218,90 @@ For $x\in I$, let
    0 & a_j<x[j]<b_j,
  \end{cases}
  \qquad
- G_I^\parallel(x)\deq G(x)-G_I^\perp(x).
+ G_I^\parallel(x)\deq G(x)-G_I^\perp(x)\,.
 \end{equation}
-Thus $G_I^\parallel(x)[j]\ge0$ on the left face and $G_I^\parallel(x)[j]\le0$ on the right face. We use the features of \cref{lem:common} on the sides $I[j]$. Put
+Thus $G_I^\parallel(x)[j]\ge0$ on the face $\{x[j]=a_j\}$ and $G_I^\parallel(x)[j]\le0$ on the face $\{x[j]=b_j\}$. We first solve the following minimax problem: [todo: avoid "outward" "inward"]
+\begin{equation}\label{eq:inner-ideal}
+  \inf_{\lambda\in\Delta(I)}\ \sup_{y\in\X\text{ missing }I}\ \E_{x\sim\lambda}\langle G_I^\parallel(x),V(y-x)\rangle\,,
+\end{equation}
+and then show that the outward part carries the Minty margin. To solve~\eqref{eq:inner-ideal}, we apply the following linear approximation of the field $V$.
+
+\paragraph{Linear approximation of the field $V$.}
+The functions $v\mapsto V(u-v)$, for $u\in[0,1]$, do not lie in a low-dimensional linear space. However, when $I[j]$ does not contain $y[j]$, the function $v\mapsto V(y[j]-v)$ is well approximated on $I[j]$ by a function from a fixed low-dimensional linear space. The following lemma provides such an approximation. Its proof is in \cref{app:local}.
+
+\begin{lemma}[Local approximation]\label{lem:common}
+Let $C=[a,b]\subseteq[0,1]$ with $a<b$, and let $S=O(p\tau^{-1}\log^2(p/\zeta))$ be as in~\eqref{eq:S}. There are maps $\Psi_C:C\to\Delta_S$ and $\Phi_C:[0,1]\to[-2,2]^S$ with the following properties.
+\begin{enumerate}[label=(\roman*)]
+  \item $|\langle\Phi_C(u),\Psi_C(v)\rangle-V(u-v)|\le\zeta$ for all $u\in[0,1]\setminus C$ and $v\in C$.
+  \item If $u>b$, every entry of $\Phi_C(u)$ is at least $\frac12(u-b)^r$. If $u<a$, every entry of $\Phi_C(u)$ is at most $-\frac12(a-u)^r$. If $a\leq u\leq b$, $\Phi_C(u)=0$.
+  \item For every $\psi\in\R^S$ with $\langle\psi,\Psi_C(a)\rangle>0>\langle\psi,\Psi_C(b)\rangle$, a point $v\in C$ with $\langle\psi,\Psi_C(v)\rangle=0$ can be computed with $O(S\tau^{-1}\log(4p/\zeta))$ arithmetic operations.
+\end{enumerate}
+For given $u,v$, both vectors $\Psi_C(v)$ and $\Phi_C(u)$ can be computed with $O(S)$ arithmetic operations.
+\end{lemma}
+
+For $x\in I$ and $\psi=(\psi_j)_j$ in the box
 \begin{equation*}
-  n_{\rm f}\deq dS,\qquad \cB\deq\bigl([-2,2]^S\bigr)^d\subseteq\R^{n_{\rm f}}\,.
+  \cB\deq\bigl([-2,2]^S\bigr)^d\subseteq\R^{n_{\rm f}},\qquad n_{\rm f}\deq dS\,,
 \end{equation*}
-The primal move is a query $x\in I$, and the dual player chooses $\psi=(\psi_j)_j\in\cB$ and receives the utility
-\begin{equation}\label{eq:inner-utility}
-   U(x,\psi)\deq\sum_{j=1}^d G_I^\parallel(x)[j]\,\langle\psi_j,\Psi_{I[j]}(x[j])\rangle\,.
+define the field
+\begin{equation}\label{eq:Vhat}
+  \widehat V_I(x;\psi)\deq\bigl(\langle\psi_j,\Psi_{I[j]}(x[j])\rangle\bigr)_{j\in[d]}\,.
 \end{equation}
-The inner game is
+Let $y$ miss $I$, and put $\Psi_I(y)=(\Phi_{I[j]}(y[j]))_{j\in[d]}$. Since $y[j]\notin I[j]$, \cref{lem:common}(i) gives $|\langle \Psi_I(y),\Psi_{I[j]}(v)\rangle-V(y[j]-v)|\le\zeta$ for all $v\in I[j]$, i.e.,
+\begin{equation}\label{eq:inner-approx}
+  \norm[1]{V(y-x)-\widehat V_I(x;\Psi_I(y))}\le d\zeta\qquad\text{for all $x\in I$}\,.
+\end{equation}
+Therefore, to study the field $x\mapsto V(y-x)$ for $y$ that misses $I$, we only need to study the fields in the class $\{\widehat V_I(\cdot\,;\psi):\psi\in\cB\}$, which is parametrized by a box of dimension $n_{\rm f}$.
+
+\paragraph{The minimax game and ellipsoid against hope.}
+Replacing the field of $y$ in~\eqref{eq:inner-ideal} by $\widehat V_I(\cdot\,;\psi)$, we obtain the inner game
 \begin{equation}\label{eq:inner-game}
    \inf_{\lambda_I\in\Delta(I)}\ \max_{\psi\in\cB}\
-    \E_{x\sim\lambda_I}U(x,\psi)\,.
+    \E_{x\sim\lambda_I}U(x,\psi)\,,
 \end{equation}
-This is a game of the form~\eqref{eq:eah-game} with $n=n_{\rm f}$ and the hope set $\cB$. The gradient of~\eqref{eq:inner-utility} has Euclidean norm at most $\sqrt d$, since $|G_I^\parallel(x)[j]|\le1$ and $\Psi_{I[j]}(x[j])\in\Delta_S$.
-
-\begin{algorithm}[ht]
-\caption{Good-enough response for the inner game~\eqref{eq:inner-game}}\label{alg:inner-ger}
-\Require{A box $I=\prod_j[a_j,b_j]$ and a guess $\psi\in\cB$.}
-\begin{steps}
-\Step \textbf{For} $j\in[d]$ \textbf{do}
-\Step[1] \textbf{If} $\langle\psi_j,\Psi_{I[j]}(a_j)\rangle\le0$, set $x[j]\gets a_j$.
-\Step[1] \textbf{Else if} $\langle\psi_j,\Psi_{I[j]}(b_j)\rangle\ge0$, set $x[j]\gets b_j$.
-\Step[1] \textbf{Else} compute $x[j]\in I[j]$ with $\langle\psi_j,\Psi_{I[j]}(x[j])\rangle=0$ by \cref{lem:common}(iv).
-\Step Query $F(x)$. If $\norm[p]{G(x)}\le\eps/2$, \Return $x$ as an accepted point.
-\Step \Return the move $x$ with the utility $U(x,\cdot)$ in~\eqref{eq:inner-utility}.
-\end{steps}
-\end{algorithm}
-
-\begin{lemma}[Inner good-enough response]\label{lem:inner-ger}
-\Cref{alg:inner-ger} makes one query to $F$ and either accepts or returns a move of utility at most zero. The other arithmetic operations cost $O(dS\tau^{-1}\log(4p/\zeta))$.
-\end{lemma}
-\begin{proof}
-In the first two branches the signs in~\eqref{eq:split} make the $j$-th summand of~\eqref{eq:inner-utility} nonpositive. In the last branch the $j$-th summand vanishes. The cost follows from \cref{lem:common}(iv).
-\end{proof}
-
-\subsection{The boundary inequality}
-
-\begin{lemma}[Inner method]\label{lem:inner}
-For any box $I$ as above, the inner method returns an accepted point or coefficients $c^I$ satisfying \cref{def:cert}. It makes at most $\NE(n_{\rm f})$ queries to $F$.
-\end{lemma}
-\begin{proof}
-Apply \cref{thm:eah} to~\eqref{eq:inner-game} with the response in \cref{alg:inner-ger}. Unless we have accepted, we obtain a distribution $\lambda_I$ over rejected queries for which
+with the utility
+\begin{equation}\label{eq:inner-utility}
+   U(x,\psi)\deq\langle G_I^\parallel(x),\widehat V_I(x;\psi)\rangle=\sum_{j=1}^d G_I^\parallel(x)[j]\,\langle\psi_j,\Psi_{I[j]}(x[j])\rangle\,.
+\end{equation}
+To apply ellipsoid against hope, we need a good-enough response: given $\psi\in\cB$, a query $x\in I$ with $U(x,\psi)\le0$. We choose each coordinate of $x$ by distinguishing three cases: [TODO: avoid $Q$!!]
+\begin{equation*}
+  x[j]=
+  \begin{cases}
+    a_j & \text{if } Q_j(a_j)\le0\,,\\
+    b_j & \text{if } Q_j(a_j)>0 \text{ and } Q_j(b_j)\ge0\,,\\
+    \text{a zero of } Q_j \text{ in } I[j] & \text{if } Q_j(a_j)>0>Q_j(b_j)\,.
+  \end{cases}
+\end{equation*}
+In the third case \cref{lem:common}(iii) computes the zero. In the first case $G_I^\parallel(x)[j]=\max\{G(x)[j],0\}\ge0$, so the $j$-th term of~\eqref{eq:inner-utility} is nonpositive. The second case is symmetric, and in the third case the $j$-th term vanishes. Hence $U(x,\psi)\le0$, whatever $G(x)$ is. After choosing $x$, we query $F(x)$ and stop if $x$ is accepted. By \cref{thm:eah}, the inner method either finds an accepted query, or computes a distribution $\lambda_I$ on at most $n_{\rm f}+2$ rejected queries in $I$ such that
 \begin{equation}\label{eq:inner-guarantee}
  \max_{\psi\in\cB}\E_{x\sim\lambda_I}U(x,\psi)\le\zeta\,.
 \end{equation}
-For each endpoint $v$ of $I[j]$, return
+It makes at most $\NE(n_{\rm f})$ queries to $F$. [TODO: replace all $\NE(n)$ by something like $O(n^a\log^b(n/...))$]
+
+\paragraph{Output: approximate fixed point or witness.}
+For output, we read a witness vector $c$ from the distribution $\lambda_I$. For each endpoint $v$ of $I[j]$, let
 \begin{equation}\label{eq:ci}
  c^I_{jv}\deq
-   \E_{x\sim\lambda_I}\bigl[G_I^\perp(x)[j]\,\indicator\{x[j]=v\}\bigr],
+   \E_{x\sim\lambda_I}\bigl[G_I^\perp(x)[j]\,\indicator\{x[j]=v\}\bigr].
 \end{equation}
-and put all other coefficients equal to zero. Their signs follow from~\eqref{eq:split}. Moreover, $\sum_v|c^I_{jv}|\le\E_{x\sim\lambda_I}|G_I^\perp(x)[j]|\le1$. At $0$ and $1$ the outward component is zero because $F$ is cube-valued. Hence~\eqref{eq:signs} holds.
-
-Fix any $y\in\cN$ missing $I$. By \cref{lem:common}(i), the choice $\psi_j=\Phi_{I[j]}(y[j])$ is feasible and satisfies $|\langle\psi_j,\Psi_{I[j]}(v)\rangle-V(y[j]-v)|\le\zeta$ for all $v\in I[j]$, since $y[j]\notin I[j]$. Using this choice in~\eqref{eq:inner-guarantee} gives
+Since $G_I^\perp(x)[j]$ vanishes unless $x[j]$ is an endpoint of $I[j]$, we have $\sum_{j,v}c^I_{jv}V(y[j]-v)=\E_{x\sim\lambda_I}\langle G_I^\perp(x),V(y-x)\rangle$. Now let $y\in\cN$ miss $I$. Testing~\eqref{eq:inner-guarantee} at $\psi=\Phi_{I}(y[j])$ and using~\eqref{eq:inner-approx}, we find $\E_{x\sim\lambda_I}\langle G_I^\parallel(x),V(y-x)\rangle\le(d+1)\zeta$. On the other hand, every query in the support of $\lambda_I$ is rejected, so the Minty inequality (\cref{lem:minty}) gives $\E_{x\sim\lambda_I}\langle G(x),V(y-x)\rangle\ge\mrg$. Subtracting, the outward part carries almost all of the margin:
 \begin{equation*}
- \E_{x\sim\lambda_I}\langle G_I^\parallel(x),V(y-x)\rangle
- \le (d+1)\zeta\,.
+ \sum_{j,v}c^I_{jv}\,V(y[j]-v)=\E_{x\sim\lambda_I}\langle G_I^\perp(x),V(y-x)\rangle\ge\mrg-(d+1)\zeta\ge\frac34\mrg\,.
 \end{equation*}
-Finally, the definition of the coefficients and \cref{lem:minty} yield
-\begin{align*}
- \sum_{j,v}c^I_{jv}\,V(y[j]-v)
-   &=\E_{x\sim\lambda_I}\langle G_I^\perp(x),V(y-x)\rangle\\
-   &=\E_{x\sim\lambda_I}\langle G(x),V(y-x)\rangle
-      -\E_{x\sim\lambda_I}\langle G_I^\parallel(x),V(y-x)\rangle\\
-   &\ge \mrg-(d+1)\zeta\ge\frac34\mrg\,.
-\end{align*}
-This proves~\eqref{eq:boundary}. The query bound follows from \cref{thm:eah,lem:inner-ger}.
-\end{proof}
+In words, on average $F$ pushes the queries out of $I$ towards $y$. We summarize this in the following lemma, which we prove in \cref{app:inner}.
+
+\begin{lemma}[Inner method]\label{lem:inner}
+For any box $I$ as above, the inner method returns an accepted point or coefficients $c^I$ satisfying 
+\begin{equation}\label{eq:signs}
+ c^I_{ja_j}\le0\le c^I_{jb_j},\qquad
+ \sum_v |c^I_{jv}|\le1,\qquad c^I_{j0}=c^I_{j1}=0\,,
+\end{equation}
+and
+\begin{equation}\label{eq:boundary}
+ \sum_{j,v}c^I_{jv}\,V(y[j]-v)\ge \frac34\mrg\qquad\text{for every $y\in\cN$ missing $I$}\,.
+\end{equation}
+It makes at most $\NE(n_{\rm f})$ queries to $F$.
+\end{lemma}
 
 \section{The outer cutting-plane method}\label{sec:oracle}
 
@@ -362,7 +320,7 @@ Ellipsoid against hope returns at most $n+2$ boxes, where $n$ is the dimension o
 \begin{equation*}
   w_j(C)\le\frac1K,\qquad |C|^r\le\zeta+\frac{\dist(C,m_j)^r}{K^r}\,,
 \end{equation*}
-for an integer $K$ much smaller than $N$. The $K$-quantiles of $w_j$ ensure the first condition, and a geometric mesh around $m_j$ ensures the second. So each axis has $O(K(1+\ln(1/\zeta)/r))$ coarse intervals, independently of $N$. A guess consists of one vector $\vartheta_{j,C}\in[-2,2]^S$ for each coarse interval $C$ of each axis $j$. Its value at a cell endpoint $v$ of axis $j$ is $\langle\vartheta_{j,C_{jv}},\Psi_{C_{jv}}(v)\rangle$, where $C_{jv}$ is a fixed coarse interval containing $v$ and $\Psi_C$ is the feature map of \cref{lem:common}. The guess representing $y$ is $\vartheta_{j,C}=\Phi_C(y[j])$. By \cref{lem:common}(i), its value at $v$ is within $\zeta$ of $V(y[j]-v)$ unless $y[j]\in C_{jv}$. In that case the value is zero by \cref{lem:common}(iii), and the error is $|y[j]-v|^r\le|C_{jv}|^r\le\zeta+\beta\alpha_{jv}$, where $\alpha_{jv}=\frac12\dist(C_{jv},m_j)^r$ and $\beta=2/K^r$. Lightness makes this case rare: it has probability at most $1/K$ under $w_j$. Shortness makes the excess error $\beta\alpha_{jv}$ proportional to $\alpha_{jv}$, the scale at which the guesses will be bounded away from zero.
+for an integer $K$ much smaller than $N$. The $K$-quantiles of $w_j$ ensure the first condition, and a geometric mesh around $m_j$ ensures the second. So each axis has $O(K(1+\ln(1/\zeta)/r))$ coarse intervals, independently of $N$. A guess consists of one vector $\vartheta_{j,C}\in[-2,2]^S$ for each coarse interval $C$ of each axis $j$. Its value at a cell endpoint $v$ of axis $j$ is $\langle\vartheta_{j,C_{jv}},\Psi_{C_{jv}}(v)\rangle$, where $C_{jv}$ is a fixed coarse interval containing $v$ and $\Psi_C$ is the feature map of \cref{lem:common}. The guess representing $y$ is $\vartheta_{j,C}=\Phi_C(y[j])$. By \cref{lem:common}(i), its value at $v$ is within $\zeta$ of $V(y[j]-v)$ unless $y[j]\in C_{jv}$. In that case the value is zero by \cref{lem:common}(ii), and the error is $|y[j]-v|^r\le|C_{jv}|^r\le\zeta+\beta\alpha_{jv}$, where $\alpha_{jv}=\frac12\dist(C_{jv},m_j)^r$ and $\beta=2/K^r$. Lightness makes this case rare: it has probability at most $1/K$ under $w_j$. Shortness makes the excess error $\beta\alpha_{jv}$ proportional to $\alpha_{jv}$, the scale at which the guesses will be bounded away from zero.
 
 \paragraph{Hypotheses.}
 To absorb the excess errors, we want more than a nonpositive combination on the chosen box. For a small margin $\kappa>0$, we ask for a combination of guessed values of at most $-\kappa D_I$, where $D_I=\sum_{j,v}|c^I_{jv}|\alpha_{jv}$. This requires guessed values of magnitude at least $\kappa\alpha_{jv}$ at the endpoints. However, a guess could vanish. Here the median helps. Every $y$ satisfies one of the $2d$ hypotheses $\ell=(i,\sigma)\in[d]\times\{-1,+1\}$ that $y[i]$ lies on the side $\sigma$ of $m_i$. We can afford to restrict attention to a single hypothesis, since rewarding the other half of axis $i$ costs $\frac12$. Under $\ell$, consider a coarse interval $C$ of axis $i$ lying strictly on the other side of $m_i$. Then $y[i]\notin C$ and $\dist(y[i],C)\ge\dist(C,m_i)$, so by \cref{lem:common}(ii) every entry of $\Phi_C(y[i])$ has the sign $\sigma$ and magnitude at least $\frac12\dist(C,m_i)^r$. These constraints define a box $P_\ell$ of guesses that contains the representations of all $y$ satisfying $\ell$. The dual player chooses a \emph{profile} $\varphi=(\varphi^\ell)_\ell$, with one guess $\varphi^\ell\in P_\ell$ for each hypothesis. Since the features $\Psi_C(v)$ lie in the simplex, at every cell endpoint $v$ of axis $j$ one of the two guesses $\varphi^{(j,\pm1)}$ has a value of magnitude at least $\alpha_{jv}$.
@@ -416,7 +374,7 @@ A vector $\vartheta\in\R^{n_{\rm c}}$ consists of a block $\vartheta_{j,C}\in\R^
 Write $\vartheta_j$ for the blocks of axis $j$. For $(j,v)\in\cT$, let $\bPsi_j(v)$ be the vector that equals $\Psi_{C_{jv}}(v)$ on the block of $C_{jv}$ and vanishes on the other blocks of axis $j$. Thus $\langle\vartheta_j,\bPsi_j(v)\rangle=\langle\vartheta_{j,C_{jv}},\Psi_{C_{jv}}(v)\rangle$ is the value of the guess $\vartheta$ at $v$. Let $\bPhi_j(u)\deq(\Phi_C(u))_{C\in\cC_j}$ and $\bPhi(y)\deq(\bPhi_j(y[j]))_{j\in[d]}\in\Pi$.
 
 \paragraph{The approximation error.}
-If $y[j]\notin C_{jv}$, \cref{lem:common}(i) applies. If $y[j]\in C_{jv}$, the value of $\bPhi(y)$ at $v$ vanishes by \cref{lem:common}(iii), and $|V(y[j]-v)|\le|C_{jv}|^r\le\zeta+\beta\alpha_{jv}$ by~\eqref{eq:coarse}. Thus
+If $y[j]\notin C_{jv}$, \cref{lem:common}(i) applies. If $y[j]\in C_{jv}$, the value of $\bPhi(y)$ at $v$ vanishes by \cref{lem:common}(ii), and $|V(y[j]-v)|\le|C_{jv}|^r\le\zeta+\beta\alpha_{jv}$ by~\eqref{eq:coarse}. Thus
 \begin{equation}\label{eq:readout-error}
   \bigl|\langle\bPhi_j(y[j]),\bPsi_j(v)\rangle-V(y[j]-v)\bigr|
     \le\zeta+e_{jv}(y[j]),\qquad
@@ -681,7 +639,11 @@ Since $\log(1/\zeta)=O(p\Lambda)$, we have $S=O(p^3\Lambda^2/\tau)$ by~\eqref{eq
 
 \section{The local approximation}\label[appendix]{app:local}
 
-We prove \cref{lem:common}. We use two scalar facts. First,
+We prove \cref{lem:common} with
+\begin{equation}\label{eq:S}
+  S\deq2\lceil8p\rceil\,\Bigl\lceil\frac1\tau\log_2\frac{8p}\zeta\Bigr\rceil\Bigl(\Bigl\lceil\log_2\frac8\zeta\Bigr\rceil+1\Bigr)+4\,.
+\end{equation}
+We use two scalar facts. First,
 \begin{equation}\label{eq:binom}
   \Bigl|\binom rk\Bigr|\le p^k\qquad(k\ge0)\,,
 \end{equation}
@@ -715,11 +677,54 @@ By~\eqref{eq:binom} and $|V(u-c)|\le1$, the difference is at most $\sum_{i>n_\ze
 
 \emph{End pieces.} Let $P=[a,a+h]$ with $h=2^{-k_0}\delta\le(\zeta/(8p))^{1/\tau}$. For $v\in P$ let $\theta\deq(v-a)/h$, let the block of $\Psi^\circ_C(v)$ be $(1-\theta,\theta)$, and let the block of $\Phi_C(u)$ be $(V(u-a),V(u-a-h))$. The numbers $u-a$, $u-a-h$ and $u-v$ lie in $[-1,1]$ and have the same sign, so by~\eqref{eq:modulus} both entries are within $ph^\tau\le\zeta/8$ of $V(u-v)$, and so is their convex combination. The piece $[b-h,b]$ is symmetric.
 
-\emph{Properties of $\Phi_C$.} Let $u>b$. The entries of the end blocks are values $V(u-z)$ with $z\in C$, hence at least $(u-b)^r$. The entries of an inner block are at least $\frac34(u-c)^r\ge\frac12(u-b)^r$. The case $u<a$ is symmetric. All entries have absolute value at most $\frac54\le2$. This proves~(ii) and~(iii).
+\emph{Properties of $\Phi_C$.} Let $u>b$. The entries of the end blocks are values $V(u-z)$ with $z\in C$, hence at least $(u-b)^r$. The entries of an inner block are at least $\frac34(u-c)^r\ge\frac12(u-b)^r$. The case $u<a$ is symmetric. All entries have absolute value at most $\frac54\le2$. Since $\Phi_C(u)=0$ for $u\in C$, this proves~(ii).
 
 \emph{Interpolation.} Let $k_1\deq\lceil(b-a)(4p/\zeta)^{1/\tau}\rceil$, $g\deq(b-a)/k_1\le(\zeta/(4p))^{1/\tau}$ and $z_k\deq a+kg$ for $0\le k\le k_1$. For $v=z_k+\theta g$ with $\theta\in[0,1]$, put $\Psi_C(v)\deq(1-\theta)\Psi^\circ_C(z_k)+\theta\,\Psi^\circ_C(z_{k+1})$. This is a continuous map into $\Delta_S$ that is affine on each $[z_k,z_{k+1}]$. For $u\notin C$, the inner product $\langle\Phi_C(u),\Psi_C(v)\rangle$ is a convex combination of two numbers within $\zeta/8$ of $V(u-z_k)$ and $V(u-z_{k+1})$, which are within $pg^\tau\le\zeta/4$ of $V(u-v)$ by~\eqref{eq:modulus}. This proves~(i).
 
-For~(iv), let $f(v)\deq\langle\psi,\Psi_C(v)\rangle$, so that $f(z_0)>0>f(z_{k_1})$. Bisection over the indices finds $k$ with $f(z_k)>0\ge f(z_{k+1})$ after $O(\log(k_1+1))=O(\tau^{-1}\log(4p/\zeta))$ evaluations of $f$, and the zero of the affine function $f$ on $[z_k,z_{k+1}]$ is the required point. Each block of $\Phi_C(u)$ and of $\Psi^\circ_C(v)$ costs $O(n_\zeta)$ operations, with the binomial coefficients computed by their recurrence. Hence $\Phi_C(u)$, $\Psi_C(v)$ and every evaluation of $f$ cost $O(S)$ operations.
+For~(iii), let $f(v)\deq\langle\psi,\Psi_C(v)\rangle$, so that $f(z_0)>0>f(z_{k_1})$. Bisection over the indices finds $k$ with $f(z_k)>0\ge f(z_{k+1})$ after $O(\log(k_1+1))=O(\tau^{-1}\log(4p/\zeta))$ evaluations of $f$, and the zero of the affine function $f$ on $[z_k,z_{k+1}]$ is the required point. Each block of $\Phi_C(u)$ and of $\Psi^\circ_C(v)$ costs $O(n_\zeta)$ operations, with the binomial coefficients computed by their recurrence. Hence $\Phi_C(u)$, $\Psi_C(v)$ and every evaluation of $f$ cost $O(S)$ operations.
+\end{proof}
+
+\section{Details of the inner method}\label[appendix]{app:inner}
+
+We give the good-enough response for~\eqref{eq:inner-game} formally and prove \cref{lem:inner}.
+
+\begin{algorithm}[ht]
+\caption{Good-enough response for the inner game~\eqref{eq:inner-game}}\label{alg:inner-ger}
+\Require{A box $I=\prod_j[a_j,b_j]$ and $\psi\in\cB$.}
+\begin{steps}
+\Step \textbf{For} $j\in[d]$ \textbf{do}
+\Step[1] \textbf{If} $\langle\psi_j,\Psi_{I[j]}(a_j)\rangle\le0$, set $x[j]\gets a_j$.
+\Step[1] \textbf{Else if} $\langle\psi_j,\Psi_{I[j]}(b_j)\rangle\ge0$, set $x[j]\gets b_j$.
+\Step[1] \textbf{Else} compute $x[j]\in I[j]$ with $\langle\psi_j,\Psi_{I[j]}(x[j])\rangle=0$ by \cref{lem:common}(iii).
+\Step Query $F(x)$. If $\norm[p]{G(x)}\le\eps/2$, \Return $x$ as an accepted point.
+\Step \Return the move $x$ with the utility $U(x,\cdot)$ in~\eqref{eq:inner-utility}.
+\end{steps}
+\end{algorithm}
+
+\begin{lemma}[Inner good-enough response]\label{lem:inner-ger}
+\Cref{alg:inner-ger} makes one query to $F$ and either accepts or returns a move of utility at most zero. The other arithmetic operations cost $O(dS\tau^{-1}\log(4p/\zeta))$.
+\end{lemma}
+\begin{proof}
+In the first two branches the signs in~\eqref{eq:split} make the $j$-th summand of~\eqref{eq:inner-utility} nonpositive. In the last branch the $j$-th summand vanishes. The cost follows from \cref{lem:common}(iii).
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:inner}]
+The utility~\eqref{eq:inner-utility} is linear in $\psi$, with gradient of Euclidean norm at most $\sqrt d$, since $|G_I^\parallel(x)[j]|\le1$ and $\Psi_{I[j]}(x[j])\in\Delta_S$. Apply \cref{thm:eah} to~\eqref{eq:inner-game} with the response in \cref{alg:inner-ger}. Unless we have accepted, we obtain a distribution $\lambda_I$ over rejected queries satisfying~\eqref{eq:inner-guarantee}. Define $c^I$ by~\eqref{eq:ci}, with all other coefficients equal to zero. Their signs follow from~\eqref{eq:split}. Moreover, $\sum_v|c^I_{jv}|\le\E_{x\sim\lambda_I}|G_I^\perp(x)[j]|\le1$. At $0$ and $1$ the outward component is zero because $F$ is cube-valued. Hence~\eqref{eq:signs} holds.
+
+Fix any $y\in\cN$ missing $I$. By \cref{lem:common}(i), the choice $\psi_j=\Phi_{I[j]}(y[j])$ lies in $\cB$ and satisfies~\eqref{eq:inner-approx}, since $y[j]\notin I[j]$. Using this choice in~\eqref{eq:inner-guarantee} gives
+\begin{equation*}
+ \E_{x\sim\lambda_I}\langle G_I^\parallel(x),V(y-x)\rangle
+ \le (d+1)\zeta\,.
+\end{equation*}
+Finally, the definition of the coefficients and \cref{lem:minty} yield
+\begin{align*}
+ \sum_{j,v}c^I_{jv}\,V(y[j]-v)
+   &=\E_{x\sim\lambda_I}\langle G_I^\perp(x),V(y-x)\rangle\\
+   &=\E_{x\sim\lambda_I}\langle G(x),V(y-x)\rangle
+      -\E_{x\sim\lambda_I}\langle G_I^\parallel(x),V(y-x)\rangle\\
+   &\ge \mrg-(d+1)\zeta\ge\frac34\mrg\,,
+\end{align*}
+where the last step uses $\zeta=\mrg/(8d)$. This proves~\eqref{eq:boundary}. The query bound follows from \cref{thm:eah,lem:inner-ger}.
 \end{proof}
 
 \section{The partitions}\label[appendix]{app:partitions}
