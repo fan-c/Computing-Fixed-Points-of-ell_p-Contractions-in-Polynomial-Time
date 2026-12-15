@@ -1,15 +1,3 @@
-% ===========================================================================
-% macros.tex: packages, environments and macros for main.tex (\input in the preamble).
-%   * General macros are copied from the Sparse-CCE paper (Sparse-CCE/main.tex), so that
-%     both papers use the same commands. \norm takes an optional exponent:
-%     \norm{v} = ||v||_1 and \norm[p]{v} = ||v||_p.
-%   * The player notation of Sparse-CCE (\x, \y, \X, \Y, \UX, \UY) is listed but commented
-%     out, since \X is the cube [0,1]^d in this paper.
-%   * Macros specific to this paper are at the end.
-%   * \gedit, \gptcomment, \gcomment mark AI edits (strip the marks when accepted).
-%   * overview.tex writes its algorithms as step lists (\Require{...}, steps, \Step) and
-%     uses the macros in the last block; main.tex uses algpseudocode.
-% ===========================================================================
 
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,bbm,microtype}
@@ -29,18 +17,15 @@
 ]{hyperref}
 \usepackage[capitalize,nameinlink]{cleveref}
 \usepackage{etoolbox}
-\mathtoolsset{showonlyrefs}  % number only the equations cited via \eqref
-\makeatletter  % make showonlyrefs work with cleveref, which stores display labels as {label}
+\mathtoolsset{showonlyrefs}
+\makeatletter
 \renewcommand*\MT@newlabel[1]{\global\@namedef{MT_r_#1}{}\global\@namedef{MT_r_{#1}}{}}
 \makeatother
-\usepackage{thmtools} % restatable
+\usepackage{thmtools}
 \makeatletter
-\def\theHALG@line{\thealgorithm.\arabic{ALG@line}}  % distinct hyperref anchors for algorithm lines
+\def\theHALG@line{\thealgorithm.\arabic{ALG@line}}
 \makeatother
 
-% ---------------------------------------------------------------------------
-% Theorem environments (as in Sparse-CCE)
-% ---------------------------------------------------------------------------
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}[section]
 \newtheorem{proposition}[lemma]{Proposition}
@@ -60,11 +45,6 @@
 \crefname{appendix}{Appendix}{Appendices}
 \crefname{figure}{Figure}{Figures}
 
-% ---------------------------------------------------------------------------
-% Algorithm boxes as step lists (overview.tex). Inside algorithmic (main.tex),
-% \Require keeps its algpseudocode meaning; outside, \Require{...} starts an "Input" line.
-% \Return is algpseudocode's (bold "return") in both.
-% ---------------------------------------------------------------------------
 \newlist{steps}{enumerate}{1}
 \setlist[steps]{label=\footnotesize\arabic*.,ref=\arabic*,leftmargin=1.9em,labelsep=.55em,topsep=3pt,itemsep=1.5pt,parsep=0pt}
 \newcommand{\Step}[1][0]{\item\hspace*{#1em}\ignorespaces}
@@ -73,30 +53,24 @@
 \renewcommand{\Require}[1]{\noindent\textbf{Input}\enspace #1\par}
 \AtBeginEnvironment{algorithmic}{\let\Require\algpRequire}
 
-% ---------------------------------------------------------------------------
-% Markup for AI edits
-% ---------------------------------------------------------------------------
 \providecommand{\mathcolor}[2]{{\color{#1}#2}}
 \newcommand{\gedit}[1]{\ifmmode\expandafter\geditmath\else\expandafter\gedittext\fi{#1}}
-\newcommand{\geditmath}[1]{\mathcolor{blue}{#1}}  % keeps math spacing
+\newcommand{\geditmath}[1]{\mathcolor{blue}{#1}}
 \newcommand{\gedittext}[1]{{\color{blue}#1}}
 \newcommand{\gptcomment}[1]{\todo[color=blue!15]{GPT: #1}}
 \newcommand{\gcomment}[1]{\todo[color=blue!10]{#1}}
 \pdfstringdefDisableCommands{\def\gedit#1{#1}}
 
-% ---------------------------------------------------------------------------
-% General macros (from Sparse-CCE)
-% ---------------------------------------------------------------------------
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Reg}{\operatorname{Reg}}
 \newcommand{\KL}{\operatorname{KL}}
-\newcommand{\norm}[2][1]{\left\lVert#2\right\rVert_{#1}}   % \norm{v}: l1 norm; \norm[p]{v}: lp norm
+\newcommand{\norm}[2][1]{\left\lVert#2\right\rVert_{#1}}
 \newcommand{\nrm}[1]{\left\lVert#1\right\rVert_2}
 
 \newcommand{\indicator}{\mathbbm{1}}
 \newcommand{\iter}[1]{^{(#1)}}
 \makeatletter
-\DeclareRobustCommand{\ind}{\@ifnextchar\bgroup{\iter}{\indicator}}  % \ind{t} = ^{(t)}, \ind = indicator
+\DeclareRobustCommand{\ind}{\@ifnextchar\bgroup{\iter}{\indicator}}
 \makeatother
 
 \newcommand{\unif}{\mathrm{unif}}
@@ -114,23 +88,12 @@
 \newcommand{\CEGap}{\operatorname{CEGap}}
 \newcommand{\poly}{\operatorname{poly}}
 
-% Player notation of Sparse-CCE (not loaded: \X is the cube here)
-% \newcommand{\x}{p_1}
-% \newcommand{\y}{p_2}
-% \newcommand{\X}{\mathcal{P}_1}
-% \newcommand{\Y}{\mathcal{P}_2}
-% \newcommand{\UX}{U_1}
-% \newcommand{\UY}{U_2}
-
-% ---------------------------------------------------------------------------
-% Macros of this paper
-% ---------------------------------------------------------------------------
 \newcommand{\R}{\mathbb R}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\deq}{\coloneqq}
-\newcommand{\X}{[0,1]^d}            % the cube
+\newcommand{\X}{[0,1]^d}
 \IfFileExists{upgreek.sty}{\usepackage[Euler]{upgreek}}{\providecommand{\updelta}{\delta}}
-\newcommand{\dirac}{\updelta}       % point mass \dirac_{x}: upright delta, distinct from the parameter \delta
+\newcommand{\dirac}{\updelta}
 \providecommand{\geqsim}{\gtrsim}
 \newcommand{\Gtil}{\widetilde G}
 \newcommand{\Ftil}{\widetilde F}
@@ -139,18 +102,14 @@
 \newcommand{\Xtil}{\widetilde X}
 \newcommand{\xtil}{\tilde x}
 \newcommand{\cQ}{\mathcal Q}
-\DeclarePairedDelimiter{\prn}{(}{)}   % \prn*{...}: auto-sized parentheses
-\DeclarePairedDelimiter{\brk}{[}{]}   % \brk*{...}: auto-sized brackets
-\DeclarePairedDelimiter{\crl}{\{}{\}} % \crl*{...}: auto-sized braces
+\DeclarePairedDelimiter{\prn}{(}{)}
+\DeclarePairedDelimiter{\brk}{[}{]}
+\DeclarePairedDelimiter{\crl}{\{}{\}}
 \DeclareMathOperator{\clip}{clip}
 \DeclareMathOperator{\supp}{supp}
 \DeclareMathOperator{\sgn}{sgn}
 \DeclareMathOperator{\width}{width}
 
-% ---------------------------------------------------------------------------
-% Macros of overview.tex. They are defined at \begin{document} with \providecommand,
-% so the older notes (overview_v1--v3, power_norm), which define some of them, still compile.
-% ---------------------------------------------------------------------------
 \AtBeginDocument{%
   \providecommand{\cA}{\mathcal A}%
   \providecommand{\cB}{\mathcal B}%
@@ -172,5 +131,5 @@
   \providecommand{\Dbar}{\overline D}%
   \providecommand{\cbar}{\overline c}%
   \providecommand{\dist}{\operatorname{dist}}%
-  \providecommand{\mrg}{\mathfrak m}%      margin
+  \providecommand{\mrg}{\mathfrak m}%
 }
