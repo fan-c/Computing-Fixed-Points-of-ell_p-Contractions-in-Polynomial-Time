@@ -383,7 +383,8 @@ In the remainder of this section, we describe how to compute expected fixed poin
 \begin{equation}\label{eq:weighted-rank}
   D_j(x_j)\deq\int_0^{x_j}w_j(z)\,\mathrm dz\,,\qquad \psi_j(x_j)\deq\frac12\,x_j+\frac12\,D_j(x_j)\,,\qquad x_j\in[0,1]\,,
 \end{equation}
-so that $\psi_j$ is the cumulative distribution function of the mixture $\frac12\,\mathrm{Unif}[0,1]+\frac12\,w_j$. We write $\psi(x)\deq(\psi_j(x[j]))_{j\in[d]}$ for $x\in\X$. Let $\phi_j\deq\psi_j^{-1}:[0,1]\to[0,1]$ and $\phi(x)\deq(\phi_1(x[1]),\ldots,\phi_d(x[d]))$ for $x\in\X$. Note that $\phi_j'\in[0,2]$ for every $j\in[d]$.
+so that $\psi_j$ is the cumulative distribution function of the mixture $\frac12\,\mathrm{Unif}[0,1]+\frac12\,w_j$. We write $\psi(x)\deq(\psi_j(x[j]))_{j\in[d]}$ for $x\in\X$. Let $\phi_j\deq\psi_j^{-1}:[0,1]\to[0,1]$ and $\phi(x)\deq(\phi_1(x[1]),\ldots,\phi_d(x[d]))$ for $x\in\X$. 
+% Note that $\phi_j'\in[0,2]$ for every $j\in[d]$.
 
 \item \emph{Modified map:} Given a non-expansive map $F:\X\to\X$, we construct
 \begin{equation}\label{eq:weighted-map}
@@ -434,7 +435,12 @@ Let $F:\X\to\X$ be $(1-\gamma)$-Lipschitz with fixed point $x^\star$, let $w=(w_
 \begin{proof}
 By \cref{lem:Gtil} and \cref{thm:inner}, $\Ptil$ is an expected $\eps_0$-fixed point of $G$, supported on at most $d+1$ points, with $\width(\Ptil)=\sum_j\lvert\Itil[j]\rvert\le W$. 
 
-Since $\phi$ maps $\R^d$ to $\X$, the distribution $P$ is supported on $\X$, and its box is $I=\phi(\Itil)\subseteq\X$. By $\psi_j'=\frac12+\frac12\,w_j\ge\frac12\,w_j$ and $\psi_j(I[j])\subseteq \Itil[j]$, we have $w_j(I[j])\le2\,\lvert\psi_j(I[j])\rvert\le2\,\lvert\Itil[j]\rvert$, where we abuse notation by using $w_j(I[j])$ to refer to the weight of $I[j]$ under $w_j$ but also using $\psi_j(I[j])$ to refer to the interval that $I[j]$ maps to through $\psi_j$, and use $\lvert\psi_j(I[j])\rvert$ to refer to the length of this interval. Summing over $j$ gives $\width_w(P)\le2\width(\Ptil)\le2W$.
+Since $\phi$ maps $\R^d$ to $\X$, the distribution $P$ is supported on $\X$, and its box is $I=\phi(\Itil)\subseteq\X$. We write $I[j]=[a_j,b_j]$ and $\Itil=[\widetilde{a}_j,\widetilde{b}_j]$. Then, we can bound
+\begin{equation}
+  w_j(I[j])=\int_{a_j}^{b_j} w_j(z)dz=D_j(b_j)-D_j(a_j)\leq 2(\psi_j(b_j)-\psi_j(a_j))\leq 2(\widetilde{b}_j-\widetilde{a}_j)=2 \lvert\Itil[j]\rvert.
+\end{equation}
+% By $\psi_j'=\frac12+\frac12\,w_j\ge\frac12\,w_j$ and $\psi_j(I[j])\subseteq \Itil[j]$, we have $w_j(I[j])\le2\,\lvert\psi_j(I[j])\rvert\le2\,\lvert\Itil[j]\rvert$, where we abuse notation by using $w_j(I[j])$ to refer to the weight of $I[j]$ under $w_j$ but also using $\psi_j(I[j])$ to refer to the interval that $I[j]$ maps to through $\psi_j$, and use $\lvert\psi_j(I[j])\rvert$ to refer to the length of this interval. 
+Summing over $j$ gives $\width_w(P)\le2\width(\Ptil)\le2W$.
 
 It remains to prove the dichotomy. Let $\rho\deq\eps_0/d$ and $C^\star[j]\deq[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$. Suppose that no $C^\star[j]$ is contained in $I[j]$; we show that $\E_{X\sim P}\norm{X-x^\star}\le4\eps_0/\gamma$. Choose $y[j]\in C^\star[j]\setminus I[j]$ for every $j$. Then $\norm{y-x^\star}\le d\rho=\eps_0$, and $s\deq\sgn(y-x)$ is the same for all $x\in\supp P$, since $\supp P\subseteq I$. For $\xtil\in\supp\Ptil$ and $x\deq\phi(\xtil)$, we have 
 \begin{equation*}
