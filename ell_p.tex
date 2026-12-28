@@ -1,6 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage{parskip}
 \input{macros}
+\mathtoolsset{showonlyrefs=false} %
 \title{Computing Fixed Points of $\ell_p$-Contractions in Polynomial Time}
 
 \author{
@@ -16,13 +17,14 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We give a deterministic polynomial-time algorithm for computing approximate fixed points of $\ell_p$-non-expansive maps on $[0,1]^d$, for any fixed $1<p<\infty$. 
+We give a deterministic polynomial-time algorithm for computing approximate fixed points of $\ell_p$-non-expansive maps on $[0,1]^d$, for any fixed $1<p<\infty$.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
-While computing a fixed point of a general Lipschitz function on $\X$ is known to be PPAD-hard~\citep{Pap94,etessami2010complexity}, the complexity of computing fixed points of contractive maps has long been an open question. We have known since the nineties that there exist polynomial-time algorithms for $\ell_2$-contractions~\citep{sikorski1993ellipsoid,huang1999approximating}. However, for $\ell_p$-contractions with $p \neq 2$, we have been lacking polynomial-time algorithms. The problem lies in Unique End of Potential Line~\citep{fearnley2020unique}, which lies inside CLS~\citep{daskalakis2011continuous}, but not only had we been lacking polynomial-time algorithms but even polynomial query upper bounds. Meanwhile, for contractions under general (input-provided) metrics we have known that the problem is CLS-complete~\citep{daskalakis2018converse}.
+While computing a fixed point of a general Lipschitz function on $\X$ is known to be PPAD-hard~\citep{Pap94,etessami2010complexity}, the complexity of computing fixed points of contractive maps has long been an open question. We have known since the nineties that there exist polynomial-time algorithms for $\ell_2$-contractions~\citep{sikorski1993ellipsoid,huang1999approximating}. However, for $\ell_p$-contractions with $p \neq 2$, we have been lacking polynomial-time algorithms. The problem lies in Unique End of Potential Line~\citep{fearnley2020unique}, which lies inside CLS~\citep{daskalakis2011continuous}, but until recently not even polynomial query upper bounds were known. Meanwhile, for contractions under general (input-provided) metrics, the problem is known to be CLS-complete~\citep{daskalakis2018converse}.
 
-Recent breakthroughs~\citep{CLY24,HLSW25} give algorithms with polynomial query complexity for computing fixed points of $\ell_p$-contractions on $\X$, in sharp contrast to PPAD-hard and CLS-hard problems, for which exponential query lower bounds are known~\citep{HPV89,HY20}. More recently, \citet*{DFZ26} and \citet{OpenAI26} (see also~\citep{soleymani2026quasipolynomial,Fea26}) gave polynomial-time algorithms for computing fixed points of $\ell_p$-contractions for all even $p$ and for $p=\infty$, respectively. Moreover, \citet{FK26} gave a polynomial-time algorithm for the ARRIVAL problem, which is known to reduce to $\ell_1$-contraction~\citep{Has25}. These advances give hope for a general polynomial-time algorithm for all $\ell_p$-contractions. In a previous manuscript, we provide a polynomial-time algorithm for $p=1$~\citep{CD26}. In this paper, we give a polynomial-time algorithm for every fixed $1<p<\infty$. Our main theorem is the following.
+Recent breakthroughs~\citep{CLY24,HLSW25}
+give algorithms with polynomial query complexity for computing fixed points of $\ell_p$-contractions on $\X$, in sharp contrast to PPAD-hard and CLS-hard problems, for which exponential query lower bounds are known~\citep{HPV89,HY20}. More recently, \citet*{DFZ26} and \citet{OpenAI26} (see also~\citep{soleymani2026quasipolynomial,Fea26}) gave polynomial-time algorithms for computing fixed points of $\ell_p$-contractions for all even $p$ and for $p=\infty$, respectively. Moreover, \citet{FK26} gave a polynomial-time algorithm for the ARRIVAL problem, which is known to reduce to $\ell_1$-contraction~\citep{Has25}. These advances give hope for a general polynomial-time algorithm for all $\ell_p$-contractions. In a previous manuscript~\citep{CD26}, we gave a polynomial-time algorithm for $p=1$. In this paper, we give a polynomial-time algorithm for every fixed $1<p<\infty$. Our main theorem is the following.
 
 \begin{theorem}\label{thm:main}
 Let $1<p<\infty$, let $F:\X\to\X$ be $\ell_p$-non-expansive, and let $0<\eps\le1$. There is a deterministic algorithm that returns a point $x\in\X$ satisfying $\norm[p]{F(x)-x}\le\eps$. Writing
@@ -32,20 +34,23 @@ Let $1<p<\infty$, let $F:\X\to\X$ be $\ell_p$-non-expansive, and let $0<\eps\le1
 the number of evaluations of $F$, the number and sizes of linear programs, and the number of other arithmetic operations are each at most $(dp\Lambda/\tau)^{O(1/\tau)}$, with absolute constants in the exponent.
 \end{theorem}
 
-We analyze the algorithm in a real-arithmetic model of computation. We charge unit cost for each scalar arithmetic operation, each evaluation of elementary functions, and each oracle call to evaluate $F$ at some point. We bound the number of evaluations of $F$, the number of LPs solved, the number of variables and constraints in each LP, and the number of arithmetic operations performed outside the LP solver. We assume that each LP solve returns an exact optimal solution.
+The algorithm of \cref{thm:main} uses $p$ only through a few quantities, namely the local approximation, the errors, the hope sets, the margin and the acceptance test. With minor modifications, a single run works for every $p$ in an interval of length $\Omega(\tau/\Lambda)$. By enumerating such intervals, our result generalizes to the case where $p$ is unknown and only bounds $1+\tau\le p\le\bar p$ are given.
+
+We analyze the algorithm in a real-arithmetic model of computation. We charge unit cost for each scalar arithmetic operation, each evaluation of elementary functions, and each oracle call to evaluate $F$ at some point. We bound the number of evaluations of $F$, the number of LPs solved, the number of variables and constraints in each LP, and the number of arithmetic operations performed outside the LP solver. We assume that the LP solver returns exact optimal solutions.
 
 \paragraph{AI Usage.} GPT Astra 6.2 developed a quasi-polynomial-time algorithm for $\ell_p$-contractions in interactions with the authors. We then guided it to simplify the approach and ultimately to identify a polynomial-time algorithm on December 10, 2026. We independently verified the proof, extracted the key ideas, simplified the algorithm and analysis, and prepared the current draft with Claude Opus and GPT Astra.
 
-\section{Overview}\label{sec:prelim}
+\section{Background}\label{sec:prelim}
 
 A map $F:\X\to\X$ is $L$-Lipschitz in $\ell_p$ if
-\begin{equation}
+\begin{equation*}
   \norm[p]{F(x)-F(y)}\le L\,\norm[p]{x-y}\,,\qquad\forall x,y\in\X\,,
-\end{equation}
-where $\norm[p]{v}\deq\bigl(\sum_{j=1}^d\lvert v[j]\rvert^p\bigr)^{1/p}$ (and $\norm[\infty]{v}\deq\max_j\lvert v[j]\rvert$) is the $\ell_p$ norm. We say that $F$ is $\ell_p$-non-expansive (or non-expansive in $\ell_p$) if $F$ is $1$-Lipschitz in $\ell_p$, and that $F$ is an $\ell_p$-contraction (or contractive in $\ell_p$) if $F$ is $L$-Lipschitz in $\ell_p$ for some $L<1$. In the rest of this paper, $1<p<\infty$ is fixed, all Lipschitz, non-expansive and contractive maps are with respect to the $\ell_p$ norm, and we write non-expansive for $\ell_p$-non-expansive.
+\end{equation*}
+where $\norm[p]{v}\deq\bigl(\sum_{j=1}^d\lvert v_j\rvert^p\bigr)^{1/p}$ (and $\norm[\infty]{v}\deq\max_j\lvert v_j\rvert$) is the $\ell_p$ norm. We say that $F$ is $\ell_p$-non-expansive (or non-expansive in $\ell_p$) if $F$ is $1$-Lipschitz in $\ell_p$, and that $F$ is an $\ell_p$-contraction (or contractive in $\ell_p$) if $F$ is $L$-Lipschitz in $\ell_p$ for some $L<1$. In the rest of this paper, $1<p<\infty$ is fixed, all Lipschitz, non-expansive and contractive maps are with respect to the $\ell_p$ norm, and we write non-expansive for $\ell_p$-non-expansive.
 
 \paragraph{Notation.}
-We write $[d]\deq\{1,\ldots,d\}$ and $e_1,\ldots,e_d$ for the standard basis vectors in $\R^d$. For a vector $v\in\R^d$, $v[j]$ denotes its $j$-th coordinate. For a set $A$, $\Delta(A)$ denotes the set of finitely supported distributions over $A$, and $\dirac_x$ denotes the point mass at $x$. For a finitely supported distribution $P$, we denote its support by $\supp P$. We write $\Delta_S\subseteq\R^S$ for the probability simplex. For an interval $C$, $|C|$ is its length, and $\dist(C,m)\deq\min_{v\in C}|v-m|$ for $m\in\R$.
+We write $[d]\deq\{1,\ldots,d\}$
+and $\mathbf 1$ for the all-ones vector, whose dimension is clear from the context. For a vector $v\in\R^d$, $v_j$ denotes its $j$-th coordinate, and $|v|\deq(|v_j|)_{j\in[d]}$. For $u,v\in\R^d$, $u\le v$ means $u_j\le v_j$ for every $j$. For a set $A$, $\Delta(A)$ denotes the set of finitely supported distributions over $A$, and $\dirac_x$ denotes the point mass at $x$. For a finitely supported distribution $P$, we denote its support by $\supp P$. We write $\Delta_S\subseteq\R^S$ for the probability simplex. For an interval $C$, $|C|$ is its length, and $\dist(C,m)\deq\min_{v\in C}|v-m|$ for $m\in\R$.
 
 \paragraph{Discounting.}
 To obtain a contraction, set $\gamma\deq\eps/(8d)$ and $\Ftil\deq(1-\gamma)F$. Then $\Ftil$ is $(1-\gamma)$-Lipschitz and has a unique fixed point. Every $x$ with $\norm[p]{\Ftil(x)-x}\le\eps/2$ satisfies
@@ -57,671 +62,724 @@ Henceforth we write $F$ for the discounted map, $x^\star$ for its fixed point, a
 
 \subsection{Locating the fixed point by multiplicative weights}\label{sec:ew-overview}
 
-A key idea of~\citet{CD26} is to run the continuous exponential weights algorithm for each coordinate $j\in[d]$, where each point $u\in[0,1]$ is viewed as an expert. The algorithm maintains a weight function $w_j^t:[0,1]\to \R_+$ for each coordinate $j\in[d]$ and, ideally, we would like to reward each expert $u\in[0,1]$ by how close it is to $x^\star[j]$. We would like that $w_j^t(u)$ is a belief of ``how likely it is that $u$ is close to $x^\star[j]$'' and we want this belief to become more accurate as $t$ increases. For specifying the rewards, \citet{CD26} developed a subroutine that can either find an approximate fixed point, or obtain $d$ intervals $I[1],\ldots,I[d]$ of small total weight, at least one of which contains the corresponding coordinate of $x^\star$ (even though the subroutine does not know \emph{which} one). The rewards are then the indicators of these intervals.
+A key idea of~\citet{CD26} is to run the continuous exponential weights algorithm for each coordinate $j\in[d]$, where each point $v\in[0,1]$ is viewed as an expert. The algorithm maintains a weight function $w_j^t:[0,1]\to \R_+$ for each coordinate $j\in[d]$ and, ideally, we would like to reward each expert $v\in[0,1]$ by how close it is to $x^\star_j$. We would like $w_j^t(v)$ to reflect how likely it is that $v$ is close to $x^\star_j$, and this belief to become more accurate as $t$ increases. To specify the rewards, \citet{CD26} developed a subroutine that can either find an approximate fixed point, or obtain $d$ intervals $I[1],\ldots,I[d]$ of small total weight, at least one of which contains the corresponding coordinate of $x^\star$ (even though the subroutine does not know \emph{which} one). The rewards are then the indicators of these intervals.
 
-In this work, we adopt this algorithmic framework while allowing general non-negative rewards returned by the subroutine.
+In this work, we adopt this algorithmic framework while allowing general nonnegative rewards returned by the subroutine.
 
 \begin{algorithm}[ht]
 \caption{\textsc{MultiplicativeWeights}}\label{alg:outer}
 \begin{algorithmic}[1]
 \Require $(1-\gamma)$-Lipschitz map $F:\X\to\X$, tolerance $\eps\in(0,1]$ and a localization oracle whose functionality is specified in \cref{def:oracle}
-\State $w_j^1(u)\gets1$ for all $j\in[d]$ and $u\in[0,1]$, and $\eta\gets1/2$ \Comment{uniform prior}
+\State $w_j^1(v)\gets1$ for all $j\in[d]$ and $v\in[0,1]$, and $\eta\gets1/2$ \Comment{uniform prior}
 \For{$t=1,2,\ldots$}
   \State Call the localization oracle with $w^t$. If it returns an accepted point $x$, \Return $x$
   \State Let $r_1^t,\ldots,r_d^t$ be the returned rewards
   \For{$j\in[d], y\in [0,1]$}
-    \State $w_j^{t+1}(y)\gets\dfrac{(1+\eta r_j^t(y))\,w_j^t(y)}{1+\eta\,\E_{u\sim w_j^t}r_j^t(u)}$ \Comment{multiplicative weights update}\label{line:mw}
+    \State $w_j^{t+1}(y)\gets\dfrac{(1+\eta r_j^t(y))\,w_j^t(y)}{1+\eta\,\E_{v\sim w_j^t}r_j^t(v)}$ \Comment{multiplicative weights update}\label{line:mw}
   \EndFor
 \EndFor
 \end{algorithmic}
 \end{algorithm}
 
-To see what the rewards should satisfy, let $w^t(y)\deq\prod_jw_j^t(y[j])$ be the product density. Since the rewards are nonnegative, for every $y\in\X$ the update gives
+To see what the rewards should satisfy, let $w^t(y)\deq\prod_jw_j^t(y_j)$ be the product density. Since the rewards are nonnegative, for every $y\in\X$ the update gives
 \begin{equation}\label{eq:regret}
  \frac{w^{t+1}(y)}{w^t(y)}
- =\frac{\prod_j (1+\eta r_j^t(y[j]))}
-         {\prod_j (1+\eta\,\E_{u\sim w_j^t}r_j^t(u))}
- \ \ge\ \frac{1+\eta\sum_jr_j^t(y[j])}
-               {\exp\bigl(\eta\sum_j\E_{u\sim w_j^t}r_j^t(u)\bigr)}\,.
+ =\frac{\prod_j (1+\eta r_j^t(y_j))}
+         {\prod_j (1+\eta\,\E_{v\sim w_j^t}r_j^t(v))}
+ \ \ge\ \frac{1+\eta\sum_jr_j^t(y_j)}
+               {\exp\bigl(\eta\sum_j\E_{v\sim w_j^t}r_j^t(v)\bigr)}\,.
 \end{equation}
-What we would like is that the weight of points in a neighborhood of the fixed point increases. We will target a neighborhood $\cN$ of small width along every axis about the fixed point, namely
+We would like the weight of a neighborhood of the fixed point to increase. We target the following neighborhood $\cN$ of the fixed point, of small width along every axis:
 \begin{equation}\label{eq:nbhd}
- \text{for}~\rho\deq\frac{\gamma\eps}{1024d},~\text{we~take}~~~~\cN[j]\deq [x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]~~~\text{and}~~~
- \cN\deq\prod_{j=1}^d \cN[j]\,.
+ \text{for}~\delta\deq\frac{\gamma\eps}{1024d},~\text{we~take}~~~~\cN_j\deq [x^\star_j-\delta,x^\star_j+\delta]\cap[0,1]~~~\text{and}~~~
+ \cN\deq\prod_{j=1}^d \cN_j\,.
 \end{equation}
 The two sides of~\eqref{eq:regret} motivate the following definition.
 
 \begin{definition}[Localization oracle]\label[definition]{def:oracle}
 A localization oracle receives weights $w=(w_1,\ldots,w_d)$ and returns either an accepted point or piecewise constant functions $r_j:[0,1]\to\R_{\ge0}$ with finitely many pieces satisfying
 \begin{equation}\label{eq:reward}
- \sum_{j=1}^d r_j(y[j])\ge1,~\forall y\in\cN~~~~~\text{and}~~~~~\sum_{j=1}^d \E_{u\sim w_j} r_j(u)\le\frac34\,.
+ \sum_{j=1}^d r_j(y_j)\ge1,~\forall y\in\cN~~~~~\text{and}~~~~~\sum_{j=1}^d \E_{v\sim w_j} r_j(v)\le\frac34\,.
 \end{equation}
 \end{definition}
 
-Intuitively, at every step, the rewards allow us to upweight the neighborhood of the fixed point $x^\star$, without downweighting it in any coordinate too much. By~\eqref{eq:regret} and~\eqref{eq:reward}, the weight of $\cN$ increases by a constant factor in every round that returns rewards, which can happen only a bounded number of times.
+Intuitively, at every step, the rewards allow us to upweight the neighborhood of the fixed point $x^\star$, without downweighting it in any coordinate too much. By~\eqref{eq:regret} and~\eqref{eq:reward}, the weight of $\cN$ increases by a constant factor in every round that returns rewards, which can happen only a bounded number of times, as the following proposition shows.
 
 \begin{proposition}\label[proposition]{prop:outer}
-\Cref{alg:outer} returns an accepted point after at most
-\begin{equation*}
- \Tmw\deq\left\lfloor \frac{d\ln(1/\rho)}{\ln(3/2)-3/8}\right\rfloor+1
-       = O(d\log(1/\rho))
-\end{equation*}
-calls of the localization oracle.
+\Cref{alg:outer} returns an accepted point, i.e.,~a point $x$ such that $\norm[p]{G(x)}\le\eps/2$, after at most $O(d\log(1/\delta))$ calls of the localization oracle.
 \end{proposition}
 \begin{proof}
-In every round that returns rewards, \eqref{eq:regret} and~\eqref{eq:reward} give $w^{t+1}(y)/w^t(y)\ge(1+\eta)/e^{3\eta/4}=(3/2)/e^{3/8}$ for every $y\in\cN$. Integrating over $\cN$ and taking logarithms, the potential $\Upsilon^t\deq\sum_j\ln w_j^t(\cN[j])$ increases by at least $\ln(3/2)-3/8>0$. Since $|\cN[j]|\ge\rho$, we have $\Upsilon^1\ge d\ln\rho$ and always $\Upsilon^t\le0$. This proves the bound.
+In every round that returns rewards, \eqref{eq:regret} and~\eqref{eq:reward} give $w^{t+1}(y)/w^t(y)\ge(1+\eta)/e^{3\eta/4}=(3/2)/e^{3/8}$ for every $y\in\cN$, since $\eta=1/2$. Integrating over $\cN$ and taking logarithms, the potential $\Upsilon^t\deq\sum_j\ln w_j^t(\cN_j)$ increases by at least $\ln(3/2)-3/8>0$. Since $|\cN_j|\ge\delta$, we have $\Upsilon^1\ge d\ln\delta$ and always $\Upsilon^t\le0$. This proves the bound.
 \end{proof}
 
-In \cref{sec:inner,sec:oracle}, we present a localization oracle, \cref{alg:localize}. Therefore \cref{alg:outer} returns an accepted point within $\Tmw$ rounds. Details are presented in \cref{sec:costs}.
+In \cref{sec:inner,sec:oracle}, we present a localization oracle (\cref{prop:oracle}). Therefore, \cref{alg:outer} returns an accepted point within $O(d\log(1/\delta))$ rounds. Details are presented in \cref{sec:outer-rewards}.
 
 \subsection{Minty inequality and ellipsoid against hope}\label{sec:eah}
 
-Let $r\deq p-1$ and define the duality map
+Define the duality map
 \begin{equation*}
-  V(u)\deq\sgn(u)|u|^r\quad(u\in\R),\qquad
-  V(z)\deq\bigl(V(z[j])\bigr)_{j\in[d]}\quad(z\in\R^d)\,,
+  V(u)\deq\sgn(u)|u|^{p-1}\quad(u\in\R),\qquad
+  V(z)\deq\bigl(V(z_j)\bigr)_{j\in[d]}\quad(z\in\R^d)\,,
 \end{equation*}
-where $V(0)=0$. For $y\in\X$, we call the $d$ functions $v\mapsto V(y[j]-v)$ on $[0,1]$ the \emph{field} of $y$. We use $\langle z,V(z)\rangle=\norm[p]{z}^p$ and H\"older's inequality in the form $|\langle z',V(z)\rangle|\le\norm[p]{z'}\norm[p]{z}^{p-1}$. We call $\mrg\deq\gamma(\eps/8)^p/2$ the \emph{Minty margin}.
+where $V(0)=0$. Note that $\langle z,V(z)\rangle=\norm[p]{z}^p$ and, by H\"older's inequality,
+$|\langle z',V(z)\rangle|\le\norm[p]{z'}\norm[p]{z}^{p-1}$ for all $z,z'\in \R^d$. We call $\mrg\deq\gamma(\eps/8)^p/2$ the \emph{Minty margin}.
 
 \begin{lemma}[Minty inequality]\label{lem:minty}
-For every rejected query $x$ and every $y\in\cN$,
+For every rejected point $x$ (i.e.,~a point with $\norm[p]{G(x)}>\eps/2$) and every $y\in\cN$,
 \begin{equation*}
  \langle G(x),V(y-x)\rangle\ge\mrg\,.
 \end{equation*}
 \end{lemma}
 \begin{proof}
-Since $\eps/2<\norm[p]{G(x)}\le 2\norm[p]{x-x^\star}$ and $\norm[p]{y-x^\star}\le d\rho$, we have $A\deq\norm[p]{y-x}>\eps/8$. By contraction,
+Since $\eps/2<\norm[p]{G(x)}\le 2\norm[p]{x-x^\star}$ and $\norm[p]{y-x^\star}\le d\delta$, we have $A\deq\norm[p]{y-x}\ge \norm[p]{x-x^\star}-\norm[p]{y-x^\star}\ge\eps/4-d\delta\ge \eps/8$, where we used~\eqref{eq:nbhd} for the last inequality. By contraction,
 \begin{equation*}
  \norm[p]{F(x)-y}
  \le(1-\gamma)\norm[p]{x-x^\star}+\norm[p]{x^\star-y}
- \le (1-\gamma)A+2d\rho\,.
+ \le (1-\gamma)A+2d\delta\,.
 \end{equation*}
 Writing $G(x)=(y-x)+(F(x)-y)$ gives
 \begin{equation*}
   \langle G(x),V(y-x)\rangle
   \ge A^p-\norm[p]{F(x)-y} A^{p-1}
-  \ge(\gamma A-2d\rho)A^{p-1}
+  \ge(\gamma A-2d\delta)A^{p-1}
   \ge \tfrac{\gamma}{2}A^p\ge\mrg\,,
 \end{equation*}
-where $2d\rho\le\gamma A/2$ by~\eqref{eq:nbhd}.
+where $2d\delta\le\gamma A/2$ by~\eqref{eq:nbhd}.
 \end{proof}
 
-For $p=2$, the lemma says that $G(x)$ defines a hyperplane separating $x$ from $\cN$. Cuts of this kind drive the ellipsoid algorithms for $\ell_2$-contractions~\citep{sikorski1993ellipsoid,huang1999approximating}. In the language of variational inequalities, it says that $x^\star$ satisfies a Minty condition for the operator $x\mapsto x-F(x)$~\citep{AFSZ25}. For general $p$, the left-hand side is still linear in the field of $y$. This suggests the minimax problem
+For $p=2$, the lemma says that $G(x)$ defines a hyperplane separating a rejected point $x$ from~$\cN$. Cuts of this kind drive the ellipsoid algorithms for $\ell_2$-contractions~\citep{sikorski1993ellipsoid,huang1999approximating}. In the language of variational inequalities, it says that $x^\star$ satisfies a Minty condition for the operator $x\mapsto x-F(x)\equiv -G(x)$~\citep{AFSZ25}. For general $p$, the left-hand side is still linear in $V(y-x)$. This suggests the minimax problem
 \begin{equation}\label{eq:ideal}
   \inf_{\lambda\in\Delta(\X)}\ \max_{y\in\X}\
   \E_{x\sim\lambda}\langle G(x),V(y-x)\rangle\,.
 \end{equation}
-Any distribution keeping the payoff below $\mrg$ against every $y$ must contain an accepted point in its support. To see this, take $y=x^\star$ in \cref{lem:minty}.
+Any distribution keeping the payoff below $\mrg$ against every $y$ must contain an accepted point in its support. To see this, take $y=x^\star$ and use \cref{lem:minty}.
 
-Ellipsoid against hope~\citep{PR08,JLB15,FP24} solves minimax problems of this kind when the dual player has finitely many variables. We use it with the precision
-\begin{equation}\label{eq:zeta}
-            \zeta\deq\frac{\mrg}{8d}\,.
-\end{equation}
-Consider a zero-sum game in which a primal player chooses a move $a$ from a set $\cA$, and a dual player chooses $b$ from a box $\cB=\prod_{k=1}^n[l_k,u_k]\subseteq[-2,2]^n$ with $u_k-l_k\ge1$ for every $k$. We call $\cB$ the \emph{hope set}. The dual player receives the utility $U(a,b)=\langle g_a,b\rangle+h_a$, where $\norm[2]{g_a}\le n$ and $|h_a|\le n$. The game is
+Ellipsoid against hope~\citep{PR08,JLB15,FP24} solves minimax problems of this kind when the dual player chooses $y$ from a convex compact set, as in~\eqref{eq:ideal}, and the objective is affine in $y$ for every $x$. The second condition fails for us. In the next sections, we nevertheless find a way to use this algorithm. We first present it in its standard form.
+
+\paragraph{Ellipsoid against hope.} Consider a zero-sum game in which a primal player chooses strategies $a \in \cA$, and a dual player chooses strategies $b \in \cB=\prod_{k=1}^n[l_k,u_k]\subseteq[-2,2]^n$ with $u_k-l_k\ge1$ for every $k$. For every pair of strategies, the dual player receives utility $U(a,b)=\langle g_a,b\rangle+h_a$, where $\norm[2]{g_a}\le n$. The goal is to solve
 \begin{equation}\label{eq:eah-game}
  \inf_{\pi\in\Delta(\cA)}\ \max_{b\in\cB}\ \E_{a\sim\pi}U(a,b)\,.
 \end{equation}
-A \emph{good-enough response} (GER) at $b\in\cB$ is a move $a$ with $U(a,b)\le0$. We assume access to a procedure that, given $b\in\cB$, returns a GER $a$ at $b$ together with $g_a$ and $h_a$. In our applications the procedure may instead stop the algorithm by returning an accepted query. The method runs the ellipsoid method on the set of $b\in\cB$ at which all responses received so far have large utility. At each center it calls the procedure and keeps the halfspace on which the response does at least as well for the dual player as at the center. Once this set is shown to be empty, linear programming duality turns the responses into a distribution of moves.
+A \emph{good-enough response} (GER) at $b\in\cB$ is a strategy $a$ with $U(a,b)\le0$. We assume access to a GER procedure which, given $b\in\cB$, either returns a GER $a$ at $b$ together with $g_a$ and $h_a$, or responds with ``accept.''
 
-\begin{theorem}[Ellipsoid against hope]\label{thm:eah}
-Given a GER procedure for~\eqref{eq:eah-game}, ellipsoid against hope either returns an accepted query found by the procedure or computes a distribution $\lambda$ on at most $n+2$ moves returned by the procedure such that
+We run the ellipsoid method on $\cB$ as long as no call to the GER procedure has returned ``accept.'' If the current center lies outside $\cB$, a constraint of $\cB$ separates it from $\cB$. Otherwise, we call the GER procedure. If it returns $(a,g_a,h_a)$ with $g_a=0$, we stop and set $\pi=\dirac_a$; otherwise, we keep the half of the ellipsoid that does at least as well for the dual player against $a$ as the center. The method ends when the GER procedure returns ``accept,'' when it stops at some $a$ with $g_a=0$, or, if neither happens, by returning a distribution $\pi\in\Delta(\cA)$ with $\max_{b\in\cB}\E_{a\sim\pi}U(a,b)\le\zeta$, for an accuracy $\zeta\in(0,1]$ of our choice.
+
+\begin{theorem}[Ellipsoid against hope~\cite{FP24,DFZ26}]\label{thm:eah}
+Given a GER procedure for~\eqref{eq:eah-game}, ellipsoid against hope either returns ``accept'' or outputs a distribution $\pi$ on at most $n+1$ responses returned by the GER procedure such that
 \begin{equation}\label{eq:eah}
-                \max_{b\in\cB}\E_{a\sim\lambda}U(a,b)\le\zeta\,.
+  \max_{b\in\cB}\E_{a\sim\pi}U(a,b)\le\zeta\,.
 \end{equation}
-It makes $O(n^2\log(n/\zeta))$ calls of the procedure, and uses $\poly(n,\log(1/\zeta))$ further arithmetic operations and linear programs of that size.
+It makes $O(n^2\log(n/\zeta))$ calls to the GER procedure, and uses $\poly(n,\log(1/\zeta))$ further arithmetic operations and linear programs of that size.
 \end{theorem}
 
-This is~\citep[Theorem~2.5]{DFZ26}, applied to the linear utilities $(z,t)\mapsto\langle g_a,z\rangle+h_at$ on the polytope $\{(z,t)\in\R^{n+1}:\frac12\le t\le1,\ tl_k\le z_k\le tu_k\ \forall k\}$. Its separation oracle checks the $2n+2$ inequalities. At $(z,t)$ in the polytope the utility equals $t\,U(a,z/t)$ with $z/t\in\cB$, so a GER at $z/t$ is a GER at $(z,t)$, and $t=1$ recovers~\eqref{eq:eah}. The number of calls is the number of iterations of the central-cut ellipsoid method in the proof of~\citep[Theorem~2.5]{DFZ26}. By the standard volume argument~\citep{GLS88}, it is $O(n^2\log(n/\zeta))$ here, since the polytope contains a ball of radius $\frac1{12}$ and lies in a ball of radius $O(\sqrt n)$, and the utilities have norm $O(n)$.
+We include a proof in \cref{app:eah}.
 
-For even $p$, $V$ is a polynomial. \citet{DFZ26} use this to reduce the problem to a game whose dual player ranges over a finite-dimensional convex set of monotone polynomial operators, which they solve by ellipsoid against hope. For other $p$, $V$ is not a polynomial, and the fields of the points of $\X$ do not lie in a finite-dimensional space of functions. So the dual player of~\eqref{eq:ideal} has no finite representation, and ellipsoid against hope does not apply directly. This leads to our development.
+How can we use this method to solve~\eqref{eq:ideal}? For even values of $p$, $V$ is a polynomial. \citet{DFZ26} use this fact to reduce the problem to a game whose dual player ranges over a finite-dimensional convex set of monotone polynomial operators, which they solve via ellipsoid against hope. For other values of $p$, however, $V$ is not a polynomial, and the maps $x\mapsto V(y-x)$, for $y\in\X$, do not lie in a finite-dimensional space of functions. So the dual player of~\eqref{eq:ideal} has no finite representation, and ellipsoid against hope does not apply directly. The rest of the paper addresses this obstacle.
 
-We approximate the field locally by linear functions of few coefficients, and solve two games derived from~\eqref{eq:ideal} by two nested applications of ellipsoid against hope. \Cref{sec:inner} sketches the inner method, which certifies one box. \Cref{sec:oracle} sketches the construction of the localization oracle, which uses the inner method only through the boundary inequality of \cref{lem:inner}.
+\subsection{Roadmap}
+\Cref{sec:inner} gives the inner method, which handles one box. \Cref{sec:oracle} constructs the localization oracle, using the inner method only through the inequality~\eqref{eq:boundary} of \cref{lem:inner}. \Cref{sec:outer-rewards} sets the parameters and proves \cref{thm:main}.
 
-\subsection{The inner cutting-plane method}\label{sec:inner}
+\section{The inner cutting-plane method}\label{sec:inner}
 
-In this subsection we fix a box $I=\prod_jI[j]$ with sides $I[j]=[a_j,b_j]\subseteq[0,1]$, where $a_j<b_j$ for every $j$. The outer method of \cref{sec:oracle} calls the inner method on such boxes.
+In this section we fix a box $I=\prod_jI_j$ with sides $I_j=[a_j,b_j]\subseteq[0,1]$, where $a_j<b_j$ for every $j$. We write $a\deq(a_j)_{j\in[d]}$ and $b\deq(b_j)_{j\in[d]}$ for its corners. The outer method of \cref{sec:oracle} calls the inner method on such boxes. We say that a point $y\in\X$ \emph{misses} $I$ if $y_j\notin I_j$ for every $j\in[d]$. Our goal is to extract information about the points $y\in\cN$ that miss $I$: we seek rewards satisfying~\eqref{eq:reward}, and a point that does not miss $I$ already receives a total reward of at least one from the rewards $r_j(v)=\indicator\{v\in I_j\}$.
 
-We study how to solve the minimax problem~\eqref{eq:ideal} approximately when the queries are restricted to $I$, that is,
+We study how to solve the minimax problem~\eqref{eq:ideal} approximately when the distribution is restricted to $I$ while the dual player can only choose points that miss $I$, that is,
 \begin{equation}\label{eq:ideal-I}
-  \inf_{\lambda\in\Delta(I)}\ \max_{y\in\X}\
+  \inf_{\lambda\in\Delta(I)}\ \max_{y\in\X\text{ missing }I}\
   \E_{x\sim\lambda}\langle G(x),V(y-x)\rangle\,.
 \end{equation}
-If the dual player chooses a point $y\in I$, the query $x=y$ is a good-enough response, since $V(0)=0$. However, we need to consider the case that the fixed point does not belong to the box, and then we cannot query at $y$. We say that a point $y\in\X$ \emph{misses} $I$ if $y[j]\notin I[j]$ for every $j\in[d]$. A point $y$ that does not miss $I$ receives a total reward of at least one from the rewards $r_j(u)=\indicator\{u\in I[j]\}$, so here we only consider points $y$ that miss $I$.
+The value of~\eqref{eq:ideal-I} is not necessarily at most zero; indeed, it may be large if $I$ does not contain a point of $\cN$.
 
-More specifically, let $y$ miss $I$, and consider the query $x\in I$ nearest to $y$, that is, $x[j]=a_j$ if $y[j]<a_j$ and $x[j]=b_j$ if $y[j]>b_j$. The $j$-th term $G(x)[j]\,V(y[j]-x[j])$ is negative if and only if $\sgn(G(x)[j])=\sgn(x[j]-y[j])$. We cannot control this sign, since $G(x)$ is only revealed by the query. We therefore decompose $G(x)=G_I^\perp(x)+G_I^\parallel(x)$, where
+To separate the ``positive part'' of this problem, we note that the sign of $V(y_j-x_j)$ only depends on whether $y_j<a_j$ or $y_j>b_j$. Therefore, we introduce the decomposition $G(x)=G_I^\perp(x)+G_I^\parallel(x)$, where
 \begin{equation}\label{eq:split}
- G_I^\perp(x)[j]\deq
+ G_I^\perp(x)_j\deq
  \begin{cases}
-   \min\{G(x)[j],0\} & x[j]=a_j,\\
-   \max\{G(x)[j],0\} & x[j]=b_j,\\
-   0 & a_j<x[j]<b_j,
+   \min\{G(x)_j,0\} & x_j=a_j,\\
+   \max\{G(x)_j,0\} & x_j=b_j,\\
+   0 & a_j<x_j<b_j,
  \end{cases}
  \qquad
  G_I^\parallel(x)\deq G(x)-G_I^\perp(x)\,.
 \end{equation}
-Thus $G_I^\parallel(x)[j]\ge0$ on the face $\{x[j]=a_j\}$ and $G_I^\parallel(x)[j]\le0$ on the face $\{x[j]=b_j\}$. We first solve the following minimax problem:
+By ``correcting'' the sign of $G$ at the edges, the following problem admits a GER:
 \begin{equation}\label{eq:inner-ideal}
-  \inf_{\lambda\in\Delta(I)}\ \sup_{y\in\X\text{ missing }I}\ \E_{x\sim\lambda}\langle G_I^\parallel(x),V(y-x)\rangle\,,
+  \inf_{\lambda\in\Delta(I)}\ \sup_{y\in\X\text{ missing }I}\ \E_{x\sim\lambda}\langle G_I^\parallel(x),V(y-x)\rangle\,.
 \end{equation}
-and then show that $G_I^\perp$ carries the Minty margin. To solve~\eqref{eq:inner-ideal}, we apply the following linear approximation of the field $V$.
+Indeed, given $y$ that misses $I$, we may choose $x_j=a_j$ if $y_j<a_j$ and $x_j=b_j$ if $y_j>b_j$. To convert~\eqref{eq:inner-ideal} to an affine problem, we apply the following linear approximation of $V$. After that, we discuss what a solution implies.
 
-\paragraph{Linear approximation of the field $V$.}
-The functions $v\mapsto V(u-v)$, for $u\in[0,1]$, do not lie in a low-dimensional linear space. However, when $I[j]$ does not contain $y[j]$, the function $v\mapsto V(y[j]-v)$ is well approximated on $I[j]$ by a function from a fixed low-dimensional linear space. The following lemma provides such an approximation. Its proof is in \cref{app:local}.
+\paragraph{Linear approximation of $V$.}
+The functions of the form $x\mapsto V(y-x)$ do not lie in a low-dimensional linear space. However, when $I_j$ does not contain $y_j$, the function $u\mapsto V(y_j-u)$ is well approximated on $I_j$ by a function from a fixed low-dimensional linear space. The following lemma provides such an approximation, and its proof is in \cref{app:local}.
 
 \begin{lemma}[Local approximation]\label{lem:common}
-Let $C=[a,b]\subseteq[0,1]$ with $a<b$, and let $S=O(p\tau^{-1}\log^2(p/\zeta))$ be as in~\eqref{eq:S}. There are maps $\Psi_C:C\to\Delta_S$ and $\Phi_C:[0,1]\to[-2,2]^S$ with the following properties.
+Let $C=[a,b]\subseteq[0,1]$ with $a<b$, and let $S$ be as in~\eqref{eq:S}, so that $S=O(p\tau^{-1}\log^2(4p/\zeta))$. There are maps $\Phi_C:C\to\Delta_S$ and $\Psi_C:[0,1]\to[-2,2]^S$ with the following properties.
 \begin{enumerate}[label=(\roman*)]
-  \item $|\langle\Phi_C(u),\Psi_C(v)\rangle-V(u-v)|\le\zeta$ for all $u\in[0,1]\setminus C$ and $v\in C$.
-  \item If $u>b$, every entry of $\Phi_C(u)$ is at least $\frac12(u-b)^r$. If $u<a$, every entry of $\Phi_C(u)$ is at most $-\frac12(a-u)^r$. If $a\leq u\leq b$, $\Phi_C(u)=0$.
-  \item For every $\varphi\in\R^S$ with $\langle\varphi,\Psi_C(a)\rangle>0>\langle\varphi,\Psi_C(b)\rangle$, a point $v\in C$ with $\langle\varphi,\Psi_C(v)\rangle=0$ can be computed with $O(S\tau^{-1}\log(4p/\zeta))$ arithmetic operations.
+  \item $|\langle\Phi_C(u),\Psi_C(v)\rangle-V(v-u)|\le\zeta$ for all $v\in[0,1]\setminus C$ and $u\in C$.
+  \item If $v>b$, every entry of $\Psi_C(v)$ is at least $\frac12(v-b)^{p-1}$. If $v<a$, every entry of $\Psi_C(v)$ is at most $-\frac12(a-v)^{p-1}$. If $a\leq v\leq b$, $\Psi_C(v)=0$.
+  \item For every $\psi\in\R^S$ with $\langle\psi,\Phi_C(a)\rangle>0>\langle\psi,\Phi_C(b)\rangle$, a point $u\in C$ with $\langle\psi,\Phi_C(u)\rangle=0$ can be computed with $O(S\tau^{-1}\log(4p/\zeta))$ arithmetic operations.
 \end{enumerate}
-For given $u,v$, both vectors $\Psi_C(v)$ and $\Phi_C(u)$ can be computed with $O(S)$ arithmetic operations.
+For given $u,v$, both vectors $\Phi_C(u)$ and $\Psi_C(v)$ can be computed with $O(S)$ arithmetic operations.
 \end{lemma}
 
-For $x\in I$ and $\varphi=(\varphi_j)_j$ in the box
-\begin{equation*}
-  \cB\deq\bigl([-2,2]^S\bigr)^d\subseteq\R^{n_{\rm f}},\qquad n_{\rm f}\deq dS\,,
-\end{equation*}
-define the field
+Therefore, we consider the following approximate parametrization of the map $x\mapsto V(y-x)$ on $I$:
 \begin{equation}\label{eq:Vhat}
-  \widehat V_I(x;\varphi)\deq\bigl(\langle\varphi_j,\Psi_{I[j]}(x[j])\rangle\bigr)_{j\in[d]}\,.
+  \widehat V(x;\psi)\deq\bigl(\langle\psi_j,\Phi_{I_j}(x_j)\rangle\bigr)_{j\in[d]}\,,\qquad \psi=(\psi_j)_j\in \cB\,,
 \end{equation}
-Let $y$ miss $I$, and put $\Phi_I(y)\deq(\Phi_{I[j]}(y[j]))_{j\in[d]}\in\cB$. Since $y[j]\notin I[j]$ for every $j$, \cref{lem:common}(i) gives $|\langle\Phi_{I[j]}(y[j]),\Psi_{I[j]}(v)\rangle-V(y[j]-v)|\le\zeta$ for all $j$ and $v\in I[j]$. Hence
+where the parameter set is the box
+\begin{equation*}
+  \cB\deq\bigl([-2,2]^S\bigr)^d\subseteq\R^{n_{\rm f}},\qquad n_{\rm f}\deq dS\,.
+\end{equation*}
+Let $y$ miss $I$, and put $\Psi_I(y)\deq(\Psi_{I_j}(y_j))_{j\in[d]}\in\cB$. Since $y_j\notin I_j$ for every $j$, \cref{lem:common}(i) gives
 \begin{equation}\label{eq:inner-approx}
-  \norm[1]{V(y-x)-\widehat V_I(x;\Phi_I(y))}\le d\zeta\qquad\text{for all $x\in I$}\,.
+  \norm[1]{V(y-x)-\widehat V(x;\Psi_I(y))}\le d\zeta\qquad\text{for all $x\in I$}\,.
 \end{equation}
-Therefore, to study the field $x\mapsto V(y-x)$ for $y$ that misses $I$, we only need to study the fields in the class $\{\widehat V_I(\cdot\,;\varphi):\varphi\in\cB\}$, which is parametrized by a box of dimension $n_{\rm f}$.
+Therefore, to study the map $x\mapsto V(y-x)$ for $y$ that misses $I$, we only need to study the maps in the class $\{\widehat V(\cdot\,;\psi):\psi\in\cB\}$, which is parametrized by a box of dimension $n_{\rm f}$.
 
 \paragraph{The minimax game and ellipsoid against hope.}
-Replacing the field of $y$ in~\eqref{eq:inner-ideal} by $\widehat V_I(\cdot\,;\varphi)$, we obtain the inner game
+Replacing $V(y-x)$ in~\eqref{eq:inner-ideal} by $\widehat V(\cdot\,;\psi)$, we obtain the inner game
 \begin{equation}\label{eq:inner-game}
-   \inf_{\lambda_I\in\Delta(I)}\ \max_{\varphi\in\cB}\
-    \E_{x\sim\lambda_I}U(x,\varphi)\,,
+   \inf_{\lambda_I\in\Delta(I)}\ \max_{\psi\in\cB}\
+    \E_{x\sim\lambda_I}U(x,\psi)\,,
 \end{equation}
 with the utility
 \begin{equation}\label{eq:inner-utility}
-   U(x,\varphi)\deq\langle G_I^\parallel(x),\widehat V_I(x;\varphi)\rangle=\sum_{j=1}^d G_I^\parallel(x)[j]\,\langle\varphi_j,\Psi_{I[j]}(x[j])\rangle\,.
+   U(x,\psi)\deq\langle G_I^\parallel(x),\widehat V(x;\psi)\rangle=\sum_{j=1}^d G_I^\parallel(x)_j\,\langle\psi_j,\Phi_{I_j}(x_j)\rangle\,.
 \end{equation}
-To apply ellipsoid against hope, we need a good-enough response: given $\varphi\in\cB$, a query $x\in I$ with $U(x,\varphi)\le0$. We choose each coordinate of $x$ by distinguishing three cases:
+To apply ellipsoid against hope, we need a good-enough response: given $\psi\in\cB$, a query $x\in I$ with $U(x,\psi)\le0$. We choose each coordinate of $x$ as follows:
 \begin{equation*}
-  x[j]=
+  x_j=
   \begin{cases}
-    a_j & \text{if } \langle\varphi_j,\Psi_{I[j]}(a_j)\rangle\le0\,,\\
-    b_j & \text{if } \langle\varphi_j,\Psi_{I[j]}(a_j)\rangle>0 \text{ and } \langle\varphi_j,\Psi_{I[j]}(b_j)\rangle\ge0\,,\\
-    v\in I[j] \text{ with } \langle\varphi_j,\Psi_{I[j]}(v)\rangle=0 & \text{if } \langle\varphi_j,\Psi_{I[j]}(a_j)\rangle>0>\langle\varphi_j,\Psi_{I[j]}(b_j)\rangle\,.
+    a_j & \text{if } \langle\psi_j,\Phi_{I_j}(a_j)\rangle\le0\,,\\
+    b_j & \text{if } \langle\psi_j,\Phi_{I_j}(a_j)\rangle>0 \text{ and } \langle\psi_j,\Phi_{I_j}(b_j)\rangle\ge0\,,\\
+    u\in I_j \text{ with } \langle\psi_j,\Phi_{I_j}(u)\rangle=0 & \text{if } \langle\psi_j,\Phi_{I_j}(a_j)\rangle>0>\langle\psi_j,\Phi_{I_j}(b_j)\rangle\,.
   \end{cases}
 \end{equation*}
-In the third case \cref{lem:common}(iii) computes such a point $v$. In the first case $G_I^\parallel(x)[j]\ge0$ by~\eqref{eq:split}, so the $j$-th term of~\eqref{eq:inner-utility} is nonpositive. The second case is symmetric, and in the third case the $j$-th term vanishes. Hence $U(x,\varphi)\le0$, whatever $G(x)$ is. After choosing $x$, we query $F(x)$ and stop if $x$ is accepted. By \cref{thm:eah}, the inner method either finds an accepted query, or computes a distribution $\lambda_I$ on at most $n_{\rm f}+2$ rejected queries in $I$ such that
+In the third case \cref{lem:common}(iii) computes such a point $u$. It is straightforward to verify $U(x,\psi)\le0$. By \cref{thm:eah}, the inner method computes a distribution $\lambda_I$ on at most $n_{\rm f}+2$ queries in $I$ such that
 \begin{equation}\label{eq:inner-guarantee}
- \max_{\varphi\in\cB}\E_{x\sim\lambda_I}U(x,\varphi)\le\zeta\,.
+ \max_{\psi\in\cB}\E_{x\sim\lambda_I}U(x,\psi)\le\zeta\,.
 \end{equation}
-It makes at most $O(n_{\rm f}^2\log(n_{\rm f}/\zeta))$ queries to $F$.
+Note that this implies
+\begin{equation*}
+  \E_{x\sim\lambda_I}\langle G_I^\parallel(x),V(y-x)\rangle\le(d+1)\zeta\qquad\text{for every $y\in\X$ missing $I$}\,.
+\end{equation*}
 
 \paragraph{Output: approximate fixed point or witness.}
-For the output, we read a witness vector $c^I$ off the distribution $\lambda_I$. For each endpoint $v$ of $I[j]$, let
+For the output, if all points in $\supp \lambda_I$ are rejected, we read two witness vectors $c^{I,+},c^{I,-}\in\R^d_{\ge0}$ off the distribution $\lambda_I$. For each $j\in[d]$, let
 \begin{equation}\label{eq:ci}
- c^I_{jv}\deq
-   \E_{x\sim\lambda_I}\bigl[G_I^\perp(x)[j]\,\indicator\{x[j]=v\}\bigr]\,.
+ c^{I,+}_j\deq\E_{x\sim\lambda_I}\bigl[G_I^\perp(x)_j\,\indicator\{x_j=b_j\}\bigr],\qquad
+ c^{I,-}_j\deq-\E_{x\sim\lambda_I}\bigl[G_I^\perp(x)_j\,\indicator\{x_j=a_j\}\bigr]\,.
 \end{equation}
-Now let $y\in\cN$ miss $I$. Testing~\eqref{eq:inner-guarantee} at $\varphi=\Phi_I(y)$ and using~\eqref{eq:inner-approx} together with $|G_I^\parallel(x)[j]|\le|G(x)[j]|\le1$, we find $\E_{x\sim\lambda_I}\langle G_I^\parallel(x),V(y-x)\rangle\le(d+1)\zeta$. On the other hand, every query in the support of $\lambda_I$ is rejected, so the Minty inequality (\cref{lem:minty}) gives $\E_{x\sim\lambda_I}\langle G(x),V(y-x)\rangle\ge\mrg$. Subtracting, $G_I^\perp$ carries almost all of the margin:
+Both are nonnegative by~\eqref{eq:split}.
+Now let $y\in\cN$ miss $I$. Since every $x\in\supp\lambda_I$ is rejected, the Minty inequality (\cref{lem:minty}) gives $\E_{x\sim\lambda_I}\langle G(x),V(y-x)\rangle\ge\mrg$. Therefore, since the precision satisfies $\zeta\le\frac{\mrg}{8d}$,
 \begin{equation*}
- \sum_{j,v}c^I_{jv}\,V(y[j]-v)=\E_{x\sim\lambda_I}\langle G_I^\perp(x),V(y-x)\rangle\ge\mrg-(d+1)\zeta\ge\frac34\mrg\,,
+ \langle c^{I,+},V(y-b)\rangle-\langle c^{I,-},V(y-a)\rangle=\E_{x\sim\lambda_I}\langle G_I^\perp(x),V(y-x)\rangle\ge\mrg-(d+1)\zeta\ge\frac34\mrg\,.
 \end{equation*}
-where the equality holds because $G_I^\perp(x)[j]$ vanishes unless $x[j]$ is an endpoint of $I[j]$. In words, on average $F$ pushes the queries out of $I$ towards $y$. We summarize this in the following lemma, which we prove in \cref{app:inner}.
+In words, on average $F$ pushes the queries out of $I$ towards $y$. We summarize the results in this section in the following lemma.
 
 \begin{lemma}[Inner method]\label{lem:inner}
-For any box $I$ as above, the inner method returns an accepted point or coefficients $c^I_{jv}$, which vanish unless $v\in\{a_j,b_j\}$ and satisfy
+For any box $I=\prod_j [a_j,b_j]$, there is an algorithm $\Inner(I)$ that either returns an accepted point or returns vectors $c^{I,+},c^{I,-}\in\R^d_{\ge0}$ such that, for every $j\in[d]$,
 \begin{equation}\label{eq:signs}
- c^I_{ja_j}\le0\le c^I_{jb_j},\qquad
- \sum_v |c^I_{jv}|\le1,\qquad c^I_{j0}=c^I_{j1}=0\,,
+ c^{I,+}+c^{I,-}\le\mathbf 1,\qquad c^{I,-}_j=0\ \text{if $a_j=0$},\qquad c^{I,+}_j=0\ \text{if $b_j=1$}\,,
 \end{equation}
 and
 \begin{equation}\label{eq:boundary}
- \sum_{j,v}c^I_{jv}\,V(y[j]-v)\ge \frac34\mrg\qquad\text{for every $y\in\cN$ missing $I$}\,.
+ \langle c^{I,+},V(y-b)\rangle-\langle c^{I,-},V(y-a)\rangle\ge \frac34\mrg\qquad\text{for every $y\in\cN$ missing $I$}\,.
 \end{equation}
-It makes at most $O(n_{\rm f}^2\log(n_{\rm f}/\zeta))$ queries to $F$.
+It takes polynomial time and makes polynomially many queries to $F$.
 \end{lemma}
-We call $I$ together with such coefficients a \emph{certified box}, and~\eqref{eq:boundary} its \emph{boundary inequality}.
+We call $I$ a \emph{failed box} if $\Inner(I)$ does not return an accepted point. For a failed box, we have the vectors $c^{I,+}, c^{I,-}$ together with the inequality~\eqref{eq:boundary}.
 
-\subsection{The outer cutting-plane method}\label{sec:oracle}
+\section{The outer cutting-plane method}\label{sec:oracle}
 
-In this subsection we implement the localization oracle of \cref{def:oracle}, using the inner method of \cref{sec:inner} as a subroutine. We develop the main algorithmic ideas below. 
+In this section we implement the localization oracle of \cref{def:oracle}, using the inner method of \cref{sec:inner} as a subroutine. We develop the main algorithmic ideas below.
 
-Fix weights $w_1,\ldots,w_d$ for the rest of this subsection. We will obtain the rewards from a few certified boxes $I^1,\ldots,I^J$ (\cref{lem:inner}) and choose rewards of the form
+Fix weights $w_1,\ldots,w_d$ for the rest of this section. We will obtain the rewards from a few failed boxes $I^{(1)},\ldots,I^{(K)}$ (\cref{lem:inner}) and choose rewards of the form
 \begin{equation}\label{eq:reward-form}
-  r_j(u)=\indicator\{u\in R[j]\}+\widehat r_j(u)\,,\qquad R[j]\deq\bigcup_{k=1}^J I^k[j]\,,
+  r_j(v)=\indicator\{v\in R_j\}+\widehat r_j(v)\,,\qquad R_j\deq\bigcup_{k=1}^K I^{(k)}_j\,,
 \end{equation}
-where we design $\widehat r_j\ge0$ below. Note that to make this response a localization oracle, we need the following conditions:
+where we design $\widehat r_j\ge0$ below. These rewards form a valid response of the localization oracle if the following conditions hold:
 \begin{itemize}
-  \item \emph{Cost:} $\sum_j w_j(R[j])+\sum_j\E_{u\sim w_j}\widehat r_j(u)\le\frac34$.
-  \item \emph{Coverage:} $\sum_j\widehat r_j(y[j])\ge1$ for every $y\in\cN$ with $y[j]\notin R[j]$ for all $j$. 
+  \item \emph{Cost:} $\sum_j w_j(R_j)+\sum_j\E_{v\sim w_j}\widehat r_j(v)\le\frac34$.
+  \item \emph{Coverage:} $\sum_j\widehat r_j(y_j)\ge1$ for every $y\in\cN$ with $y_j\notin R_j$ for all $j$.
 \end{itemize}
-We only need these because points $y$ with $y[j]\in R[j]$ for some $j$ already receive a total reward of at least one. In other words, if $y$ misses all the boxes, we just need to make sure that the \emph{residual} rewards $\widehat r_j(y[j])$ add up to at least one, and this allows us to consider approximation that is only accurate \emph{in average} over $w$.
+These conditions suffice because points $y$ with $y_j\in R_j$ for some $j$ already receive a total reward of at least one. In other words, if $y$ misses all the boxes, we only need the \emph{residual} rewards $\widehat r_j(y_j)$ to add up to at least one, which allows approximations that are accurate only \emph{on average} over $w$.
 
-\paragraph{Piecewise approximation of $V$.}
-To represent the maps $x\mapsto V(y-x)$ in a low-dimensional way, we make use of the approximation of \cref{sec:inner}. We divide the $j$-th coordinate into $n_{\cC}$ closed intervals with disjoint interiors, $[0,1]=\bigcup_{C\in\cC_j}C$ (with $\cC_j$ specified in \cref{lem:partitions} below), and apply \cref{lem:common} to each interval $C\in\cC_j$. 
+To enforce the cost condition for the selected boxes, we choose a large polynomial $N$ and for each coordinate $j$, we divide $[0,1]$ into $N$ intervals, the \emph{cells}, each with weight $\frac1N$ under $w_j$. In other words, we compute $0=u_j^{(0)}<u_j^{(1)}<\cdots<u_j^{(N)}=1$ such that $w_j([u_j^{(k-1)},u_j^{(k)}])=\frac1N$ for each $1\leq k\leq N$, and let $\cU_j=\{u_j^{(0)},\ldots,u_j^{(N)}\}$.\footnote{Since $w_j$ is a positive piecewise constant density, these points can be computed in polynomial time.} We only need to consider boxes $I=\prod_j[a_j,b_j]$ whose sides are cells, that is, $a_j<b_j$ are consecutive points of $\cU_j$. Adding the sides of such a box to the sets $R_j$ costs $d/N$.
 
-For $u\in[0,1]$, the vector $\bPhi_j(u)\deq(\Phi_C(u))_{C\in\cC_j}$ collects the blocks of all intervals. For a point $v\in[0,1]$, we fix an interval $C_{jv}\in\cC_j$ containing $v$, and let $\bPsi_j(v)$ be the vector that equals $\Psi_{C_{jv}}(v)$ on the block of $C_{jv}$ and vanishes on the other blocks. Then $\langle\bPhi_j(u),\bPsi_j(v)\rangle=\langle\Phi_{C_{jv}}(u),\Psi_{C_{jv}}(v)\rangle$. If $u\notin C_{jv}$, this is within $\zeta$ of $V(u-v)$ by \cref{lem:common}(i). If $u\in C_{jv}$, it vanishes by \cref{lem:common}(ii), and $|V(u-v)|=|u-v|^r$. Since $|u-v|^r\le|C_{jv}|^r$ for $u\in C_{jv}$, we obtain
-\begin{equation}\label{eq:readout-error}
-  \bigl|\langle\bPhi_j(u),\bPsi_j(v)\rangle-V(u-v)\bigr|
-  \le\zeta+e_{jv}(u)\,,\qquad
-  e_{jv}(u)\deq\bigl(|C_{jv}|^r-\zeta\bigr)_+\,\indicator\{u\in C_{jv}\}\,.
+\subsection{Motivation}\label{sec:outer-motivation}
+
+As in \cref{sec:inner}, we would like to define a minimax game and apply ellipsoid against hope, with the dual player holding a linear parametrization of the map $x\mapsto V(y-x)$. In this subsection, we leave the parametrization unspecified and discuss what we need from it. We specify it in \cref{sec:outer-construction}.
+
+\paragraph{``Crude'' approximation.} By applying \cref{lem:common} on a partition of $[0,1]$, we may construct feature maps $\bPhi_j$ and $\bPsi_j$ such that $V(y_j-x_j)\approx \tri{\bPhi_j(x_j)}{\bPsi_j(y_j)}$ up to \emph{non-negligible} errors. This lets us work with affine functions, provided that we handle the errors carefully. Take a convex set $\cP\subseteq\R^{n_{\rm lin}}$ of \emph{parameters} $\psi=(\psi_j)_{j\in[d]}$ containing $\bPsi(y)\deq(\bPsi_j(y_j))_{j\in[d]}$ for every $y\in\X$, and consider the maps $x\mapsto \widehat V(x;\psi)=(\widehat V_j(x_j;\psi))_{j\in[d]}$ with $\widehat V_j(u;\psi)=\tri{\bPhi_j(u)}{\psi_j}$, such that
+\begin{equation}\label{eq:guess-error}
+  \bigl|\widehat V_j(x_j;\bPsi(y))-V(y_j-x_j)\bigr|\le\zeta+e_j(x_j;y_j)\qquad\text{for all $j\in[d]$ and $x_j\in[0,1]$}\,,
 \end{equation}
-This allows us to introduce the feature map $\bPhi(y)\deq(\bPhi_j(y[j]))_{j\in[d]}$, so that $\langle\bPhi_j(y[j]),\bPsi_j(v)\rangle$ approximates the value $V(y[j]-v)$ of the field of $y$ up to $\zeta+e_{jv}(y[j])$. In the following, the dual player holds vectors corresponding to $\bPhi(y)$, as in \cref{sec:inner}, where it holds $\Phi_I(y)$.
+for some ``error'' functions $e_j(\cdot;\cdot):[0,1]^2\to\R_{\ge0}$.
+For $x\in\X$, we write $e(x;y)\deq (e_j(x_j;y_j))_{j\in[d]}$.
 
-Recall two further properties from \cref{lem:common}. The features $\Psi_C(v)$ are nonnegative and sum to one. If $u\notin C$, then by \cref{lem:common}(ii) every entry of $\Phi_C(u)$ has the sign of $u-v$ for $v\in C$, and magnitude at least $\frac12\dist(u,C)^r$. Hence the value $\langle\bPhi_j(y[j]),\bPsi_j(v)\rangle$ is bounded away from zero, with a known sign, once we know on which side of $C_{jv}$ the coordinate $y[j]$ lies. We do not know $y[j]$. However, if we split the axis at a point $m_j$ and know on which side of $m_j$ the coordinate $y[j]$ lies, then the blocks of $\bPhi_j(y[j])$ for the intervals on the other side have a known sign and magnitude at least $\frac12\dist(C,m_j)^r$. Rewarding the other side costs its weight under $w_j$, which is $\frac12$ when $m_j$ is the median. This is why we measure the approximation error against $\dist(C_{jv},m_j)^r$.
+Note that in \cref{sec:inner}, our approximation satisfies $e(x;y)=0$ for $x\in I$ and $y$ that misses the box $I$. In contrast, here $y_j$ may lie anywhere, and the map $x_j\mapsto V(y_j-x_j)$ is singular at $x_j=y_j$. So we cannot expect the errors to be controlled uniformly for $y_j\in[0,1]$ when $n_{\rm lin}$ is only polynomial. Below, we deal with the difficulties introduced by such ``inaccurate'' approximations.
 
-The second term $e_{jv}(u)$ in~\eqref{eq:readout-error} cannot be made small for every $u$. One key idea is that we only need the error to be small on average under the current weights:
-\begin{equation*}
-  \bar e_{jv}\deq\E_{u\sim w_j} e_{jv}(u)=w_j(C_{jv})\bigl(|C_{jv}|^r-\zeta\bigr)_+\,.
-\end{equation*}
-Therefore, we may choose the partition $\cC_j$ so that $\bar e_{jv}$ is small compared with $\dist(C_{jv},m_j)^r$, where $m_j$ is the \textbf{median} of $w_j$, that is, $w_j([0,m_j])=\frac12$. The construction is given in \cref{app:partitions}.
-
-\begin{lemma}[Coarse partition]\label{lem:partitions}
-Let $K\ge1$ be an integer. For each $j\in[d]$ there is a partition $\cC_j$ of $[0,1]$ into exactly $n_{\cC}=O(K\ln(1/\zeta)/r)$ closed intervals such that every $C\in\cC_j$ satisfies
-\begin{equation}\label{eq:coarse}
-  w_j(C)\bigl(|C|^r-\zeta\bigr)_+\le\frac{\dist(C,m_j)^r}{K^{1+r}}\,.
-\end{equation}
-In particular, $\bar e_{jv}\le K^{-1-r}\dist(C_{jv},m_j)^r$ for every $v\in[0,1]$. The partition can be computed with polynomially many operations in $K(1+\ln(1/\zeta)/r)$ and the number of pieces of $w_j$.
-\end{lemma}
-
-From now on $\cC_j$ is this partition, and we call its elements \emph{coarse intervals}. We specify $K$ in \cref{sec:costs}. Set
-\begin{equation}\label{eq:scale}
-  \alpha_{jv}\deq\frac12\dist(C_{jv},m_j)^r,\qquad\beta\deq\frac2{K^r}\,.
-\end{equation}
-Then \cref{lem:partitions} reads
-\begin{equation}\label{eq:average-error}
-       \bar e_{jv}\le\frac{\beta}{K}\alpha_{jv}\,.
-\end{equation}
-The average excess error is proportional to $\alpha_{jv}$, the scale at which the guesses below will be bounded away from zero.
-
-\paragraph{Hypotheses and the dual player's guess.}
-As in \cref{sec:inner}, the dual player replaces the field of an unknown point $y$ by a guess. A \emph{guess} is a vector $\vartheta\in\Pi$, where
-\begin{equation}\label{eq:readout}
-  n_{\rm lin}\deq Sdn_{\cC},\qquad \Pi\deq[-2,2]^{n_{\rm lin}}\,.
-\end{equation}
-It consists of a block $\vartheta_{j,C}\in[-2,2]^S$ for every $j\in[d]$ and $C\in\cC_j$. Write $\vartheta_j$ for the blocks of axis $j$. The value of $\vartheta$ at a point $v$ of axis $j$ is $\langle\vartheta_j,\bPsi_j(v)\rangle=\langle\vartheta_{j,C_{jv}},\Psi_{C_{jv}}(v)\rangle$. The guess representing a point $y$ is $\bPhi(y)\in\Pi$, whose values approximate the field of $y$ by~\eqref{eq:readout-error}. The number $n_{\rm lin}$ of coordinates is controlled by \cref{lem:partitions}.
-
-We will need guesses whose values are bounded away from zero, at the scale $\alpha_{jv}$ of the excess error. However, a guess in $\Pi$ could vanish. Here the median helps. Let $\cL\deq[d]\times\{-1,+1\}$, and let $\sigma_j(u)$ be $+1$ if $u>m_j$ and $-1$ otherwise. To each \emph{hypothesis} $\ell=(i,\sigma)\in\cL$ associate the half-box
-\begin{equation*}
-             X_\ell\deq\{y\in\X:\sigma_i(y[i])=\sigma\}\,.
-\end{equation*}
-Every $y$ lies in some $X_\ell$, and we can afford to restrict attention to a single hypothesis, since rewarding the other half of axis $i$ costs $\frac12$. Under $\ell$, consider a coarse interval $C$ of axis $i$ lying strictly on the other side of $m_i$. Then $y[i]\notin C$ and $\dist(y[i],C)\ge\dist(C,m_i)$, so by \cref{lem:common}(ii) every entry of the block $\Phi_C(y[i])$ of $\bPhi(y)$ has the sign $\sigma$ and magnitude at least $\frac12\dist(C,m_i)^r$. Let $P_\ell$ be the set of $\vartheta\in\Pi$ such that
-\begin{equation}\label{eq:hope}
-   \sigma\vartheta_{i,C}\ge\tfrac12\dist(C,m_i)^r\,\mathbf 1\qquad\text{for every $C\in\cC_i$ with $\sigma(m_i-v)>0$ for all $v\in C$}\,,
-\end{equation}
-where $\mathbf 1\in\R^S$ is the all-ones vector. Only the blocks on axis $i$ whose coarse intervals lie strictly on the side of $m_i$ opposite to $\sigma$ are restricted, so $P_\ell$ is a box. Since the features $\Psi_C(v)$ are nonnegative and sum to one, a lower bound on a block forces the value of the guess to be large at every point of its interval. The dual player chooses a \emph{profile} $\varphi=(\varphi^\ell)_{\ell\in\cL}\in\prod_\ell P_\ell$, with one guess for each hypothesis. The following lemma, proved in \cref{app:outer}, says that the profiles cover the guesses representing all points, and that at every point some guess of a profile is large.
-
-\begin{lemma}\label{lem:hope}
-For every $\ell\in\cL$ and $y\in X_\ell$, we have $\bPhi(y)\in P_\ell$. Moreover, for every profile $(\varphi^\ell)_{\ell\in\cL}\in\prod_\ell P_\ell$, every $j\in[d]$ and every $v\in[0,1]$,
-\begin{equation}\label{eq:large}
-                    \max_{\ell\in\cL}\bigl|\langle\varphi^\ell_j,\bPsi_j(v)\rangle\bigr|\ge\alpha_{jv}\,.
-\end{equation}
-\end{lemma}
-
-\paragraph{The minimax game and ellipsoid against hope.}
-The primal player chooses boxes. To keep their cost small, we only use boxes whose sides have small weight. Let $N\ge K$ be an integer that we specify in \cref{sec:costs}, and let $0=\theta_0<\theta_1<\cdots<\theta_N=1$ be the points with $w_j([0,\theta_i])=i/N$ (see \cref{app:partitions}). Write $\Theta_j\deq\{\theta_0,\ldots,\theta_N\}$. We call the intervals $[\theta_{i-1},\theta_i]$ \emph{cells}. They have weight $1/N$ and need not be nested with the coarse intervals. A \emph{box of cells} is a box $I=\prod_j I[j]$ where each $I[j]=[a_j,b_j]$ is a cell on axis $j$. Adding the sides of one box of cells to the sets $R[j]$ costs $d/N$. By \cref{lem:inner}, the inner method certifies any box of cells, unless it finds an accepted query. In the sequel, $I$ denotes the pair consisting of a box and its certificate. Let
-\begin{equation*}
-  \cT\deq\{(j,v):j\in[d],\ v\in\Theta_j\setminus\{0,1\}\},\qquad T\deq\max\{1,|\cT|\},\qquad \kappa\deq\frac1{12dT}\,.
-\end{equation*}
-The endpoints $0$ and $1$ are left out of $\cT$, since the coefficients vanish there by~\eqref{eq:signs}.
-
-For a certified box $I$ and a guess $\vartheta$, the combination of the values of $\vartheta$ is
-\begin{equation}\label{eq:AI}
- A_I(\vartheta)\deq\sum_{(j,v)\in\cT}c^I_{jv}\,\langle\vartheta_j,\bPsi_j(v)\rangle\,.
-\end{equation}
-If the values of $\vartheta$ point into $I$, that is, they are nonnegative at every $a_j$ and nonpositive at every $b_j$, then $A_I(\vartheta)\le0$ by~\eqref{eq:signs}. For $y\in\cN$ missing $I$, the combination $\sum_{j,v}c^I_{jv}V(y[j]-v)$ of the field of $y$ is at least $\frac34\mrg$ by~\eqref{eq:boundary}, and by~\eqref{eq:readout-error} the combination $A_I(\bPhi(y))$ differs from it by at most $d\zeta+\sum_{(j,v)\in\cT}|c^I_{jv}|\,e_{jv}(y[j])$. To absorb the excess errors, we ask the primal player for a margin proportional to
+\paragraph{Information from failed boxes.}
+Recall that a failed box $I=\prod_j[a_j,b_j]$ with corners $a$ and $b$ comes with vectors $c^{I,+},c^{I,-}\in\R^d_{\ge0}$ satisfying~\eqref{eq:signs} and~\eqref{eq:boundary}. For a parameter $\psi$, the corresponding combination of its values is
 \begin{equation}\label{eq:DI}
-                       D_I\deq\sum_{(j,v)\in\cT}|c^I_{jv}|\,\alpha_{jv}\,.
+  D^I(\psi)\deq\langle c^{I,+},\widehat V(b;\psi)\rangle-\langle c^{I,-},\widehat V(a;\psi)\rangle\,,
 \end{equation}
-The primal player chooses a hypothesis $\ell$ and a certified box $I$, and the dual player receives the utility
-\begin{equation}\label{eq:outer-utility}
- U\bigl((\ell,I),\varphi\bigr)\deq A_I(\varphi^\ell)+\kappa D_I\,,
+and the corresponding combination of the errors at $y$ is
+\begin{equation}\label{eq:EI}
+  E^I(y)\deq\langle c^{I,+},e(b;y)\rangle+\langle c^{I,-},e(a;y)\rangle\,.
 \end{equation}
-which depends only on the guess for the hypothesis $\ell$. The game is
+Let $y\in\cN$ miss $I$. By~\eqref{eq:guess-error} and~\eqref{eq:signs}, inequality~\eqref{eq:boundary} gives
+\begin{equation}\label{eq:approx-boundary}
+  D^I(\bPsi(y))+E^I(y)\ge\langle c^{I,+},V(y-b)\rangle-\langle c^{I,-},V(y-a)\rangle-d\zeta\ge\frac34\mrg-d\zeta\ge\frac58\mrg\,.
+\end{equation}
+
+\paragraph{A naive attempt.} To make use of the information from failed boxes above, we note that $D^I(\psi)$ is linear in $\psi$, and hence ellipsoid against hope can be applied to solve the problem $\min_{\pi\in\Delta(\cI)}\max_{\psi\in\cP}\E_{I\sim\pi}D^I(\psi)$, where $\cI$ is an appropriate set of failed boxes. This is not hard to implement, and it yields a distribution $\pi$ with $\max_{\psi\in\cP}\E_{I\sim\pi}D^I(\psi)\le\zeta$, and by~\eqref{eq:approx-boundary}, every $y\in\cN$ that misses all $I\in\supp\pi$ satisfies $\E_{I\sim\pi}E^I(y)\ge\frac58\mrg-\zeta\ge\mrg/2$. It is therefore natural to take
+\begin{equation}\label{eq:naive-rewards}
+  \widehat r_j(v)=\frac{1}{\nu}\E_{I\sim\pi}\bigl[c^{I,+}_je_j(b_j;v)+c^{I,-}_je_j(a_j;v)\bigr]\,,
+\end{equation}
+with $\nu=\mrg/2$,
+so that $\sum_j\widehat r_j(y_j)=\frac2\mrg\E_{I\sim\pi}E^I(y)\ge1$. However, for the cost condition, we need
+\begin{equation*}
+  \sum_j\E_{v\sim w_j}\widehat r_j(v)=\frac2\mrg\,\E_{I\sim\pi}\E_{y\sim w}E^I(y)=O(1)\,,
+\end{equation*}
+which is hard to ensure since $\mrg$ is only $\poly(\eps)$.
+
+\paragraph{A second attempt.}
+The failure above indicates that we need to consider the following average error in the minimax game:
+\begin{equation}\label{eq:EIbar}
+  \bar E^I\deq\E_{y\sim w}E^I(y)\,.
+\end{equation}
+Suppose that we have an appropriate GER so that we can find $\pi\in\Delta(\cI)$ such that
+\begin{equation}\label{eq:shifted-target}
+  \max_{\psi\in\cP}\E_{I\sim\pi}\bigl[D^I(\psi)+8\bar E^I\bigr]\le\zeta\,.
+\end{equation}
+Then for $y\in\cN$ that misses every $I\in \supp\pi$, we have $\E_{I\sim\pi}E^I(y)\ge\mrg/2+8\,\E_{I\sim\pi}\bar E^I$. So we may choose $\widehat{r}$ as in~\eqref{eq:naive-rewards} with $\nu=\mrg/2+8\,\E_{I\sim\pi}\bar E^I$, which satisfies
+\begin{equation*}
+  \sum_j\widehat r_j(y_j)=\frac{1}{\nu}\E_{I\sim\pi}E^I(y)\ge1\,,\qquad
+  \sum_j\E_{v\sim w_j}\widehat r_j(v)=\frac1\nu\E_{I\sim\pi}\bar E^I\le\frac18\,.
+\end{equation*}
+
+However, it is challenging to construct a GER, that is, given $\psi\in\cP$, to efficiently find a failed box $I$ with $D^I(\psi)+8\bar E^I\le0$. From the definition of $D^I$, we may choose a box $I$ such that $\widehat V(a;\psi)\ge0\ge\widehat V(b;\psi)$, which guarantees
+\begin{equation}\label{eq:ger-identity}
+  D^I(\psi)+8\bar E^I=-\bigl\langle c^{I,+},|\widehat V(b;\psi)|-8\bar e(b)\bigr\rangle-\bigl\langle c^{I,-},|\widehat V(a;\psi)|-8\bar e(a)\bigr\rangle\,,
+\end{equation}
+where we define
+\begin{equation*}
+  \bar e(x)\deq\E_{y\sim w}e(x;y)=\bigl(\bar e_j(x_j)\bigr)_{j\in[d]}\,,\qquad \bar e_j(u)\deq\E_{v\sim w_j}e_j(u;v)\,.
+\end{equation*}
+So we need to guarantee the following coordinatewise margin condition for every $j\in[d]$:
+\begin{equation}\label{eq:need-large}
+  \bigl|\widehat V_j(u;\psi)\bigr|\ge8\bar e_j(u)\qquad\text{for $u\in\{a_j,b_j\}$}\,.
+\end{equation}
+However, the parameter set $\cP$ must contain $\bPsi(x)$ for $x\in\{a,b\}$, and intuitively we may have $\widehat V(x;\bPsi(x))\approx V(x-x)=0$. So naively enforcing~\eqref{eq:need-large} requires uniform control of $\bar e(x)$, which is still intractable. To overcome this issue, we look deeper into how the approximation $\widehat{V}$ is constructed and what it may give us.
+
+\paragraph{Specifics: piecewise approximation of $V$.}
+To represent the maps $x\mapsto V(y-x)$ in a low-dimensional way, we make use of the approximation of \cref{sec:inner}. We divide the $j$-th coordinate into $n_{\cC}$ closed intervals with disjoint interiors, $[0,1]=\bigcup_{C\in\cC_j}C$, and apply \cref{lem:common} to each interval $C\in\cC_j$. The partitions $\cC_j$ need to be chosen carefully, as we specify later.
+
+We can then define the approximation by taking
+\begin{equation}\label{eq:coarse-linear}
+  \bPsi_j(y_j)\deq(\Psi_C(y_j))_{C\in\cC_j}, \qquad \bPhi_j(x_j)\deq(\indicator\{C=C_j(x_j)\}\,\Phi_C(x_j))_{C\in\cC_j}.
+\end{equation}
+The resulting approximation $\widehat V_j(x_j;\bPsi(y))=\langle\Phi_{C_j(x_j)}(x_j),\Psi_{C_j(x_j)}(y_j)\rangle$ of $V(y_j-x_j)$ satisfies
+\begin{equation}\label{eq:readout-error}
+  \bigl|\widehat V_j(x_j;\bPsi(y))-V(y_j-x_j)\bigr|\le\zeta+e_j(x_j;y_j)\,,\qquad
+  e_j(u;v)\deq\bigl(|C_j(u)|^{p-1}-\zeta\bigr)_+\,\indicator\{v\in C_j(u)\}\,,
+\end{equation}
+where we denote by $C_j(u)\in\cC_j$ the interval containing $u$ (fixing one of the two when $u$ is a common endpoint), and write $C_j(x)\deq C_j(x_j)$. In the following, with a slight abuse of notation, we also write $\widehat V_j(x;y)=\widehat V_j(x_j;\bPsi(y))$.
+
+Under this construction, we recall two further properties from \cref{lem:common}: for $x_j\in C$, we have $\Phi_C(x_j)\in \Delta_S$, and
+\begin{equation*}
+  \sgn(y_j-x_j)\,\Psi_C(y_j)\ge\tfrac12\dist(y_j,C)^{p-1}\,\mathbf 1\qquad\text{for $y_j\notin C$}\,.
+\end{equation*}
+In other words, the sign of $\widehat V_j(x;y)$ is determined by the side of $C_j(x)$ on which $y_j$ lies:
+\begin{itemize}
+  \item When $y_j\in C_j(x)$, $\widehat V_j(x;y)=0$.
+  \item When $y_j$ is on the left of $C_j(x)$, i.e., $y_j<\min C_j(x)$, $\widehat V_j(x;y)\le-\frac12\dist(y_j,C_j(x))^{p-1}$.
+  \item When $y_j$ is on the right of $C_j(x)$, i.e., $y_j>\max C_j(x)$, $\widehat V_j(x;y)\ge\frac12\dist(y_j,C_j(x))^{p-1}$.
+\end{itemize}
+Note that this is consistent with the target $V(y_j-x_j)=\sgn(y_j-x_j)\,|y_j-x_j|^{p-1}$.
+
+While these cases are clean and useful for ensuring the margin condition~\eqref{eq:need-large}, the margin condition still depends on the relationship between $x$ and $y$, falling short of our motivation. Therefore, in the following, for each coordinate $j$, we split $[0,1]$ at a point $m_j$, and consider on which side of $m_j$ the coordinate $y_j$ lies. For reasons that will become clear soon, we choose the \emph{median} $m_j$ of $w_j$, that is, $w_j([0,m_j])=\frac12$.
+
+\paragraph{Hypotheses.}
+With the split points $m_j$ chosen, we can now deduce the margin condition from a hypothesis on \emph{which side of $m_j$ the coordinate $y_j$ lies on}. More specifically, we have the following cases:
+\begin{itemize}
+  \item When $y_j$ and $C_j(x)$ lie on opposite sides of $m_j$, we have $|\widehat V_j(x;y)|\ge\frac12\dist(C_j(x),m_j)^{p-1}$.
+  \item When $y_j$ and $C_j(x)$ lie on the same side of $m_j$, $y_j$ may lie in $C_j(x)$ and $\widehat V_j(x;y)$ may vanish.
+\end{itemize}
+Therefore, for each coordinate $j$, we can split the hypercube $\X$ as
+\begin{equation*}
+  \X=\cX^{(j,+1)}\sqcup\cX^{(j,-1)}\,,\qquad \cX^{(j,\sigma)}\deq\{y\in\X:\sgn_j(y_j)=\sigma\}\,,
+\end{equation*}
+where $\sgn_j(v)\deq+1$ if $v>m_j$ and $\sgn_j(v)\deq-1$ otherwise. Then, for $y\in\cX^{(j,\sigma)}$, we can guarantee~\eqref{eq:need-large} as long as $I$ lies on the opposite side \emph{and} the inequality $8\bar e_j(u)\le\frac12\dist(C_j(u),m_j)^{p-1}$ holds for $u\in\{a_j,b_j\}$. The latter condition is central to our construction of the partition $\cC$ (\cref{sec:outer-construction}), as we can control $\bar e_j(u)\le w_j(C_j(u))\,|C_j(u)|^{p-1}$ by the length of $C_j(u)$ and its weight.
+
+With this observation, we relax the minimax problem~\eqref{eq:shifted-target} to
+\begin{equation}\label{eq:relaxed}
+  \min_{i,\sigma}\
+  \min_{\pi\in\Delta(\cI)}\
+  \max_{\psi\in \cP^{(i,\sigma)}}\
+  \E_{I\sim\pi}\bigl[D^I(\psi)+8\bar E^I\bigr]
+  \le\zeta\,,
+\end{equation}
+where $\cP^{(i,\sigma)}$ is the linear relaxation of $\cX^{(i,\sigma)}$ (defined in~\eqref{eq:hope} below). Intuitively, this weaker minimax problem allows the min-player to select $(i,\sigma)$ specifying the side of $y$ and attempt to select boxes that \emph{only rule out $y$ on this side}. By doing so, the boxes can miss all of the other side $(i,-\sigma)$, and we can simply reward this side. Its contribution to the cost is at most $\frac12$ as we choose $m_j$ to be the median.
+
+\paragraph{Ellipsoid against hope on the relaxed minimax problem.} To apply ellipsoid against hope, note that the minimax problem~\eqref{eq:relaxed} is equivalent to
 \begin{equation}\label{eq:outer-game}
- \inf_{\pi}\ \max_{\varphi\in\prod_\ell P_\ell}\
- \E_{(\ell,I)\sim\pi}\bigl[A_I(\varphi^\ell)+\kappa D_I\bigr]\,,
+\min_{\pi\in\Delta(\cI\times [d]\times \{-1,1\})}\
+\max_{\bpsi\in\prod_{i,\sigma}\cP^{(i,\sigma)}}\
+\E_{(I,i,\sigma)\sim\pi}
+\bigl[D^I(\psi^{(i,\sigma)})+8\bar E^I\bigr]\,,
 \end{equation}
-where $\pi$ ranges over distributions on primal moves. It is a game of the form~\eqref{eq:eah-game} with $n=2dn_{\rm lin}$ (\cref{app:outer}). So ellipsoid against hope applies once we can respond to every profile.
-
-\paragraph{The good-enough response.}
-Given a profile $\varphi$, we need a move $(\ell,I)$ with $A_I(\varphi^\ell)\le-\kappa D_I$. By~\eqref{eq:large}, at every endpoint some guess of the profile is large. Different hypotheses may be large at different endpoints, however, and an average of the guesses could cancel them. The sign-flipping argument of Bang's lemma~\citep{Ban51,Bal91} finds a mixture that is large at every endpoint. We prove the following lemma in \cref{app:outer}.
-
-\begin{lemma}\label{lem:pooling}
-Given the values $\langle\varphi^\ell_j,\bPsi_j(v)\rangle$, a convex combination $\bar\varphi=\sum_\ell\theta_\ell\varphi^\ell$ such that
-\begin{equation}\label{eq:decided}
-                       \bigl|\langle\bar\varphi_j,\bPsi_j(v)\rangle\bigr|\ge\kappa\alpha_{jv}\qquad((j,v)\in\cT)
+i.e., we introduce one parameter $\psi^{(i,\sigma)}$ for each hypothesis $(i,\sigma)\in\cL\deq[d]\times\{-1,+1\}$, and call $\bpsi=(\psi^{(i,\sigma)})_{(i,\sigma)\in\cL}$ a \emph{profile}. We construct the sets $\cP^{(i,\sigma)}$ as
+\begin{equation}\label{eq:hope}
+  \cP^{(i,\sigma)}\deq\bigl\{\psi\in\cP:\ \sigma\psi_{i,C}\ge\tfrac12\dist(C,m_i)^{p-1}\,\mathbf 1\ \text{for every $C\in\cC_i$ with $m_i\notin C$ and $\sgn_i(C)=-\sigma$}\bigr\}\,,
 \end{equation}
-can be found deterministically in $O(d^2T^3)$ arithmetic operations.
+where $\psi_{i,C}$ is the block of $\psi_i$ for the interval $C$, and $\sgn_i(C)$ is the common value of $\sgn_i$ on $C$. Then, the crucial fact is that we can easily enforce the margin condition~\eqref{eq:need-large} for \emph{at least one of the parameters $\psi^{(i,\sigma)}$}. More specifically, for any profile $\bpsi$ and any $x\in\X$, we have
+\begin{equation}\label{eq:large}
+  \max_{i,\sigma} \bigl|\widehat{V}_j(x_j;\psi^{(i,\sigma)})\bigr|\geq \frac{1}{2}\dist(C_j(x_j),m_j)^{p-1}=:\alpha_j(x_j)\qquad(j\in[d])\,.
+\end{equation}
+To construct a GER, we only need to find, for a given profile $\bpsi$, a hypothesis $(i,\sigma)$ and a failed box $I$ with $D^I(\psi^{(i,\sigma)})+8\bar E^I\le0$.
+Then, by Bang's lemma~\citep{Ban51,Bal91}, we can find a convex combination $\bar\psi$ of the parameters of the profile with $|\widehat V_j(u;\bar\psi)|\ge \kappa\alpha_j(u)$ at every endpoint $u\in \cU_j$, where $\kappa=\frac{1}{12dT}$ and $T$ is the number of points of $\cU_j\setminus\{0,1\}$ over all $j$ (\cref{thm:bang}; details in \cref{sec:outer-bang}). Then, we choose a box $I$ such that $\widehat V(a;\bar\psi)\ge0\ge\widehat V(b;\bar\psi)$ and we can guarantee $D^I(\bar\psi)+8\bar E^I\le0$ if
+\begin{equation}\label{eq:requirement}
+  8\bar e_j(u)\le\kappa\alpha_j(u)\qquad\text{for every endpoint $u$ on every axis $j$}\,.
+\end{equation}
+Since $\bar\psi$ is a convex combination, some hypothesis $(i,\sigma)$ then satisfies $D^I(\psi^{(i,\sigma)})+8\bar E^I\le0$, giving a good-enough response $(i,\sigma,I)$.
+
+\paragraph{Constructing rewards.} After solving the problem above with ellipsoid against hope, we can find $(i,\sigma)$ and a distribution $\pi\in\Delta(\cI)$ such that
+\begin{equation*}
+  \max_{\psi\in\cP^{(i,\sigma)}}\E_{I\sim\pi}\bigl[D^I(\psi)+8\bar E^I\bigr]\le\zeta\,.
+\end{equation*}
+We can then take the boxes as in the second attempt, namely the boxes in $\supp\pi$ and the residual rewards~\eqref{eq:naive-rewards}. Since $\cP^{(i,\sigma)}$ is a relaxation of $\cX^{(i,\sigma)}$, as in the second attempt these cover every $y\in\cN\cap\cX^{(i,\sigma)}$ that misses all the boxes, at cost at most $\frac18$. In addition, we reward the other side $\{v:\sgn_i(v)\ne\sigma\}$ of axis $i$, which covers every $y\notin\cX^{(i,\sigma)}$ at cost $\frac12$.
+
+\subsection{Linear approximation and hypothesis}\label{sec:outer-construction}
+
+We first construct the partitions $\cC_j$ used in \cref{sec:outer-motivation}. As discussed there, we need partitions $\cC_j$ that ensure
+\begin{equation*}
+  w_j(C)\bigl(|C|^{p-1}-\zeta\bigr)_+\leq \rho^p \cdot \dist(C,m_j)^{p-1}
+\end{equation*}
+for an appropriate small parameter $\rho\in(0,\frac12]$. The following lemma, proved in \cref{app:partitions}, constructs such partitions.
+
+\begin{lemma}[Partition]\label{lem:partitions}
+Let $\rho\in(0,\frac12]$ and
+\begin{equation}\label{eq:nC}
+  n_{\cC}\deq\Bigl\lfloor\frac4\rho\Bigl(1+\frac{\ln(1/\zeta)}{p-1}\Bigr)\Bigr\rfloor\,.
+\end{equation}
+For every $j\in[d]$, there is a partition $\cC_j$ of $[0,1]$ into exactly $n_{\cC}$ closed intervals such that every $C\in\cC_j$ satisfies
+\begin{equation}\label{eq:coarse}
+  w_j(C)\bigl(|C|^{p-1}-\zeta\bigr)_+\le\rho^{p}\dist(C,m_j)^{p-1}\,.
+\end{equation}
+Every $C\in\cC_j$ lies in $[0,m_j]$ or in $[m_j,1]$, and $\cC_j$ can be computed with polynomially many operations in $n_{\cC}$ and the number of pieces of $w_j$.
 \end{lemma}
 
-We use the signs of $\bar\varphi$ to choose the box. On each axis, label $0$ positive, $1$ negative, and every other cell endpoint by the sign of the value of $\bar\varphi$ there, with zero counted as positive. Choose consecutive cell endpoints $a_j<b_j$ labeled positive and negative, respectively. The inner method certifies $I=\prod_j[a_j,b_j]$, unless it finds an accepted query. Since the values of $\bar\varphi$ point into $I$, \eqref{eq:signs} and~\eqref{eq:decided} give
+Now, we can construct the approximation following our discussion around \eqref{eq:coarse-linear}. More specifically, for every $j\in[d]$ and $C\in\cC_j$, let $\Phi_C$ and $\Psi_C$ be the maps of \cref{lem:common}, and define $\bPhi_j$ and $\bPsi_j$ by~\eqref{eq:coarse-linear}. A parameter $\psi=(\psi_j)_{j\in[d]}$ consists of a block $\psi_{j,C}\in\R^S$ for every $j\in[d]$ and $C\in\cC_j$, and the parameter set is
+\begin{equation}\label{eq:readout}
+  \cP\deq[-2,2]^{n_{\rm lin}}\,,\qquad n_{\rm lin}\deq Sdn_{\cC}\,.
+\end{equation}
+For $\psi\in\cP$ and $u\in[0,1]$, the approximation only reads the block of the interval containing $u$:
 \begin{equation*}
- A_I(\bar\varphi)
- =-\sum_{(j,v)\in\cT}|c^I_{jv}|\,\bigl|\langle\bar\varphi_j,\bPsi_j(v)\rangle\bigr|
- \le-\kappa D_I\,.
+  \widehat V_j(u;\psi)=\tri{\bPhi_j(u)}{\psi_j}=\tri{\Phi_{C_j(u)}(u)}{\psi_{j,C_j(u)}}\,.
 \end{equation*}
-Since $A_I$ is linear and $\bar\varphi$ is a convex combination, some hypothesis $\ell$ satisfies $A_I(\varphi^\ell)\le A_I(\bar\varphi)\le-\kappa D_I$, and we return $(\ell,I)$. Note that the box is chosen before its coefficients are known. \Cref{alg:outer-ger} in \cref{app:outer} specifies this response.
+We use the following properties of this construction.
+
+\paragraph{Approximation error.} By \cref{lem:common}(ii), every entry of $\Psi_C(v)$ lies in $[-2,2]$, so $\bPsi(y)\in\cP$ for every $y\in\X$. Let $y\in\X$, $j\in[d]$ and $u\in[0,1]$, and write $C\deq C_j(u)$. If $y_j\notin C$, then $|\widehat V_j(u;\bPsi(y))-V(y_j-u)|\le\zeta$ by \cref{lem:common}(i). If $y_j\in C$, then $\Psi_C(y_j)=0$ by \cref{lem:common}(ii), so $\widehat V_j(u;\bPsi(y))=0$, while $|V(y_j-u)|\le|C|^{p-1}\le\zeta+(|C|^{p-1}-\zeta)_+$. This proves~\eqref{eq:readout-error}, and hence~\eqref{eq:guess-error} holds with the errors $e_j$ defined in~\eqref{eq:readout-error}.
+
+\paragraph{Average error.} Taking the expectation of $e_j(u;v)$ in~\eqref{eq:readout-error} over $v\sim w_j$, and using~\eqref{eq:coarse} and the definition of $\alpha_j$ in~\eqref{eq:large}, we obtain
+\begin{equation}\label{eq:average-error}
+  \bar e_j(u)=w_j(C_j(u))\bigl(|C_j(u)|^{p-1}-\zeta\bigr)_+\le\rho^p\dist(C_j(u),m_j)^{p-1}=\beta\rho\,\alpha_j(u)\,,\qquad \beta\deq2\rho^{p-1}\,.
+\end{equation}
+In particular, the requirement~\eqref{eq:requirement} holds as soon as $8\beta\rho\le\kappa$.
+
+\paragraph{Hypotheses.} Each set $\cP^{(i,\sigma)}$ in~\eqref{eq:hope} is a box: it restricts every entry of a block $\psi_{i,C}$ with $m_i\notin C$ and $\sgn_i(C)=-\sigma$ to $[\frac12\dist(C,m_i)^{p-1},2]$ if $\sigma=+1$, and to $[-2,-\frac12\dist(C,m_i)^{p-1}]$ if $\sigma=-1$. These intervals have length at least $\frac32$, since $\dist(C,m_i)\le1$. Moreover, $\cP^{(i,\sigma)}$ is a relaxation of $\cX^{(i,\sigma)}$ in the sense that
+\begin{equation}\label{eq:relax}
+  \bPsi(y)\in\cP^{(i,\sigma)}\qquad\text{for every $(i,\sigma)\in\cL$ and $y\in\cX^{(i,\sigma)}$}\,.
+\end{equation}
+Indeed, let $y\in\cX^{(i,+1)}$, so that $y_i>m_i$, and let $C\in\cC_i$ with $m_i\notin C$ and $\sgn_i(C)=-1$. Then $C$ lies on the left of $m_i$, so $y_i>\max C$, and by \cref{lem:common}(ii) every entry of $\Psi_C(y_i)$ is at least $\frac12(y_i-\max C)^{p-1}\ge\frac12\dist(C,m_i)^{p-1}$. The case $\sigma=-1$ is symmetric. Finally,~\eqref{eq:large} holds for every profile $\bpsi\in\prod_{i,\sigma}\cP^{(i,\sigma)}$ and every $x\in\X$. Indeed, fix $j\in[d]$ and $u\deq x_j$ with $\alpha_j(u)>0$, so that $m_j\notin C_j(u)$. For $\sigma\deq-\sgn_j(C_j(u))$, the block $\psi^{(j,\sigma)}_{j,C_j(u)}$ is restricted in~\eqref{eq:hope}, and since $\Phi_{C_j(u)}(u)\in\Delta_S$, we have $\sigma\,\widehat V_j(u;\psi^{(j,\sigma)})\ge\alpha_j(u)$.
+
+\subsection{Bang's lemma and GER}\label{sec:outer-bang}
+
+\newcommand{\sv}{\mathsf{v}}
+\newcommand{\su}{\mathsf{u}}
+A crucial step of \cref{sec:outer-motivation} is the following: given a profile $\bpsi$ such that~\eqref{eq:large} holds, find a convex combination $\bar\psi$ of its parameters such that $|\widehat V_j(u;\bar\psi)|\ge\kappa\alpha_j(u)$ holds at every endpoint $u$. We follow the sign-flipping argument of Bang's lemma~\citep{Ban51,Bal91} as summarized below.
+
+\begin{theorem}\label{thm:bang}
+Suppose that we are given vectors $\sv_1,\ldots,\sv_m,\su_1,\ldots,\su_l\in \R^n$. Then we can compute a convex combination $\bar\su=\sum_{k=1}^l\theta_k\su_k$ with $O(lmn+l^2m^3)$ arithmetic operations such that
+\begin{equation}\label{eq:bang-guarantee}
+  |\tri{\sv_i}{\bar{\su}}|\geq \frac{1}{6lm}\max_{k\in [l]}|\tri{\sv_i}{\su_k}|\,, \qquad \forall i\in[m]\,.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For $i\in[m]$, compute $\xi^{(i)}\deq(\tri{\sv_i}{\su_k})_{k\in[l]}\in\R^l$ with $O(lmn)$ operations. If $\xi^{(i)}=0$, then~\eqref{eq:bang-guarantee} holds trivially for $i$, so we assume that $\xi^{(i)}\neq0$ for every $i$, and write $\hat\xi^{(i)}\deq\xi^{(i)}/\nrm{\xi^{(i)}}$. Initialize all signs $\chi^{(i)}$ to $+1$ and put
+\begin{equation}\label{eq:bang}
+  \omega\deq\tfrac32\mathbf 1+\frac1{2m}\sum_{i=1}^m\chi^{(i)}\hat\xi^{(i)}\in\R^l\,.
+\end{equation}
+As long as there is an $i$ with $|\tri{\omega}{\hat\xi^{(i)}}|\le1/(3m)$, flip $\chi^{(i)}$ and update $\omega$ according to~\eqref{eq:bang}. Every entry of $\omega$ stays in $[1,2]$, since the sum in~\eqref{eq:bang} has $m$ unit vectors. A flip replaces $\omega$ by $\omega'=\omega-\chi^{(i)}\hat\xi^{(i)}/m$, where $\chi^{(i)}$ is the sign before the flip, so
+\begin{equation*}
+  \nrm{\omega'}^2-\nrm{\omega}^2
+  =\frac{1}{m^2}-\frac{2\chi^{(i)}}{m}\tri{\omega}{\hat\xi^{(i)}}
+  \ge\frac{1}{3m^2}\,.
+\end{equation*}
+Since $l\le\nrm{\omega}^2\le4l$, there are at most $9lm^2$ flips. Maintaining the $m$ inner products $\tri{\omega}{\hat\xi^{(i)}}$, each flip takes $O(lm)$ operations. On termination, set $\theta\deq\omega/\tri{\omega}{\mathbf 1}$. Since $\tri{\omega}{\mathbf 1}\le2l$, for every $i\in[m]$,
+\begin{equation*}
+  |\tri{\sv_i}{\bar\su}|=|\tri{\theta}{\xi^{(i)}}|
+  =\frac{\nrm{\xi^{(i)}}\,|\tri{\omega}{\hat\xi^{(i)}}|}{\tri{\omega}{\mathbf 1}}
+  \ge\frac{\nrm{\xi^{(i)}}}{6lm}
+  \ge\frac1{6lm}\max_{k\in[l]}|\tri{\sv_i}{\su_k}|\,.\qedhere
+\end{equation*}
+\end{proof}
+
+We can directly apply \cref{thm:bang} to our setting. Let
+\begin{equation*}
+  \cT\deq\{(j,u):j\in[d],\ u\in\cU_j\setminus\{0,1\}\}\,,\qquad T\deq|\cT|=d(N-1)\,,\qquad \kappa\deq\frac1{12dT}\,.
+\end{equation*}
+The endpoints $0$ and $1$ are left out, since the coefficients vanish there by~\eqref{eq:signs}. Given a profile $\bpsi\in\prod_{i,\sigma}\cP^{(i,\sigma)}$, take its $l=2d$ parameters $\psi^{(i,\sigma)}$ as the vectors $\su_k$, and for each $(j,u)\in\cT$ take the vector $\sv_{(j,u)}\in\R^{n_{\rm lin}}$ with $\tri{\sv_{(j,u)}}{\psi}=\widehat V_j(u;\psi)$, that is, $\bPhi_j(u)$ placed at the coordinates of $\psi_j$. Then \cref{thm:bang} with $m=T$ and~\eqref{eq:large} give a convex combination $\bar\psi=\sum_{i,\sigma}\theta_{i,\sigma}\psi^{(i,\sigma)}$ such that
+\begin{equation}\label{eq:decided}
+  |\widehat V_j(u;\bar\psi)|\ge\frac1{12dT}\max_{i,\sigma}|\widehat V_j(u;\psi^{(i,\sigma)})|\ge\kappa\alpha_j(u)\qquad\text{for every $(j,u)\in\cT$}\,.
+\end{equation}
+Since each $\sv_{(j,u)}$ has at most $S$ nonzero entries, this takes $O(dTS+d^2T^3)$ arithmetic operations. Our GER is the following.
+
+\begin{algorithm}[ht]
+\caption{Good-enough response for the outer game~\eqref{eq:outer-game}}\label{alg:outer-ger}
+\Require{A profile $\bpsi=(\psi^{(i,\sigma)})_{i,\sigma}\in\prod_{i,\sigma}\cP^{(i,\sigma)}$.}
+\begin{steps}
+\Step Compute a mixture $\bar\psi$ satisfying~\eqref{eq:decided} by \cref{thm:bang}.
+\Step \textbf{For} $j\in[d]$ \textbf{do}
+\Step[1] Choose consecutive points $a_j<b_j$ in $\cU_j$ such that
+\begin{equation}
+  \widehat V_j(a_j;\bar\psi)\geq 0 \text{ or } a_j=0, \qquad 0\geq  \widehat V_j(b_j;\bar\psi) \text{ or } b_j=1.
+\end{equation}
+\Step Run $\Inner(I)$ for $I=\prod_j[a_j,b_j]$.
+\Step If $\Inner$ finds an accepted point, \Return that point.
+\Step With the vectors $c^{I,\pm}$, choose $(i,\sigma)\in\arg\min_{(i',\sigma')\in\cL}D^I(\psi^{(i',\sigma')})$.
+\Step \Return $(i,\sigma,I)$ with its vectors $c^{I,\pm}$.
+\end{steps}
+\end{algorithm}
 
 \begin{lemma}[Outer good-enough response]\label{lem:outer-ger}
-\Cref{alg:outer-ger} invokes the inner method once. It returns either an accepted point or a move of payoff at most zero in~\eqref{eq:outer-game}.
+Suppose that~\eqref{eq:requirement} holds. Then \cref{alg:outer-ger} invokes $\Inner$ once. It returns either an accepted point or a strategy of payoff at most zero in~\eqref{eq:outer-game}.
 \end{lemma}
 
-\paragraph{Output: rewards.}
-By \cref{thm:eah,lem:outer-ger}, unless we have already accepted a point, ellipsoid against hope returns a distribution $\pi$ on at most $2dn_{\rm lin}+2$ moves for which the maximum in~\eqref{eq:outer-game} is at most $\zeta$. Since each move involves the guess of a single hypothesis, this maximum separates over the hypotheses (\cref{app:outer}). So we can find a hypothesis $\ell=(i,\sigma)$ such that the conditional law $\lambda\deq\pi(\cdot\mid\ell)$, a law on at most $2dn_{\rm lin}+2$ certified boxes, satisfies
-\begin{equation}\label{eq:outer-guarantee}
- \max_{\varphi^\ell\in P_\ell}\E_{I\sim\lambda}A_I(\varphi^\ell)
-      \le \zeta-\kappa\Dbar\,,
-\end{equation}
-where
-\begin{equation}\label{eq:averages}
-     \cbar_{jv}\deq \E_{I\sim\lambda}|c^I_{jv}|,\qquad
-     \Dbar\deq\E_{I\sim\lambda}D_I=\sum_{(j,v)\in\cT}\cbar_{jv}\alpha_{jv}\,.
-\end{equation}
-We now choose the rewards~\eqref{eq:reward-form}. The boxes are $\supp\lambda=\{I^1,\ldots,I^J\}$ with $J\le2dn_{\rm lin}+2$. Since every cell has weight $1/N$,
-\begin{equation}\label{eq:costS}
-                  \sum_j w_j(R[j])\le\frac{d(2dn_{\rm lin}+2)}{N}\,.
-\end{equation}
-Let $y\in X_\ell$ miss every box $I^k$. Then the guarantee~\eqref{eq:outer-guarantee} holds at $\bPhi(y)\in P_\ell$, while the boundary inequalities hold at the field of $y$. By~\eqref{eq:readout-error}, the gap must be covered by the excess errors, weighted by the averaged coefficients:
-\begin{equation}\label{eq:Ej}
- E_j(u)\deq\sum_{v:(j,v)\in\cT}\cbar_{jv}e_{jv}(u)\,.
-\end{equation}
-Each endpoint contributes the absolute value of its coefficient, so opposite signs in different boxes do not cancel. The following lemma, proved in \cref{app:outer}, makes this precise.
+\begin{proof}
+On each axis, the points $a_j<b_j$ exist: let $b_j$ be the smallest point of $\cU_j\setminus\{0\}$ such that $b_j=1$ or $\widehat V_j(b_j;\bar\psi)\le0$, and let $a_j$ be its predecessor in $\cU_j$. By~\eqref{eq:signs}, $c^{I,-}_j=0$ if $a_j=0$ and $c^{I,+}_j=0$ if $b_j=1$. At the other endpoints $u\in\{a_j,b_j\}\setminus\{0,1\}$, \eqref{eq:decided} and~\eqref{eq:requirement} give $|\widehat V_j(u;\bar\psi)|\ge\kappa\alpha_j(u)\ge8\bar e_j(u)$. So~\eqref{eq:ger-identity} applies at $\psi=\bar\psi$, and
+\begin{align*}
+ \min_{(i,\sigma)\in\cL} D^I(\psi^{(i,\sigma)})+8\bar E^I
+ &\le \sum_{i,\sigma}\theta_{i,\sigma} D^I(\psi^{(i,\sigma)})+8\bar E^I
+ = D^I(\bar\psi)+8\bar E^I\\
+ &=-\bigl\langle c^{I,+},|\widehat V(b;\bar\psi)|-8\bar e(b)\bigr\rangle-\bigl\langle c^{I,-},|\widehat V(a;\bar\psi)|-8\bar e(a)\bigr\rangle
+ \le0\,.\qedhere
+\end{align*}
+\end{proof}
 
-\begin{lemma}\label{lem:discrepancy}
-For every $y\in\cN\cap X_\ell$ that misses every box $I^k$, we have
-\begin{equation}\label{eq:B-large}
-                    \sum_j E_j(y[j])\ge\frac{\mrg}2+\kappa\Dbar\,.
-\end{equation}
-On the other hand, for the current weights,
-\begin{equation}\label{eq:B-small}
-                    \sum_j \E_{u\sim w_j} E_j(u)\le\frac{\beta}{K}\Dbar\,.
-\end{equation}
-\end{lemma}
+Finally, the game~\eqref{eq:outer-game} is of the form~\eqref{eq:eah-game} with $n=2dn_{\rm lin}$. Indeed, its dual set $\prod_{i,\sigma}\cP^{(i,\sigma)}\subseteq[-2,2]^{2dn_{\rm lin}}$ is a box with sides of length at least $\frac32$ (\cref{sec:outer-construction}), and the utility $D^I(\psi^{(i,\sigma)})+8\bar E^I$ of the strategy $(I,i,\sigma)$ is affine in $\bpsi$, with gradient of Euclidean norm at most $\tri{c^{I,+}+c^{I,-}}{\mathbf 1}\le d$ by~\eqref{eq:signs} and $\Phi_C(u)\in\Delta_S$. Therefore, when~\eqref{eq:requirement} holds, \cref{alg:outer-ger} is a GER procedure for ellipsoid against hope on~\eqref{eq:outer-game}, which responds with ``accept'' when $\Inner$ finds an accepted point.
 
-We take the residual rewards
+\subsection{Extracting rewards}\label{sec:outer-rewards}
+
+Unless we have already accepted a point, ellipsoid against hope with the GER in \cref{alg:outer-ger} (\cref{thm:eah}) returns a distribution $\pi$ on at most $2dn_{\rm lin}+2$ strategies for which
 \begin{equation*}
-  \widehat r_j(u)\deq\indicator\{j=i,\ \sigma_i(u)\ne\sigma\}+\frac{E_j(u)}{\mrg/2+\kappa\Dbar}\,.
+  \max_{\bpsi\in\prod_{i,\sigma}\cP^{(i,\sigma)}}\E_{(I,i,\sigma)\sim\pi}\bigl[D^I(\psi^{(i,\sigma)})+8\bar E^I\bigr]\le\zeta\,.
 \end{equation*}
-The first term rewards the half of axis $i$ excluded by $\ell$ and costs $\frac12$. A point $y$ that misses all the boxes receives at least one from the first term if $y\notin X_\ell$, and from the second term by~\eqref{eq:B-large} if $y\in X_\ell$. So the coverage condition holds. They may be large, and this is where it is useful that the linear multiplicative update can accommodate arbitrarily large nonnegative rewards. By~\eqref{eq:costS} and~\eqref{eq:B-small}, the cost is at most $\frac12+d(2dn_{\rm lin}+2)/N+\beta/(\kappa K)$. This is at most $\frac34$ under the following budgets, which we meet in \cref{sec:costs}. \Cref{alg:localize} in \cref{app:outer} summarizes the oracle.
+We can rewrite
+\begin{equation*}
+ \zeta\geq \max_{\bpsi\in\prod_{i,\sigma}\cP^{(i,\sigma)}}\E_{(I,i,\sigma)\sim\pi}\bigl[D^I(\psi^{(i,\sigma)})+8\bar E^I\bigr]
+ =\sum_{(i,\sigma)}\pi(i,\sigma)\max_{\psi\in \cP^{(i,\sigma)}}\E_{I\sim\pi(\cdot\mid i,\sigma)}\bigl[D^I(\psi)+8\bar E^I\bigr]\,.
+\end{equation*}
+Therefore, by enumerating over $(i,\sigma)$ and linear programming over $\cP^{(i,\sigma)}$, we can find a hypothesis $(i,\sigma)$ with $\pi(i,\sigma)>0$ such that $\pi_\star\deq\pi(\cdot\mid i,\sigma)$ satisfies
+\begin{equation}\label{eq:outer-guarantee}
+ \max_{\psi\in \cP^{(i,\sigma)}}\E_{I\sim\pi_\star}D^I(\psi)
+      \le \zeta-8\,\E_{I\sim\pi_\star}\bar E^I\,.
+\end{equation}
+
+With $\pi_\star$, as in the second attempt of \cref{sec:outer-motivation}, we choose the rewards~\eqref{eq:reward-form} with the boxes $\{I^{(1)},\ldots,I^{(K)}\}=\supp\pi_\star$, where $K\le2dn_{\rm lin}+2$, and the residual rewards
+\begin{equation}\label{eq:outer-rewards}
+  \widehat r_j(v)\deq\indicator\{j=i,\ \sgn_i(v)\ne\sigma\}+\frac1\nu\E_{I\sim\pi_\star}\bigl[c^{I,+}_je_j(b_j;v)+c^{I,-}_je_j(a_j;v)\bigr]\,,\qquad \nu\deq\frac\mrg2+8\,\E_{I\sim\pi_\star}\bar E^I\,.
+\end{equation}
+We have the following result.
 
 \begin{proposition}\label[proposition]{prop:oracle}
 Suppose that
 \begin{equation}\label{eq:budgets}
              \frac{d(2dn_{\rm lin}+2)}N\le\frac18,\qquad
-             \frac{\beta}{\kappa K}\le\frac18\,.
+             \frac{\beta\rho}{\kappa}\le\frac18\,.
 \end{equation}
-Then \cref{alg:localize} is a localization oracle in the sense of \cref{def:oracle}.
+Then the rewards $r_1,\ldots,r_d$ given by~\eqref{eq:reward-form} and~\eqref{eq:outer-rewards} satisfy~\eqref{eq:reward}. Consequently, the procedure above is a localization oracle in the sense of \cref{def:oracle}.
 \end{proposition}
 
-\subsection{Roadmap}\label{sec:roadmap}
-The appendices contain the proofs. \Cref{sec:costs} sets the parameters, verifies the budgets~\eqref{eq:budgets} and proves \cref{thm:main} by combining \cref{prop:outer,prop:oracle}. \Cref{app:local} constructs the local approximation and proves \cref{lem:common}. \Cref{app:inner} gives the good-enough response of the inner method and proves \cref{lem:inner}. \Cref{app:partitions} computes the medians and the cells, and proves \cref{lem:partitions}. \Cref{app:outer} gives the good-enough response of the outer method and the localization oracle, \cref{alg:outer-ger,alg:localize}, and proves \cref{lem:hope,lem:outer-ger,lem:pooling,lem:discrepancy} and \cref{prop:oracle}.
+\begin{proof}
+By~\eqref{eq:average-error} and the second budget, \eqref{eq:requirement} holds, so \cref{lem:outer-ger} applies. The rewards are nonnegative step functions. A point $y\in\cN$ that meets one of the sets $R_j$ receives at least one there. Otherwise $y$ misses every box. If $y\notin \cX^{(i,\sigma)}$, it receives one from the excluded half of axis $i$. If $y\in \cX^{(i,\sigma)}$, then $\bPsi(y)\in\cP^{(i,\sigma)}$ by~\eqref{eq:relax}, and averaging~\eqref{eq:approx-boundary} over $I\sim\pi_\star$ and using~\eqref{eq:outer-guarantee} at $\bPsi(y)$ give
+\begin{equation*}
+ \E_{I\sim\pi_\star}E^I(y)\ge\frac58\mrg-\E_{I\sim\pi_\star}D^I(\bPsi(y))\ge\frac58\mrg-\zeta+8\,\E_{I\sim\pi_\star}\bar E^I\ge\nu\,,
+\end{equation*}
+since $\zeta\le\mrg/8$. Hence $\sum_j\widehat r_j(y_j)\ge\frac1\nu\E_{I\sim\pi_\star}E^I(y)\ge1$ by~\eqref{eq:EI}.
+
+For the cost, every cell has weight $1/N$, so $\sum_jw_j(R_j)\le d(2dn_{\rm lin}+2)/N$. The excluded half of axis $i$ has weight $\frac12$, and $\sum_j\E_{v\sim w_j}\E_{I\sim\pi_\star}[c^{I,+}_je_j(b_j;v)+c^{I,-}_je_j(a_j;v)]=\E_{I\sim\pi_\star}\bar E^I$ by~\eqref{eq:EI} and~\eqref{eq:EIbar}. Hence, by the first budget,
+\begin{equation*}
+ \sum_j\E_{v\sim w_j}r_j(v)
+ \le\frac{d(2dn_{\rm lin}+2)}N+\frac12+\frac{\E_{I\sim\pi_\star}\bar E^I}{\nu}
+ \le\frac18+\frac12+\frac18=\frac34\,.\qedhere
+\end{equation*}
+\end{proof}
+
+\paragraph{Choice of parameters.}
+The two inequalities in~\eqref{eq:budgets} have different roles. The cells of the returned boxes should have small weight compared with the reciprocal of the number of coefficients. The mean approximation error should be small compared with the values forced by the good-enough response (see~\eqref{eq:requirement}). By~\eqref{eq:nC} and~\eqref{eq:readout}, uniformly over the weights,
+\begin{equation}\label{eq:sizes}
+ n_{\rm lin}\le\frac{4dS}\rho\Bigl(1+\frac{\ln(1/\zeta)}{p-1}\Bigr),\qquad T\le dN\,.
+\end{equation}
+Recall $S$ from~\eqref{eq:S}, and take
+\begin{equation}\label{eq:parameters}
+ L\deq\Bigl\lceil96d^3S\Bigl(1+\frac{\ln(1/\zeta)}{p-1}\Bigr)\Bigr\rceil,\qquad
+ \rho\deq\bigl\lceil(192d^2L)^{1/(p-1)}\bigr\rceil^{-1},\qquad N\deq L/\rho\,.
+\end{equation}
+Then $\rho\le\frac12$ and $N$ is an integer. The product $L=N\rho$ controls the cost of rewarding the cells. Indeed, by~\eqref{eq:sizes} we have $2dn_{\rm lin}+2\le L/(12d\rho)+2\le L/(8d\rho)$, so $d(2dn_{\rm lin}+2)/N\le\frac18$. Once this product is fixed, decreasing $\rho$ improves the accuracy of the approximation. More precisely, by~\eqref{eq:sizes},
+\begin{equation*}
+  \frac{\rho}{\kappa}=12dT\rho\le12d^2L,\qquad
+  \beta=2\rho^{p-1}\le\frac{1}{96d^2L}\,.
+\end{equation*}
+Thus $\beta\rho/\kappa\le\frac18$, and both budgets in~\eqref{eq:budgets} hold. The factor $\rho$ in~\eqref{eq:average-error} cancels the dependence of $1/\kappa$ on the number of cells.
+
+\begin{proof}[Proof of \cref{thm:main}]
+We take the precision $\zeta\deq\mrg/(8d)$. Run \cref{alg:outer} on the discounted map with the localization oracle of \cref{prop:oracle}. By \cref{prop:oracle}, the rewards satisfy~\eqref{eq:reward}, and \cref{prop:outer} guarantees an accepted point within $\Tmw=O(d\log(1/\delta))$ rounds. The discounting argument in \cref{sec:prelim} proves the required accuracy for the original map. It remains to bound the costs.
+
+\emph{Queries and linear programs.}
+By~\eqref{eq:sizes}, each round uses one outer call of \cref{thm:eah} in dimension $2dn_{\rm lin}\le L/(12d\rho)$, with $\Nc=O((L/(d\rho))^2\log(L/(d\rho\zeta)))$ outer responses. Each outer response uses one inner call in dimension $n_{\rm f}$, with $\Nf=O(n_{\rm f}^2\log(n_{\rm f}/\zeta))$ inner responses. Each inner response makes exactly one query. Consequently, the total number of evaluations of $F$ is at most
+\begin{equation}\label{eq:queries}
+                    \Tmw\cdot\Nc\cdot \Nf\,.
+\end{equation}
+There are at most $\Tmw(1+\Nc)$ calls of \cref{thm:eah}, and each solves linear programs of size $\poly(L/\rho,\log(1/\zeta))$.
+
+\emph{Weights and arithmetic operations.}
+By Line~\ref{line:mw} of \cref{alg:outer}, every $w_j^t$ is a positive piecewise constant probability density, that is, a weight, and its breakpoints lie among those of $r_j^1,\ldots,r_j^{t-1}$ and $\{0,1\}$. Each reward adds breakpoints only at the endpoints of the cells of the at most $2dn_{\rm lin}+2$ returned boxes, at the endpoints of the intervals of $\cC_j$ in~\eqref{eq:outer-rewards}, and possibly at the median. Thus after $t$ rounds each weight has $O(1+t\,L/\rho)$ pieces. Endpoints may be stored separately, and their values do not affect integration. Sorting and scanning the breakpoints suffices to integrate a weight, find its median and quantile points, and carry out Line~\ref{line:mw} of \cref{alg:outer}. In particular, the bound on the work is independent of the maximum density reached by any of the weights.
+
+The vectors of \cref{lem:common} take $O(S)$ operations each. Computing the values $\widehat V_j(u;\psi^{(i,\sigma)})$ at all the endpoints takes $O(dTS)$ operations per outer response. Finding the mixture takes $O(d^2T^3)$ further operations by \cref{thm:bang}. Each inner response takes $O(dS\tau^{-1}\log(4p/\zeta))$ operations by \cref{lem:common}(iii). Forming the coefficients~\eqref{eq:ci}, evaluating the $2d$ payoffs, selecting the hypothesis and computing~\eqref{eq:EIbar} and~\eqref{eq:outer-rewards} take polynomially many operations in the dimensions and partition sizes. Together with \cref{thm:eah,lem:partitions}, this accounts for all remaining operations.
+
+\emph{Dependence on $p$.}
+Since $\log(1/\zeta)=O(p\Lambda)$, we have $S=O(p^3\Lambda^2/\tau)$ by~\eqref{eq:S}. Thus $L$ is polynomial in $dp\Lambda/\tau$, and $1/\rho$ and $N$ are at most $(dp\Lambda/\tau)^{O(1/\tau)}$ since $1/(p-1)\le1/\tau$. The same bound holds for the dimensions, the numbers of endpoints and oracle calls, and hence for all the costs above. The integers in~\eqref{eq:parameters} can be obtained by doubling and binary search using comparisons with powers.
+\end{proof}
 
 \clearpage
 \appendix
 
-\section{Choice of parameters and proof of \texorpdfstring{\cref{thm:main}}{Theorem 1}}\label[appendix]{sec:costs}
+\section{Ellipsoid against hope}\label[appendix]{app:eah}
 
-The two inequalities in~\eqref{eq:budgets} have different roles. The cells of the returned boxes should have small weight compared with the reciprocal of the number of coefficients. The mean approximation error should be small compared with the margin supplied by the outer response. By~\eqref{eq:readout} and~\eqref{eq:nC}, uniformly over the weights,
-\begin{equation}\label{eq:sizes}
- n_{\rm lin}\le4dSK\Bigl(1+\frac{\ln(1/\zeta)}r\Bigr),\qquad T\le dN\,.
-\end{equation}
+\begin{prevproof}{Theorem}{thm:eah}
+Assume that no call to the GER procedure returns ``accept.''
+At centers outside $\cB$, we use separating cuts from the box
+constraints. If a returned response has $g_a=0$, then $h_a\le0$
+and the pure strategy $a$ proves the claim, so assume otherwise.
 
-\paragraph{Setting the parameters.}
-Recall $S$ from~\eqref{eq:S}. Take
-\begin{equation}\label{eq:parameters}
- L\deq96d^3S\Bigl(1+\frac{\ln(1/\zeta)}r\Bigr),\qquad
- K\deq\bigl\lceil(192d^2L)^{1/r}\bigr\rceil,\qquad N\deq LK\,.
-\end{equation}
-The ratio $L=N/K$ controls the cost of rewarding the cells. Indeed, by~\eqref{eq:sizes} we have $2dn_{\rm lin}+2\le KL/(12d)+2\le KL/(8d)$, so
-\begin{equation*}
-            \frac{d(2dn_{\rm lin}+2)}N\le\frac18\,.
-\end{equation*}
-Once this ratio is fixed, increasing $K$ improves the accuracy of the coarse approximation. More precisely, by~\eqref{eq:sizes},
-\begin{equation*}
-  \frac{1}{\kappa K}=\frac{12dT}{K}\le12d^2L,\qquad
-  \beta=\frac2{K^r}\le\frac{1}{96d^2L}\,.
-\end{equation*}
-Thus $\beta/(\kappa K)\le1/8$ as needed. This explains the use of the mean error bound in~\eqref{eq:average-error}. The factor $1/K$ there cancels the dependence of $1/\kappa$ on the number of cells.
+Suppose that we made $T$ calls to the GER procedure, and none of them returned ``accept'' or a response $a$ with $g_a=0$. Let $a^{(1)},\ldots,a^{(T)}$ be the responses, and write
+$U^{(i)}(b)=\langle g_{a^{(i)}},b\rangle+h_{a^{(i)}}$ for the corresponding affine functions. Every ellipsoid
+generated by the algorithm contains
+\[
+    K=\{b\in\cB:U^{(i)}(b)\ge0\text{ for all }i\in[T]\}.
+\]
+Indeed, box cuts preserve $\cB$, while a GER cut at center $c^{(i)}$
+retains $\{b:U^{(i)}(b)\ge U^{(i)}(c^{(i)})\}$, which contains $K$ because
+$U^{(i)}(c^{(i)})\le0$.
 
-\begin{proof}[Proof of \cref{thm:main}]
-Run \cref{alg:outer} on the discounted map with \cref{alg:localize} as the localization oracle. With the inner method of \cref{lem:inner}, the bounds just proved allow us to apply \cref{prop:oracle}. Thus the rewards satisfy~\eqref{eq:reward}, and \cref{prop:outer} guarantees an accepted point within $\Tmw$ rounds. The discounting argument in \cref{sec:prelim} proves the required accuracy for the original map.
+Initialize the ellipsoid algorithm with a ball of radius $2\sqrt n$, which contains $\cB$ by assumption.
+The standard ellipsoid volume bound gives, after $N$ cuts,
+\[
+    \operatorname{vol}(K)\le \operatorname{vol}(E_N)
+    \le \kappa_n(2\sqrt n)^n
+       \exp\!\left(-\frac{N}{2(n+1)}\right),
+\]
+where $\kappa_n$ is the volume of the unit Euclidean ball.
+Suppose there were some $b^*\in\cB$ with $U^{(i)}(b^*)>\zeta$ for every
+$i$. For $r=\zeta/(2n)$, every $b\in\cB\cap B_2(b^*,r)$ satisfies
+\[
+    U^{(i)}(b)\ge U^{(i)}(b^*)-\|g_{a^{(i)}}\|_2\|b-b^*\|_2
+    >\zeta-nr=\zeta/2.
+\]
+Thus $\cB\cap B_2(b^*,r)\subseteq K$. Since every side of $\cB$
+has length at least one and $r\le1/2$, this intersection contains
+an orthant of the ball, so
+\[
+    \operatorname{vol}(K)
+    \ge 2^{-n}\kappa_n r^n
+    =\kappa_n\left(\frac{\zeta}{4n}\right)^n.
+\]
+The two bounds on $\operatorname{vol}(K)$ contradict each other once
+$N>2n(n+1)\log(8n^{3/2}/\zeta)$. Consequently, after
+$O(n^2\log(2n/\zeta))$ iterations,
+\[
+    \max_{b\in\cB}\min_{i\in[T]}U^{(i)}(b)\le\zeta.
+\]
+By minimax,
+\[
+    \min_{\lambda\in\Delta([T])}
+    \max_{b\in\cB}\sum_{i=1}^T\lambda_iU^{(i)}(b)\le\zeta.
+\]
 
-\emph{Queries and linear programs.} By~\eqref{eq:sizes}, each round uses one outer call of \cref{thm:eah} in dimension $2dn_{\rm lin}\le KL/(12d)$, with $\Nc=O((KL/d)^2\log(KL/(d\zeta)))$ outer responses. Each outer response uses one inner call in dimension $n_{\rm f}$, with $\Nf=O(n_{\rm f}^2\log(n_{\rm f}/\zeta))$ inner responses. Each inner response makes exactly one query. Consequently, the total number of evaluations of $F$ is at most
-\begin{equation}\label{eq:queries}
-                    \Tmw\cdot\Nc\cdot \Nf\,.
-\end{equation}
-There are at most $\Tmw(1+\Nc)$ calls of \cref{thm:eah}, and each solves linear programs of size $\poly(KL,\log(1/\zeta))$.
-
-\emph{Weights and arithmetic operations.} By Line~\ref{line:mw} of \cref{alg:outer}, every $w_j^t$ is a positive piecewise constant probability density, that is, a weight, and its breakpoints lie among those of $r_j^1,\ldots,r_j^{t-1}$ and $\{0,1\}$. Each reward adds breakpoints only at the endpoints of the cells of the at most $2dn_{\rm lin}+2$ returned boxes, at the endpoints of the coarse intervals in~\eqref{eq:Ej}, and possibly at the median. Thus after $t$ rounds each weight has $O(1+t\,KL)$ pieces. Endpoints may be stored separately, and their values do not affect integration. Sorting and scanning the breakpoints suffices to integrate a weight, find its median and quantile points, and carry out Line~\ref{line:mw} of \cref{alg:outer}. In particular, the bound on the work is independent of the maximum density reached by any of the weights.
-
-The vectors of \cref{lem:common} take $O(S)$ operations each. Computing the values $\langle\varphi^\ell_j,\bPsi_j(v)\rangle$ at all the endpoints takes $O(dTS)$ operations per outer response. Finding the mixture takes $O(d^2T^3)$ by \cref{lem:pooling}. The inner responses have the cost in \cref{lem:inner-ger}. Forming the coefficients~\eqref{eq:ci}, evaluating the $2d$ payoffs, selecting the hypothesis in \cref{app:outer} and computing~\eqref{eq:averages} and~\eqref{eq:Ej} take polynomially many operations in the dimensions and partition sizes. Together with \cref{thm:eah,lem:partitions}, this accounts for all remaining operations.
-
-\emph{Dependence on $p$.} Since $\log(1/\zeta)=O(p\Lambda)$, we have $S=O(p^3\Lambda^2/\tau)$ by~\eqref{eq:S}. Thus $L$ is polynomial in $dp\Lambda/\tau$, and $K$ and $N$ are at most $(dp\Lambda/\tau)^{O(1/\tau)}$ since $1/r\le1/\tau$. The same bound holds for the dimensions, the numbers of endpoints and oracle calls, and hence for all the costs above. The integers in~\eqref{eq:parameters} can be obtained by doubling and binary search using comparisons with powers.
-\end{proof}
+To recover a distribution $\lambda$ supported on at most $n+1$ points with $\max_{b\in\cB}\sum_{i=1}^T\lambda_iU^{(i)}(b)\le\zeta$, we write the max-min problem $\max_{b\in\cB}\min_{i\in[T]}U^{(i)}(b)$ as the linear program
+\[
+    \max_{b,s}\{s:b\in\cB,\ s\le U^{(i)}(b)\text{ for all }i\in[T]\},
+\]
+and choose an optimal basic feasible solution of its dual.
+Since the dual is in standard form with $n+1$ equality
+constraints, this solution has at most $n+1$ positive
+variables, and in particular its mixing weights over the constraints indexed by $i\in [T]$ are
+supported on at most $n+1$ such constraints.
+\end{prevproof}
 
 \section{The local approximation}\label[appendix]{app:local}
 
 We prove \cref{lem:common} with
 \begin{equation}\label{eq:S}
-  S\deq2\lceil8p\rceil\,\Bigl\lceil\frac1\tau\log_2\frac{8p}\zeta\Bigr\rceil\Bigl(\Bigl\lceil\log_2\frac8\zeta\Bigr\rceil+1\Bigr)+4\,.
+  S\deq2(k_0+1)(n_\zeta+1)\,,\qquad k_0\deq\Bigl\lceil\frac{\ln(1/h_0)}{\ln q}\Bigr\rceil\,,\qquad n_\zeta\deq\Bigl\lceil\log_2\frac4\zeta\Bigr\rceil\,,
 \end{equation}
-We use two scalar facts. First,
+where $h_0\deq(\zeta/(4p))^{1/\tau}$ and $q\deq1+\frac1{4p}$. Since $\ln q\ge\frac1{8p}$, we have $k_0\le8p\tau^{-1}\ln(4p/\zeta)+1$, and hence $S=O(p\tau^{-1}\log^2(4p/\zeta))$. We use two scalar facts. First,
 \begin{equation}\label{eq:binom}
-  \Bigl|\binom rk\Bigr|\le p^k\qquad(k\ge0)\,,
+  \Bigl|\binom{p-1}{k}\Bigr|\le p^k\qquad(k\ge0)\,,
 \end{equation}
-since $|\binom rk|=\prod_{i=0}^{k-1}|r-i|/(i+1)$ and $|r-i|\le r+i\le p(i+1)$. Second,
+since $|\binom{p-1}{k}|=\prod_{i=0}^{k-1}|p-1-i|/(i+1)$ and $|p-1-i|\le p-1+i\le p(i+1)$. Second,
 \begin{equation}\label{eq:modulus}
   |V(z)-V(z')|\le p\,|z-z'|^\tau\qquad\text{for $z,z'\in[-1,1]$ with $zz'\ge0$}\,.
 \end{equation}
-Indeed, since $V$ is odd we may assume $0\le z'\le z\le1$. If $r\le1$, then $z^r\le z'^r+(z-z')^r$, since $\theta\mapsto\theta^r$ is concave and vanishes at $0$. If $r\ge1$, then $z^r-z'^r\le r(z-z')\le p(z-z')$ by the mean value theorem.
+Indeed, since $V$ is odd we may assume $0\le z'\le z\le1$. If $p\le2$, then $z^{p-1}\le z'^{p-1}+(z-z')^{p-1}$, since $\theta\mapsto\theta^{p-1}$ is concave and vanishes at $0$. If $p\ge2$, then $z^{p-1}-z'^{p-1}\le(p-1)(z-z')\le p(z-z')$ by the mean value theorem.
+
+The key observation is that we can express $\sum_{k=0}^ns_k\theta^k$ on $[0,1]$ as
+\begin{equation}\label{eq:partial-sums}
+  \sum_{k=0}^ns_k\theta^k=\Bigl\langle\bigl(1-\theta,\ \theta-\theta^2,\ \ldots,\ \theta^{n-1}-\theta^n,\ \theta^n\bigr),\ \Bigl(\sum_{k=0}^is_k\Bigr)_{0\le i\le n}\Bigr\rangle\,,
+\end{equation}
+where the first vector lies in the probability simplex.
 
 \begin{proof}[Proof of \cref{lem:common}]
-Write $\delta\deq(b-a)/2$, $s\deq\lceil8p\rceil$, $k_0\deq\lceil\tau^{-1}\log_2(8p/\zeta)\rceil$ and $n_\zeta\deq\lceil\log_2(8/\zeta)\rceil$, so that $S=2k_0s(n_\zeta+1)+4$ by~\eqref{eq:S}. We first construct $\Phi_C$ and a map $\Psi^\circ_C:C\to\Delta_S$ that satisfy~(i) with error $\zeta/8$, and then obtain $\Psi_C$ from $\Psi^\circ_C$ by interpolation.
+Write $\mu\deq(b-a)/2$. We first construct $\Psi_C$ and a map $\Phi^\circ_C:C\to\Delta_S$ that satisfy~(i) with error $\zeta/4$, and then obtain $\Phi_C$ from $\Phi^\circ_C$ by interpolation.
 
-\emph{Pieces.} The \emph{end pieces} are $[a,a+2^{-k_0}\delta]$ and $[b-2^{-k_0}\delta,b]$. For $1\le k\le k_0$, the intervals $[a+2^{-k}\delta,a+2^{1-k}\delta]$ and $[b-2^{1-k}\delta,b-2^{-k}\delta]$ are each cut into $s$ intervals of equal length, the \emph{inner pieces}. The pieces cover $C$, and we assign every $v\in C$ to one piece containing it, with $a$ and $b$ assigned to the end pieces. The index set $[S]$ is the disjoint union of a block of size $2$ for each end piece and a block of size $n_\zeta+1$ for each inner piece. For $u\in[0,1]\setminus C$, the vector $\Phi_C(u)$ is defined blockwise below, and $\Phi_C(u)\deq0$ for $u\in C$. The vector $\Psi^\circ_C(v)$ vanishes outside the block of the piece of $v$. Thus $\langle\Phi_C(u),\Psi^\circ_C(v)\rangle$ is the inner product of the blocks of the piece of $v$. Throughout, $u\in[0,1]\setminus C$, so the numbers $u-v$ with $v\in C$ all have the same sign.
+\emph{Pieces.} For $1\le k\le k_0$, the intervals $[a+\mu q^{-k},a+\mu q^{1-k}]$ and $[b-\mu q^{1-k},b-\mu q^{-k}]$ are the \emph{inner pieces}, and $[a,a+\mu q^{-k_0}]$ and $[b-\mu q^{-k_0},b]$ are the \emph{end pieces}. These $2(k_0+1)$ pieces cover $C$, and we assign every $u\in C$ to one piece containing it, with $a$ and $b$ assigned to the end pieces. The end pieces have length at most $\mu q^{-k_0}\le h_0$. An inner piece $Q=[c,c+h]$ has length $h=(q-1)\mu q^{-k}=\mu q^{-k}/(4p)$, and its distance to each of $a$ and $b$ is at least $\mu q^{-k}=4ph$. The index set $[S]$ is the disjoint union of a block of size $n_\zeta+1$ for each piece. The vector $\Phi^\circ_C(u)$ vanishes outside the block of the piece of $u$, and $\Psi_C(v)\deq0$ for $v\in C$. Throughout, $v\in[0,1]\setminus C$, so the numbers $v-u$ with $u\in C$ all have the same sign.
 
-\emph{Inner pieces.} Let $P=[c,c+h]$ be an inner piece, obtained from the interval with index $k$. Then $h=2^{-k}\delta/s$, and $c-a\ge2^{-k}\delta$ and $b-c\ge2^{-k}\delta$, so $|u-c|\ge2^{-k}\delta=sh\ge8ph$. For $v\in P$ let $\theta\deq(v-c)/h\in[0,1]$, and let the block of $\Psi^\circ_C(v)$ be
+\emph{Partial sums.} Let $Q=[c,c+h]$ be a piece. For $u\in Q$, let $\theta\deq(u-c)/h\in[0,1]$, and let the block of $\Phi^\circ_C(u)$ be the first vector in~\eqref{eq:partial-sums} with $n=n_\zeta$. Let $\omega\deq-h/(v-c)$ if $Q$ is an inner piece, and $\omega\deq0$ if $Q$ is an end piece. The block of $\Psi_C(v)$ consists of the partial sums
 \begin{equation*}
-  \psi_i\deq2^{-i}\theta^i\quad(1\le i\le n_\zeta)\,,\qquad\psi_0\deq1-\sum_{i=1}^{n_\zeta}\psi_i\,.
+  \psi_i\deq V(v-c)\sum_{k=0}^i\binom{p-1}{k}\omega^k\qquad(0\le i\le n_\zeta)\,.
 \end{equation*}
-These are nonnegative and sum to one. Let the block of $\Phi_C(u)$ be
+By~\eqref{eq:partial-sums}, the inner product of the two blocks is
 \begin{equation*}
-  \phi_0\deq V(u-c)\,,\qquad\phi_i\deq\phi_0\Bigl(1+\binom ri\Bigl(\frac{-2h}{u-c}\Bigr)^i\Bigr)\quad(1\le i\le n_\zeta)\,.
+  \langle\Phi^\circ_C(u),\Psi_C(v)\rangle=V(v-c)\sum_{k=0}^{n_\zeta}\binom{p-1}{k}(\omega\theta)^k\,.
 \end{equation*}
-By~\eqref{eq:binom} we have $|\phi_i-\phi_0|\le4^{-i}|\phi_0|$. Hence every $\phi_i$ has the sign of $u-c$, and $\frac34|u-c|^r\le|\phi_i|\le\frac54$. Let $\omega\deq-\theta h/(u-c)$, so that $|\omega|\le1/(8p)$ and $u-v=(u-c)(1+\omega)$. Since $\psi_i(\phi_i-\phi_0)=\phi_0\binom ri\omega^i$ for $i\ge1$,
-\begin{equation*}
-\begin{gathered}
-  \sum_{i=0}^{n_\zeta}\psi_i\phi_i=\phi_0+\sum_{i=1}^{n_\zeta}\psi_i(\phi_i-\phi_0)=V(u-c)\sum_{i=0}^{n_\zeta}\binom ri\omega^i\,,\\
-  V(u-v)=V(u-c)\,(1+\omega)^r=V(u-c)\sum_{i\ge0}\binom ri\omega^i\,.
-\end{gathered}
-\end{equation*}
-By~\eqref{eq:binom} and $|V(u-c)|\le1$, the difference is at most $\sum_{i>n_\zeta}8^{-i}\le2^{-n_\zeta}\le\zeta/8$.
+If $Q$ is an inner piece, then $|v-c|\ge4ph$, so $|\omega|\le\frac1{4p}$ and $|\binom{p-1}{k}\omega^k|\le4^{-k}$ by~\eqref{eq:binom}. Since $v-u=(v-c)(1+\omega\theta)$ with $1+\omega\theta>0$, the binomial series gives $V(v-u)=V(v-c)\sum_{k\ge0}\binom{p-1}{k}(\omega\theta)^k$. As $|V(v-c)|\le1$, the error is at most $\sum_{k>n_\zeta}4^{-k}\le2^{-n_\zeta}\le\zeta/4$. If $Q$ is an end piece, then the inner product is $V(v-c)$, where $|u-c|\le h_0$, and $v-c$ and $v-u$ lie in $[-1,1]$ and have the same sign. So the error is at most $ph_0^\tau=\zeta/4$ by~\eqref{eq:modulus}.
 
-\emph{End pieces.} Let $P=[a,a+h]$ with $h=2^{-k_0}\delta\le(\zeta/(8p))^{1/\tau}$. For $v\in P$ let $\theta\deq(v-a)/h$, let the block of $\Psi^\circ_C(v)$ be $(1-\theta,\theta)$, and let the block of $\Phi_C(u)$ be $(V(u-a),V(u-a-h))$. The numbers $u-a$, $u-a-h$ and $u-v$ lie in $[-1,1]$ and have the same sign, so by~\eqref{eq:modulus} both entries are within $ph^\tau\le\zeta/8$ of $V(u-v)$, and so is their convex combination. The piece $[b-h,b]$ is symmetric.
+\emph{Properties of $\Psi_C$.} On an inner piece, $|\psi_i/V(v-c)-1|\le\sum_{k\ge1}4^{-k}=\frac13$, and on an end piece, $\psi_i=V(v-c)$. Hence every entry of $\Psi_C(v)$ has the sign of $v-c$ and absolute value between $\frac23|v-c|^{p-1}$ and $\frac43$. Let $v>b$. Then $v-c\ge v-b$ for every piece, so every entry of $\Psi_C(v)$ is at least $\frac23(v-b)^{p-1}\ge\frac12(v-b)^{p-1}$. The case $v<a$ is symmetric. Since $\Psi_C(v)=0$ for $v\in C$, this proves~(ii).
 
-\emph{Properties of $\Phi_C$.} Let $u>b$. The entries of the end blocks are values $V(u-z)$ with $z\in C$, hence at least $(u-b)^r$. The entries of an inner block are at least $\frac34(u-c)^r\ge\frac12(u-b)^r$. The case $u<a$ is symmetric. All entries have absolute value at most $\frac54\le2$. Since $\Phi_C(u)=0$ for $u\in C$, this proves~(ii).
+\emph{Interpolation.} Let $k_1\deq\lceil(b-a)/h_0\rceil$, $g\deq(b-a)/k_1\le h_0$ and $z^{(k)}\deq a+kg$ for $0\le k\le k_1$. For $u=z^{(k)}+\theta g$ with $\theta\in[0,1]$, put $\Phi_C(u)\deq(1-\theta)\Phi^\circ_C(z^{(k)})+\theta\,\Phi^\circ_C(z^{(k+1)})$. This is a continuous map into $\Delta_S$ that is affine on each $[z^{(k)},z^{(k+1)}]$. For $v\notin C$, the inner product $\langle\Phi_C(u),\Psi_C(v)\rangle$ is a convex combination of two numbers within $\zeta/4$ of $V(v-z^{(k)})$ and $V(v-z^{(k+1)})$, which are within $pg^\tau\le\zeta/4$ of $V(v-u)$ by~\eqref{eq:modulus}. This proves~(i).
 
-\emph{Interpolation.} Let $k_1\deq\lceil(b-a)(4p/\zeta)^{1/\tau}\rceil$, $g\deq(b-a)/k_1\le(\zeta/(4p))^{1/\tau}$ and $z_k\deq a+kg$ for $0\le k\le k_1$. For $v=z_k+\theta g$ with $\theta\in[0,1]$, put $\Psi_C(v)\deq(1-\theta)\Psi^\circ_C(z_k)+\theta\,\Psi^\circ_C(z_{k+1})$. This is a continuous map into $\Delta_S$ that is affine on each $[z_k,z_{k+1}]$. For $u\notin C$, the inner product $\langle\Phi_C(u),\Psi_C(v)\rangle$ is a convex combination of two numbers within $\zeta/8$ of $V(u-z_k)$ and $V(u-z_{k+1})$, which are within $pg^\tau\le\zeta/4$ of $V(u-v)$ by~\eqref{eq:modulus}. This proves~(i).
-
-For~(iii), let $f(v)\deq\langle\varphi,\Psi_C(v)\rangle$, so that $f(z_0)>0>f(z_{k_1})$. Bisection over the indices finds $k$ with $f(z_k)>0\ge f(z_{k+1})$ after $O(\log(k_1+1))=O(\tau^{-1}\log(4p/\zeta))$ evaluations of $f$, and the zero of the affine function $f$ on $[z_k,z_{k+1}]$ is the required point. Each block of $\Phi_C(u)$ and of $\Psi^\circ_C(v)$ costs $O(n_\zeta)$ operations, with the binomial coefficients computed by their recurrence. Hence $\Phi_C(u)$, $\Psi_C(v)$ and every evaluation of $f$ cost $O(S)$ operations.
+For~(iii), let $f(u)\deq\langle\psi,\Phi_C(u)\rangle$, so that $f(z^{(0)})>0>f(z^{(k_1)})$. Bisection over the indices finds $k$ with $f(z^{(k)})>0\ge f(z^{(k+1)})$ after $O(\log(k_1+1))=O(\tau^{-1}\log(4p/\zeta))$ evaluations of $f$, and the zero of the affine function $f$ on $[z^{(k)},z^{(k+1)}]$ is the required point. Each block of $\Psi_C(v)$ and of $\Phi^\circ_C(u)$ costs $O(n_\zeta)$ operations, with the binomial coefficients computed by their recurrence. Hence $\Psi_C(v)$, $\Phi_C(u)$ and every evaluation of $f$ cost $O(S)$ operations.
 \end{proof}
 
-\section{Details of the inner method}\label[appendix]{app:inner}
-
-We give the good-enough response for~\eqref{eq:inner-game} formally and prove \cref{lem:inner}.
-
-\begin{algorithm}[ht]
-\caption{Good-enough response for the inner game~\eqref{eq:inner-game}}\label{alg:inner-ger}
-\Require{A box $I=\prod_j[a_j,b_j]$ and $\varphi\in\cB$.}
-\begin{steps}
-\Step \textbf{For} $j\in[d]$ \textbf{do}
-\Step[1] \textbf{If} $\langle\varphi_j,\Psi_{I[j]}(a_j)\rangle\le0$, set $x[j]\gets a_j$.
-\Step[1] \textbf{Else if} $\langle\varphi_j,\Psi_{I[j]}(b_j)\rangle\ge0$, set $x[j]\gets b_j$.
-\Step[1] \textbf{Else} compute $x[j]\in I[j]$ with $\langle\varphi_j,\Psi_{I[j]}(x[j])\rangle=0$ by \cref{lem:common}(iii).
-\Step Query $F(x)$. If $\norm[p]{G(x)}\le\eps/2$, \Return $x$ as an accepted point.
-\Step \Return the move $x$ with the utility $U(x,\cdot)$ in~\eqref{eq:inner-utility}.
-\end{steps}
-\end{algorithm}
-
-\begin{lemma}[Inner good-enough response]\label{lem:inner-ger}
-\Cref{alg:inner-ger} makes one query to $F$ and either accepts or returns a move of utility at most zero. The other arithmetic operations cost $O(dS\tau^{-1}\log(4p/\zeta))$.
-\end{lemma}
-\begin{proof}
-In the first two branches the signs in~\eqref{eq:split} make the $j$-th summand of~\eqref{eq:inner-utility} nonpositive. In the last branch the $j$-th summand vanishes. The cost follows from \cref{lem:common}(iii).
-\end{proof}
-
-\begin{proof}[Proof of \cref{lem:inner}]
-The utility~\eqref{eq:inner-utility} is linear in $\varphi$, with gradient of Euclidean norm at most $\sqrt d$, since $|G_I^\parallel(x)[j]|\le1$ and $\Psi_{I[j]}(x[j])\in\Delta_S$. Apply \cref{thm:eah} to~\eqref{eq:inner-game} with the response in \cref{alg:inner-ger}. Unless we have accepted, we obtain a distribution $\lambda_I$ over rejected queries satisfying~\eqref{eq:inner-guarantee}. Define $c^I$ by~\eqref{eq:ci}, with all other coefficients equal to zero. Their signs follow from~\eqref{eq:split}. Moreover, $\sum_v|c^I_{jv}|\le\E_{x\sim\lambda_I}|G_I^\perp(x)[j]|\le1$. At $0$ and $1$ the component $G_I^\perp(x)[j]$ vanishes because $F$ is cube-valued. Hence~\eqref{eq:signs} holds.
-
-Fix any $y\in\cN$ missing $I$. By \cref{lem:common}(i), the choice $\varphi=\Phi_I(y)$ lies in $\cB$ and satisfies~\eqref{eq:inner-approx}, since $y[j]\notin I[j]$. Using this choice in~\eqref{eq:inner-guarantee}, together with $|G_I^\parallel(x)[j]|\le1$, gives
-\begin{equation*}
- \E_{x\sim\lambda_I}\langle G_I^\parallel(x),V(y-x)\rangle
- \le (d+1)\zeta\,.
-\end{equation*}
-Finally, the definition of the coefficients and \cref{lem:minty} yield
-\begin{align*}
- \sum_{j,v}c^I_{jv}\,V(y[j]-v)
-   &=\E_{x\sim\lambda_I}\langle G_I^\perp(x),V(y-x)\rangle\\
-   &=\E_{x\sim\lambda_I}\langle G(x),V(y-x)\rangle
-      -\E_{x\sim\lambda_I}\langle G_I^\parallel(x),V(y-x)\rangle\\
-   &\ge \mrg-(d+1)\zeta\ge\frac34\mrg\,,
-\end{align*}
-where the last step uses $\zeta=\mrg/(8d)$. This proves~\eqref{eq:boundary}. The query bound follows from \cref{thm:eah,lem:inner-ger}.
-\end{proof}
-
-\section{The partitions}\label[appendix]{app:partitions}
-
-Since $w_j$ is a positive piecewise constant density, the function $u\mapsto w_j([0,u])$ is continuous and strictly increasing on $[0,1]$, and its inverse can be evaluated by scanning the sorted pieces of $w_j$. In particular, the median $m_j$ and the points $\theta_i$ with $w_j([0,\theta_i])=i/N$ can be computed with polynomially many operations in $N$ and the number of pieces of $w_j$. They satisfy $0=\theta_0<\cdots<\theta_N=1$ and $w_j([\theta_{i-1},\theta_i])=1/N$.
-
-We prove \cref{lem:partitions} with
-\begin{equation}\label{eq:nC}
-  n_{\cC}\deq\Bigl\lfloor4K\Bigl(1+\frac{\ln(1/\zeta)}r\Bigr)\Bigr\rfloor\,.
-\end{equation}
-Since $\gamma\le\frac18$ and $\eps\le1$, we have $\zeta\le8^{-p}$, so $\ln(1/\zeta)\ge r$ and $n_{\cC}\le8K\ln(1/\zeta)/r$.
+\section{Proof of the partition lemma}\label[appendix]{app:partitions}
 
 \begin{proof}[Proof of \cref{lem:partitions}]
-Let $\delta_0\deq\zeta^{1/r}$. Let $\cC_j$ be the partition of $[0,1]$ into the closed intervals between consecutive points of the following set: the points $u$ with $w_j([0,u])=i/K$ for $0\le i\le K$; the median $m_j$; and the points $m_j\pm\delta_0(1+1/K)^k$, $k\ge0$, that lie in $[0,1]$. Every $C\in\cC_j$ lies between two consecutive points of the first kind, so $w_j(C)\le1/K$.
-
-Next we show $(|C|^r-\zeta)_+\le\dist(C,m_j)^r/K^r$, which together with $w_j(C)\le1/K$ gives~\eqref{eq:coarse}. Let $C=[s,s']\in\cC_j$. Since $m_j$ is an endpoint, $C$ lies on one side of $m_j$. We assume $s\ge m_j$, the other case being symmetric. If $s'\le m_j+\delta_0$, then $|C|^r\le\delta_0^r=\zeta$, so $(|C|^r-\zeta)_+=0$. Otherwise $m_j+\delta_0<s'\le1$, so $m_j+\delta_0$ is an endpoint and $s\ge m_j+\delta_0$. Choose $k\ge0$ with $m_j+\delta_0(1+1/K)^k\le s<m_j+\delta_0(1+1/K)^{k+1}$. The latter point is an endpoint or exceeds $1$, so $s'\le m_j+\delta_0(1+1/K)^{k+1}$ and
+Let $t_0\deq\zeta^{1/(p-1)}$. Let $\cC_j$ be a partition of $[0,1]$ into exactly $n_{\cC}$ intervals that refines the partition into the intervals between consecutive points of the following set:
+\begin{itemize}
+  \item the points $u$ with $w_j([0,u])=\min\{i\rho,1\}$ for $0\le i\le\lceil1/\rho\rceil$;
+  \item the median $m_j$;
+  \item the points $m_j\pm t_0(1+\rho)^k$, $k\ge0$, that lie in $[0,1]$.
+\end{itemize}
+Since $m_j$ is one of the points, every $C\in\cC_j$ lies in $[0,m_j]$ or in $[m_j,1]$. Every $C\in\cC_j$ lies between two consecutive points of the first kind, so $w_j(C)\le\rho$. It remains to show $(|C|^{p-1}-\zeta)_+\le\rho^{p-1}\dist(C,m_j)^{p-1}$. Let $C=[s,s']$, and assume $s\ge m_j$, the other case being symmetric. If $s'\le m_j+t_0$, then $|C|^{p-1}\le t_0^{p-1}=\zeta$, so $(|C|^{p-1}-\zeta)_+=0$. Otherwise $m_j+t_0<s'\le1$, so $m_j+t_0$ is one of the points and $s\ge m_j+t_0$. Choose $k\ge0$ with $m_j+t_0(1+\rho)^k\le s<m_j+t_0(1+\rho)^{k+1}$. The latter point is one of the points or exceeds $1$, so $s'\le m_j+t_0(1+\rho)^{k+1}$ and
 \begin{equation*}
-  |C|\le\frac{\delta_0(1+1/K)^k}{K}\le\frac{s-m_j}K=\frac{\dist(C,m_j)}K\,.
+  |C|\le\rho\,t_0(1+\rho)^k\le\rho\,(s-m_j)=\rho\dist(C,m_j)\,.
 \end{equation*}
-Hence $(|C|^r-\zeta)_+\le|C|^r\le\dist(C,m_j)^r/K^r$.
+Hence $(|C|^{p-1}-\zeta)_+\le|C|^{p-1}\le\rho^{p-1}\dist(C,m_j)^{p-1}$. These bounds survive the refinement, since the pieces are shorter and lighter, and not closer to $m_j$.
 
-For the size, each side of $m_j$ has at most $\ln(1/\delta_0)/\ln(1+1/K)+1\le2K\ln(1/\zeta)/r+1$ points of the last kind, since $\ln(1+1/K)\ge1/(2K)$. Together with the $K+1$ points of the first kind and $m_j$, there are at most $K+4+4K\ln(1/\zeta)/r$ endpoints. Hence $|\cC_j|\le K+3+4K\ln(1/\zeta)/r$, so $|\cC_j|\le n_{\cC}$ by~\eqref{eq:nC}. Splitting intervals of $\cC_j$ until there are exactly $n_{\cC}$ of them preserves~\eqref{eq:coarse}, since a subinterval has no larger weight or length and no smaller distance to $m_j$. All the points can be computed by scanning the sorted pieces of $w_j$, and sorting them takes polynomially many operations.
-\end{proof}
-
-\section{Details of the outer method}\label[appendix]{app:outer}
-
-\paragraph{The hope sets.}
-\begin{proof}[Proof of \cref{lem:hope}]
-Let $\ell=(i,\sigma)$, let $y\in X_\ell$, and let $C=[s,s']$ be a restricted block on axis $i$. If $\sigma=+1$, then $y[i]>m_i>s'$, so every entry of $\Phi_C(y[i])$ is at least $\frac12(y[i]-s')^r\ge\frac12\dist(C,m_i)^r$ by \cref{lem:common}(ii). If $\sigma=-1$, then $y[i]\le m_i<s$, so every entry of $\Phi_C(y[i])$ is at most $-\frac12(s-y[i])^r\le-\frac12\dist(C,m_i)^r$. Together with $\bPhi(y)\in\Pi$, this proves $\bPhi(y)\in P_\ell$. For the second assertion, there is nothing to prove if $\alpha_{jv}=0$. If $\alpha_{jv}>0$, then $C_{jv}$ lies strictly on one side of $m_j$. For the hypothesis $(j,\sigma)$ with $C_{jv}$ on the side opposite to $\sigma$, \eqref{eq:hope} and $\Psi_{C_{jv}}(v)\in\Delta_S$ give $\sigma\langle\varphi^{(j,\sigma)}_j,\bPsi_j(v)\rangle\ge\alpha_{jv}$.
-\end{proof}
-
-\paragraph{The outer game.}
-The hope set $\prod_\ell P_\ell\subseteq[-2,2]^{2dn_{\rm lin}}$ is a box. Since $\frac12\dist(C,m_i)^r\le\frac12$, its sides have length at least $\frac32$. The utility~\eqref{eq:outer-utility} is affine in $\varphi$. By~\eqref{eq:signs} and $\Psi_C(v)\in\Delta_S$, its gradient has Euclidean norm at most $\sum_{j,v}|c^I_{jv}|\le d$, and its constant term satisfies $0\le\kappa D_I\le\kappa d/2\le1$. Thus~\eqref{eq:outer-game} is a game of the form~\eqref{eq:eah-game} with $n=2dn_{\rm lin}$.
-
-\paragraph{The good-enough response.}
-\Cref{alg:outer-ger} specifies the response described in \cref{sec:oracle}.
-
-\begin{algorithm}[ht]
-\caption{Good-enough response for the outer game~\eqref{eq:outer-game}}\label{alg:outer-ger}
-\Require{A profile $\varphi=(\varphi^\ell)_\ell\in\prod_\ell P_\ell$.}
-\begin{steps}
-\Step Compute a mixture $\bar\varphi$ satisfying~\eqref{eq:decided} by \cref{lem:pooling}.
-\Step \textbf{For} $j\in[d]$ \textbf{do}
-\Step[1] Label $0$ positive and $1$ negative. Label the other $v\in\Theta_j$ by the sign of $\langle\bar\varphi_j,\bPsi_j(v)\rangle$, taking zero to be positive.
-\Step[1] Choose consecutive points $a_j<b_j$ in $\Theta_j$ labeled positive and negative, respectively.
-\Step Call the inner method on $I=\prod_j[a_j,b_j]$. If it finds an accepted point, \Return that point.
-\Step With the returned coefficients $c^I$, choose $\ell\in\arg\min_{\ell'\in\cL}A_I(\varphi^{\ell'})$.
-\Step \Return $(\ell,I)$ with its coefficients $c^I$.
-\end{steps}
-\end{algorithm}
-
-\begin{proof}[Proof of \cref{lem:outer-ger}]
-On each axis a positive point followed by a negative one exists since $0$ is positive and $1$ is negative. By~\eqref{eq:signs}, a nonzero coefficient at a left endpoint is negative, and one at a right endpoint is positive. The coefficients at $0$ and $1$ are zero. Thus
-\begin{equation*}
- \min_{\ell\in\cL} A_I(\varphi^\ell)
- \le \sum_\ell\theta_\ell A_I(\varphi^\ell)
- = A_I(\bar\varphi)
- =-\sum_{(j,v)\in\cT}|c^I_{jv}|\,\bigl|\langle\bar\varphi_j,\bPsi_j(v)\rangle\bigr|
- \le-\kappa D_I\,.
-\end{equation*}
-The conclusion follows by adding $\kappa D_I$.
-\end{proof}
-
-\paragraph{Finding the mixture.}
-To avoid cancellation we choose the weights of the hypotheses in $[1,2]$ before normalizing. The following is the sign-flipping argument of Bang's lemma~\citep{Ban51,Bal91}, with a common step size for all endpoints.
-
-\begin{proof}[Proof of \cref{lem:pooling}]
-For $\alpha_{jv}=0$ the inequality is automatic. Consider only the at most $T$ pairs $(j,v)\in\cT$ with $\alpha_{jv}>0$. Write $\xi_{jv}\deq(\langle\varphi^\ell_j,\bPsi_j(v)\rangle)_{\ell\in\cL}\in\R^\cL$ and $\hat\xi_{jv}\deq\xi_{jv}/\nrm{\xi_{jv}}$, which is well-defined since $\nrm{\xi_{jv}}\ge\alpha_{jv}$ by~\eqref{eq:large}. Initialize all signs $\chi_{jv}$ to $+1$ and put
-\begin{equation}\label{eq:bang}
-        \omega\deq\tfrac32\mathbf 1+\frac1{2T}\sum_{(j,v)}\chi_{jv}\hat\xi_{jv}\,.
-\end{equation}
-As long as there is a $(j,v)$ with $|\langle\omega,\hat\xi_{jv}\rangle|\le1/(3T)$, flip $\chi_{jv}$ and update $\omega$ according to~\eqref{eq:bang}. Every entry of $\omega$ stays in $[1,2]$, since there are at most $T$ unit vectors. A flip replaces $\omega$ by $\omega'=\omega-\chi_{jv}\hat\xi_{jv}/T$, so
-\begin{equation*}
- \nrm{\omega'}^2-\nrm{\omega}^2
- =\frac{1}{T^2}-\frac{2\chi_{jv}}{T}\langle\omega,\hat\xi_{jv}\rangle
- \ge\frac{1}{3T^2}\,.
-\end{equation*}
-Since $\nrm{\omega}^2\le8d$, there are at most $24dT^2$ flips, each requiring $O(dT)$ operations including the search for $(j,v)$. On termination set $\theta_\ell=\omega_\ell/\sum_{\ell'}\omega_{\ell'}$. For every $(j,v)$ under consideration,
-\begin{equation*}
- \bigl|\langle\bar\varphi_j,\bPsi_j(v)\rangle\bigr|
- =\frac{\nrm{\xi_{jv}}\,|\langle\omega,\hat\xi_{jv}\rangle|}{\sum_\ell\omega_\ell}
- \ge\frac{\alpha_{jv}}{12dT}=\kappa\alpha_{jv}\,.\qedhere
-\end{equation*}
-\end{proof}
-
-\paragraph{Selecting a hypothesis.}
-Let $\pi$ be the distribution returned by ellipsoid against hope. Write $\pi_\ell$ for the probability of the hypothesis $\ell$ under $\pi$, and $\pi(\cdot\mid\ell)$ for the conditional distribution of $I$. Since the utility~\eqref{eq:outer-utility} depends only on the guess for its own hypothesis, the maximum in~\eqref{eq:outer-game} separates:
-\begin{equation*}
- \max_{\varphi\in\prod_\ell P_\ell}\E_{(\ell,I)\sim\pi}\bigl[A_I(\varphi^\ell)+\kappa D_I\bigr]
- =\sum_{\ell:\pi_\ell>0}\pi_\ell\max_{\varphi^\ell\in P_\ell}\E_{I\sim\pi(\cdot\mid\ell)}\bigl[A_I(\varphi^\ell)+\kappa D_I\bigr]\,.
-\end{equation*}
-The left-hand side is at most $\zeta$. Hence some hypothesis $\ell$ with $\pi_\ell>0$ has a conditional maximum of at most $\zeta$, which is~\eqref{eq:outer-guarantee} for $\lambda=\pi(\cdot\mid\ell)$. We find such a hypothesis by maximizing each linear function coordinate-wise over the box $P_\ell$.
-
-\paragraph{The rewards.}
-\begin{proof}[Proof of \cref{lem:discrepancy}]
-Since $y$ misses every supported box, the boundary inequality~\eqref{eq:boundary} holds for each of them. Since $y\in X_\ell$, we may test~\eqref{eq:outer-guarantee} at $\bPhi(y)\in P_\ell$. Comparing the two sides using~\eqref{eq:readout-error} gives
-\begin{align*}
- \frac34\mrg
- &\le \E_{I\sim\lambda}\sum_{(j,v)\in\cT}c^I_{jv}\,V(y[j]-v)\\
- &\le \E_{I\sim\lambda}A_I(\bPhi(y))
-       +\sum_{(j,v)\in\cT}\cbar_{jv}\bigl(\zeta+e_{jv}(y[j])\bigr)\\
- &\le (d+1)\zeta-\kappa\Dbar+\sum_j E_j(y[j])\,,
-\end{align*}
-where $\sum_{(j,v)}\cbar_{jv}\le d$ by~\eqref{eq:signs}. This proves~\eqref{eq:B-large} since $(d+1)\zeta\le\mrg/4$ by~\eqref{eq:zeta}. Finally~\eqref{eq:average-error} and~\eqref{eq:averages} give
-\begin{equation*}
- \sum_j \E_{u\sim w_j}E_j(u)
-   =\sum_{(j,v)\in\cT}\cbar_{jv}\,\E_{u\sim w_j} e_{jv}(u)
-   \le\frac{\beta}{K}\sum_{(j,v)\in\cT}\cbar_{jv}\alpha_{jv}=\frac{\beta}{K}\Dbar\,.\qedhere
-\end{equation*}
-\end{proof}
-
-\begin{algorithm}[ht]
-\caption{\alg{Localize}$(F,w)$}\label{alg:localize}
-\Require{Weights $w=(w_1,\ldots,w_d)$ and the parameters in \cref{sec:costs}.}
-\begin{steps}
-\Step Compute the medians, the coarse partitions (\cref{lem:partitions}) and the cells of each axis.
-\Step Form the boxes $P_\ell$ in~\eqref{eq:hope} and run ellipsoid against hope on~\eqref{eq:outer-game} with \cref{alg:outer-ger}.
-\Step If an accepted point is found, \Return it. Otherwise select $\ell=(i,\sigma)$ and $\lambda$ satisfying~\eqref{eq:outer-guarantee}.
-\Step Compute $\Dbar$ and $\cbar$ by~\eqref{eq:averages}.
-\Step \textbf{For} $j\in[d]$ \textbf{do}
-\Step[1] $R[j]\gets\bigcup_{k}I^k[j]$, where $\supp\lambda=\{I^1,\ldots,I^J\}$.
-\Step[1] Compute $E_j$ by~\eqref{eq:Ej} and set $r_j(u)\gets\indicator\{u\in R[j]\}+\indicator\{j=i,\ \sigma_i(u)\ne\sigma\}+E_j(u)/(\mrg/2+\kappa\Dbar)$.
-\Step \Return $r_1,\ldots,r_d$.
-\end{steps}
-\end{algorithm}
-
-\begin{proof}[Proof of \cref{prop:oracle}]
-The rewards are nonnegative step functions, since $\mrg/2+\kappa\Dbar>0$. A point $y\in\cN$ that meets one of the sets $R[j]$ receives at least one there. Otherwise $y$ misses every box. If $y\notin X_\ell$, it receives one from the excluded half of axis $i$. If $y\in X_\ell$, its total reward is at least one by~\eqref{eq:B-large}. The excluded half has weight $\frac12$. By~\eqref{eq:costS} and~\eqref{eq:B-small},
-\begin{equation*}
- \sum_j\E_{u\sim w_j}r_j(u)
- \le\frac12+\frac{d(2dn_{\rm lin}+2)}N+\frac{\beta\Dbar}{K(\mrg/2+\kappa\Dbar)}
- \le\frac12+\frac18+\frac18=\frac34\,.\qedhere
-\end{equation*}
+For the size, each side of $m_j$ has at most $\ln(1/t_0)/\ln(1+\rho)+1\le2\ln(1/\zeta)/((p-1)\rho)+1$ points of the last kind, since $\ln(1+\rho)\ge\rho/2$. Together with the at most $1/\rho+2$ points of the first kind and $m_j$, there are at most $1/\rho+5+4\ln(1/\zeta)/((p-1)\rho)$ points. So the partition before the refinement has at most $1/\rho+4+4\ln(1/\zeta)/((p-1)\rho)\le n_{\cC}$ intervals, where we used $\rho\le\frac12$. All the points can be computed by scanning the sorted pieces of $w_j$, and sorting them takes polynomially many operations.
 \end{proof}
 
 \bibliographystyle{alphanat}

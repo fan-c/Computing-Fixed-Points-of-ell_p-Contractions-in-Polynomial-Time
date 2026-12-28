@@ -1,0 +1,356 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.87in,top=0.91in,bottom=0.92in,headheight=23pt,headsep=19pt,footskip=32pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\renewcommand{\sfdefault}{qhv}
+\usepackage{amsmath,amssymb,mathtools,newpxmath,microtype}
+\usepackage{xcolor,enumitem,fancyhdr,titlesec,booktabs}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{122A3E}
+\definecolor{accent}{HTML}{00685E}
+\definecolor{muted}{HTML}{4B6474}
+\definecolor{rulegray}{HTML}{BBCDCE}
+\definecolor{pale}{HTML}{EDF5F4}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus .5pt minus .7pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\setlist{nosep,leftmargin=1.65em,itemsep=3pt,topsep=2pt}
+\setlist[enumerate,1]{label=\textcolor{accent}{\sffamily\bfseries\arabic*.}}
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\textcolor{accent}{\thesection}}{.6em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{5pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\lead}[1]{\textcolor{ink}{\sffamily\bfseries #1}\enspace}
+\newcommand{\ribbon}[1]{\par\begingroup\setlength{\fboxsep}{8pt}\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}#1\end{minipage}}\par\endgroup}
+\newcommand{\headline}[2]{{\sffamily\bfseries\color{accent}\small #1\par}\vspace{2pt}{\sffamily\bfseries\color{ink}\fontsize{23}{25}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\norm}[2][1]{\lVert #2\rVert_{#1}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\X}{[0,1]^d}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Ftil}{\widetilde F}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\alg}[1]{\textsf{\bfseries #1}}
+\newcommand{\rnd}[1]{\mathsf R\!\left(#1\right)}
+\newcommand{\up}[1]{\left\lceil #1\right\rceil_{\Delta}}
+\newcommand{\down}[1]{\left\lfloor #1\right\rfloor_{\Delta}}
+\newcommand{\simpR}{\mathsf S_{\Delta}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .45pt\hfill}}
+\fancyhead[L]{\sffamily\footnotesize\bfseries\color{ink} FIXED POINTS\quad\textcolor{accent}{/}\quad ALGORITHM REVIEW}
+\fancyhead[R]{\sffamily\footnotesize\bfseries\color{muted}\branch}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}\draftfile\quad\textcolor{accent}{/}\quad c56ae35\quad\textcolor{accent}{/}\quad 26 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\small\color{ink}\thepage}
+\raggedbottom
+\emergencystretch=1.35em
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\branch}{FINITE NORMS\quad /\quad $1<p<\infty$}
+\newcommand{\draftfile}{overview.tex}
+\newcommand{\mrg}{\mathfrak m}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\nlin}{n_{\rm lin}}
+\newcommand{\nf}{n_{\rm f}}
+\newcommand{\nc}{n_{\rm c}}
+\newcommand{\nC}{n_{\cC}}
+\newcommand{\Vh}{\widehat V}
+\newcommand{\Ph}{\widehat\Phi}
+\newcommand{\bh}{\boldsymbol\psi}
+\newcommand{\Gh}{\widehat G}
+\newcommand{\tmax}{T_{\rm MW}}
+\hypersetup{pdftitle={Two cutting-plane games on one dyadic grid}}
+\begin{document}
+\headline{02\quad LOCAL APPROXIMATION AND CONTINUOUS MULTIPLICATIVE WEIGHTS}{Two cutting-plane games on one dyadic grid}
+Let $1<p<\infty$ be given and let $F_0:\X\to\X$ be $\ell_p$-non-expansive. Given $0<\eps\le1$, write $\tau=\min(1,p-1)$ and $\Lambda=\lceil\log_2(2d/\eps)\rceil$. We use $\Delta=2^{-B}$ for the one numerical grid, reserving $h_0$ and local lengths for the approximation in the draft.
+
+\ribbon{\lead{Result.} The algorithm returns a grid point $X$ with $\norm[p]{F_0(X)-X}\le\eps$. The numbers of queries, LPs, their dimensions and other arithmetic operations are each at most $(dp\Lambda/\tau)^{O(1/\tau)}$. The fractional precision $B$ is polynomial in $d,p,\Lambda,1/\tau$. These are interface-rounding and real-arithmetic bounds. Rounding after every primitive instruction and bit complexity are outside the claim.}
+
+\sub{What changes in the draft}
+\begin{enumerate}
+\item \textbf{Section 2, MultiplicativeWeights.} Keep the continuous expert space, the product potential and $\eta=1/2$. Round the unnormalized density heights up. Snap the quantile and geometric cuts, with extra slack in the constant defining $\rho$.
+\item \textbf{Section 3 and Appendix B.} Keep the same simplex features, interpolation and boundary split. Use a rounded barycentric coordinate for an interior response. Only the physical query goes to the map. Retain the point used by the game for its boundary labels.
+\item \textbf{Section 4 and Appendices A, C.} Keep the two box games, Bang's sign flips, and the three reward terms. Round affine rows and box bounds. Inflate each rounded ellipsoid to pay for center and matrix error. Round a sparse optimum of the LP on recorded rows.
+\end{enumerate}
+
+\sub{Interface conventions}
+\lead{Arithmetic contract.} As in the draft, count each real scalar operation, comparison and elementary function at unit cost. Count exact LP calls and their sizes separately. The grid is $\Delta\Z$ with unbounded integer part. Write $\mathsf R$ for coordinatewise nearest rounding (ties down) and $\down{\cdot},\up{\cdot}$ for directed rounding. Use the first eligible index in a fixed order for every tie. A displayed rounded expression is evaluated as written on its inputs, with exact intermediates and a single rounding at its boundary. Only the specified grid values persist between numerical calls, along with input constants and integer indices. Ordered grid indices can be found by doubling and binary search. No loop scans the grid. Inputs $p,\eps$ are exact scalars. A call at grid point $X$ returns only $\rnd{F_0(X)}$.
+
+\lead{LP contract.} All LP data are grid numbers. The oracle selects the lexicographically least exact optimum, a basic optimum for the programs below. Only the specified rounded coordinates are exported. For a probability vector $P$, $\simpR(P)$ floors each mass, then adds one grid unit to the entries with largest fractional remainders until the sum is one. The number of added units equals the sum of the remainders measured in grid units, so no zero entry is used. Support can only shrink. Every coordinate changes by at most $\Delta$, and a support of size $s$ costs at most $s\Delta$ in $\ell_1$. Other equalities require a separate error bound.
+
+\pg{One precision for all rounds and both games}
+Use the discounted map $F=(1-\gamma)F_0$, $G=F-\mathrm{id}$ and let $x^\star$ be the unique fixed point of $F$. Set
+\[
+ \gamma=\frac{\eps}{8d},\quad \delta=\frac{\gamma\eps}{1024d},\quad
+ \cN=\{y\in\X:\norm[\infty]{y-x^\star}\le\delta\},\quad
+ \mrg=\frac{\gamma}{2}(\eps/8)^p,\qquad \zeta=\frac{\mrg}{8d}.
+\]
+Use the local feature sizes of Appendix B and the partition sizes of Section 4.4. Logs without subscripts are natural.
+\[
+\begin{aligned}
+ h_0&=(\zeta/(4p))^{1/\tau}, & q&=1+1/(4p),&
+ k_0&=\lceil\log(1/h_0)/\log q\rceil,\\
+ n_\zeta&=\lceil\log_2(4/\zeta)\rceil,& S&=2(k_0+1)(n_\zeta+1),&
+ t_0&=\zeta^{1/(p-1)} .
+\end{aligned}
+\]
+\[
+\begin{aligned}
+ A&=1+\log(1/\zeta)/(p-1),& L&=\lceil96d^3SA\rceil,&
+ \rho&=\lceil(1152d^2L)^{1/(p-1)}\rceil^{-1},\\
+ N&=L/\rho,& \nC&=\lfloor4A/\rho\rfloor,& T&=d(N-1),\\
+ \nf&=dS,& \nlin&=dS\nC,& \nc&=2d\nlin .
+\end{aligned}
+\]
+The constant $1152$ replaces $192$ to absorb the errors in the snapped partition and the sign flips. All size parameters are fixed before any queries. Put
+\[
+ \tmax=\lceil64d\log(1/\delta)\rceil+1,\qquad H=(8/\mrg)^{\tmax},\qquad
+ Q=\max\{2,\nc,\nf,N,\nC,S,d,T,p,1/\tau\}.
+\]
+\ribbon{\centering$\displaystyle
+ B=\left\lceil \log_2\left(\frac{2^{30}H Q^{10}}{\rho\,t_0\,h_0\,\zeta^2}\right)\right\rceil ,
+ \qquad \Delta=2^{-B}. $}
+In particular $H\Delta\le1/(128N)$, $\Delta\le\rho t_0/(8p)$ and $\Delta\le 2^{-30}\zeta^2/Q^{10}$. The latter inequality pays for both games. The geometric scales $t_0,h_0$ are lengths in the approximation, never alternative numerical precisions.
+
+\sub{MultiplicativeWeights}
+Initialize unnormalized heights $U_j\equiv1$. Repeat for at most $\tmax$ rounds.
+\begin{enumerate}
+\item Read $w_j=U_j/\int U_j$ as a continuous probability law. Construct the fine quantile endpoints $\cU_j$, medians $m_j$ and coarse partitions $\cC_j$ on page 6.
+\item Run the outer ellipsoid game in dimension $\nc$. Each response uses Bang's rule on page 7 and invokes the inner game of page 5 once. Both games use the routine on page 3. An accepted query immediately ends both games and is the answer.
+\item Otherwise extract rewards as on page 8 and set
+\[
+ U'_j(v)=\up{U_j(v)(1+r_j(v)/2)}\qquad(0\le v\le1).
+\]
+Use the new step functions in the next round. Normalization is implicit.
+\end{enumerate}
+
+\pg{Ellipsoid against hope on rounded rows}
+Use this routine for each game. The dual box $\cB=[l,u]\subset[-2,2]^n$ has grid bounds and side lengths at least one, with $2\le n\le Q$. A response at $c\in\cB$ accepts or supplies a row $U(b)=g^\top b+h$ with $\norm[2]g\le n$, $\abs{U(b)}\le20n$ on the box and $U(c)\le\zeta/32$. Store $\widehat U$ by rounding $g,h$ separately. Then $\abs{\widehat U-U}\le(2n+1)\Delta$ and $\norm[2]{\widehat g}\le2n$.
+
+\sub{Cuts and updates}
+Start at $c=0$, $A=4nI$ representing $c+A^{1/2}B_2$, for the Euclidean unit ball $B_2$. Make $M(n)=\lceil4n^2\log(128n^2/\zeta)\rceil+1$ cuts unless stopped earlier.
+\begin{enumerate}
+\item Outside $\cB$ take the first violated box normal $v=\pm e_j$ pointing inward. Inside, call the response and record its rounded row. Use $v=\widehat g$. If $v=0$ for a recorded row, return that pure response. Keep $v^\top(b-c)\ge0$.
+\item With $w=Av/\sqrt{v^\top Av}$, $q_e=1/(64n^2)$, compute
+\[
+ c_*=c+w/(n+1),\quad
+ A_*=\frac{n^2}{n^2-1}\left(A-\frac{2ww^\top}{n+1}\right),\quad
+ c'=\rnd{c_*},\quad A'=\rnd{(1+q_e)^2A_*}+(n+1)\Delta I .
+\]
+Round symmetrically, sharing entries across the diagonal. Store $c',A'$ and the recorded rows. The auxiliary $w$ need never be stored. Form $ww^\top=(Av)(Av)^\top/(v^\top Av)$ by ratios of integer products. Center rounding uses comparisons to grid midpoints by checking signs, then squaring. Thus no second mesh is needed for the normalized direction.
+\end{enumerate}
+
+\sub{Why the same precision suffices at every cut}
+Suppose some $b^*\in\cB$ gives every recorded row $\widehat U(b^*)>\zeta/4$. The box contains a ball of radius $s=\zeta/(64n^{3/2})$ within distance $\zeta/(32n)$ of $b^*$, by moving the center at most $s$ inward per coordinate. Throughout this ball each recorded row exceeds $3\zeta/16$, while its center value was at most $\zeta/16$. Hence every cut preserves this same ball.
+
+In unit-ball coordinates the exact central half has axial coordinate $t\in[0,1]$. Substitution in the new quadratic form gives at most
+$((n+1)t-1)^2/n^2+(1-1/n^2)(1-t^2)\le1$.
+Thus the exact new ellipsoid contains the ball, so every projected radius is at least $s$ and $A_*\succeq s^2 I$. Center displacement costs at most $\sqrt n\Delta/s\le q_e$ in its norm. Matrix rounding has operator error at most $n\Delta$, so
+\[
+ (1+q_e)^2 A_*\preceq A'\preceq(1+2q_e)^2 A_*
+ \quad\text{since }(2n+1)\Delta\le q_e s^2 .
+\]
+This proves containment inductively. The exact volume ratio is $\frac n{n+1}(\frac{n^2}{n^2-1})^{(n-1)/2}\le e^{-1/(2(n+1))}$ by $\log(1+x)\le x$. Inflation costs at most $e^{2nq_e}$, leaving ratio $\le e^{-1/(4n)}$. After $M(n)$ cuts the volume factor is below $(s/(2\sqrt n))^n$. This contradiction also excludes an empty row list.
+
+\sub{Recovery}
+Solve the exact grid-data LP $\max\{z:b\in\cB,\ z\le\widehat U_i(b)\ \forall i\}$ via its dual. Its value is $\le\zeta/4$. The basic dual mixture, rounded with $\simpR$, has support at most $n+1$ and true maximum payoff $\le\zeta/2$. The LP and rounding details are on page 9.
+
+\pg{The local simplex approximation}
+Write $V(z)=\sgn(z)\abs z^{p-1}$ coordinatewise, with $V(0)=0$. On $C=[a,b]$ let $\mu=(b-a)/2$. Use the $2(k_0+1)$ pieces from Appendix B. On the left they are
+\[
+ [a,a+\mu q^{-k_0}],\qquad
+ [a+\mu q^{-k},a+\mu q^{1-k}]\quad(1\le k\le k_0),
+\]
+and on the right they are their reflections. At shared points choose the leftmost piece. Each gets one block of size $n_\zeta+1$.
+
+\sub{Features and interpolation}
+For $u$ assigned to $[c,c+b']$, put $\theta=(u-c)/b'$. The only nonzero block of $\Phi_C^\circ(u)$ is the simplex vector
+\[
+  (1-\theta,\ \theta-\theta^2,\ \ldots,\ \theta^{n_\zeta-1}-\theta^{n_\zeta},\ \theta^{n_\zeta}).
+\]
+For $v\in C$ set $\Psi_C(v)=0$. Otherwise its entries on this block are the partial sums
+\[
+ \Psi_C(v)_i=V(v-c)\sum_{k=0}^i\binom{p-1}{k}\omega^k,\quad
+ \omega=\begin{cases}-b'/(v-c)&\text{inner piece},\\ 0&\text{end piece}.\end{cases}
+\]
+This second map is a proof witness. It is never sent as a numerical query. For an inner piece the distance to both ends of $C$ is at least $4pb'$. Consequently $\abs\omega\le1/(4p)$. Each binomial coefficient has absolute value at most $p^k$ by its product formula. Telescoping the simplex pairing gives the truncated binomial series at $\omega\theta$ with error at most $\sum_{k>n_\zeta}4^{-k}\le\zeta/4$. On an end piece the error is at most $ph_0^\tau=\zeta/4$. Here we use $\abs{V(s)-V(t)}\le p\abs{s-t}^\tau$ on either half of $[-1,1]$, by concavity if $p<2$ and differentiation otherwise. Since $\sum_{k\ge1}4^{-k}=1/3$, each entry of $\Psi_C(v)$ has magnitude at most $4/3$, and outside $C$ has sign $\sgn(v-u)$ and magnitude at least $\dist(v,C)^{p-1}/2$.
+
+\sub{The numerical feature used by both games}
+Set $k_1=\lceil(b-a)/h_0\rceil$ and $z_k=a+k(b-a)/k_1$. At a requested vertex compute $P_k=\simpR(\Phi_C^\circ(z_k))$. If $u=(1-t)z_k+tz_{k+1}$, use
+\[
+ \Ph_C(u)=\simpR((1-t)P_k+tP_{k+1}).
+\]
+Compute only the two adjacent vertices. Integer bisection uses $O(\log(k_1+1))$ comparisons. The locations are evaluated as exact ratios from stored grid endpoints and integer indices. No table of $k_1$ sites is stored. The two simplex roundings cost at most $2S\Delta$ in $\ell_1$. The modulus bound for interpolation costs another $\zeta/4$, so for $v\notin C$,
+\[
+ \abs{\ip{\Ph_C(u)}{\Psi_C(v)}-V(v-u)}
+ \le \zeta/2+4S\Delta\le\zeta .
+\]
+The simplex identity and sign restrictions therefore survive. In either game a dot product of grid coordinates can be tested with its integer numerator. The same applies to a mixture of such dot products. No near-zero sign is inferred from a rounded real comparison. Continuity is used only for the affine interpolation before the final rounding. The inner response below allows the resulting small nonzero payoff.
+
+\pg{Inner game and its boundary witness}
+For $I=\prod_j[a_j,b_j]$ use the inner box $[-2,2]^{\nf}$. Given $\psi$, apply this response on each coordinate, writing $f_j(u)=\ip{\psi_j}{\Ph_{I_j}(u)}$.
+\begin{enumerate}
+\item Choose $x_j=a_j$ if $f_j(a_j)\le0$, or $x_j=b_j$ if the first test fails and $f_j(b_j)\ge0$. Otherwise bisect the ordered vertex indices, keeping a positive left and a nonpositive right value until consecutive. This requires no monotonicity.
+\item For consecutive values $L'>0\ge R'$ use $t=\rnd{L'/(L'-R')}$ and $x_j=(1-t)z_k+tz_{k+1}$. Store the index and $t$. Then $\abs{f_j(x_j)}\le(4+2S)\Delta$ by the slope in the mixture parameter and the final simplex rounding. Test signs of dyadic dot products exactly by integer comparison.
+\end{enumerate}
+Evaluate only
+\[
+ X=\rnd x,\qquad Y=\rnd{(1-\gamma)\rnd{F_0(X)}},\qquad
+ \Gh=Y-X.
+\]
+If $\rnd{\norm[p]\Gh}\le\eps/2-3d\Delta$, return $X$. Its discounted residual is at most $\eps/2$, since $\norm[p]{Y-F(X)}\le2d\Delta$. Hence $\norm[p]{F_0(X)-X}\le5\eps/8$.
+
+\sub{Minty margin for a rejected response}
+For the represented $x\in I$ one has $\norm[p]{\Gh-G(x)}\le4d\Delta$, so rejection gives $\norm[p]{G(x)}\ge3\eps/8$. Thus $\norm[p]{x-x^\star}\ge3\eps/16$. For $y\in\cN$ put $a=\norm[p]{y-x}\ge\eps/8$. As $\norm[p]{F(x)-y}\le(1-\gamma)a+2d\delta$, H\"older's inequality gives
+\[
+ \ip{\Gh}{V(y-x)}
+ \ge (\gamma a-2d\delta)a^{p-1}-4d^2\Delta
+ \ge (63/64)\gamma a^p-4d^2\Delta\ge 5\mrg/4 .
+\]
+
+\sub{The response row and output}
+Split at the \emph{represented} point $x$, even if $X$ lies on a face. Take $\Gh^\perp_j=\min(\Gh_j,0)$ at $a_j$, $\max(\Gh_j,0)$ at $b_j$ and zero in the interior. Put $\Gh^\parallel=\Gh-\Gh^\perp$. Return the row
+\[
+ U_x(\psi)=\sum_j\Gh^\parallel_j f_j(x_j).
+\]
+The endpoint terms chosen by sign are nonpositive. The other terms total at most $d(4+2S)\Delta\le\zeta/32$. The gradient has norm at most $d$ and $\abs{U_x}\le2d$.
+
+Let $\lambda_I$ be the rounded mixture of page 3. Set $c^{I,+}_j=\down{\E_{\lambda_I}(\Gh^\perp_j)_+}$ and $c^{I,-}_j=\down{\E_{\lambda_I}(-\Gh^\perp_j)_+}$. Their sum is at most one and the outward coefficients at $0,1$ vanish. If $y\in\cN$ misses $I$ on every axis, test at $\psi_j=\Psi_{I_j}(y_j)$. Page 4 bounds the parallel part by $\zeta/2+d\zeta$. Subtraction yields
+\[
+ \ip{c^{I,+}}{V(y-b)}-\ip{c^{I,-}}{V(y-a)}
+ \ge 5\mrg/4-(d+1)\zeta-2d\Delta\ge 3\mrg/4 .
+\]
+
+\pg{Quantiles, coarse blocks and hypothesis boxes}
+Each axis stores a positive step function with $1\le U_j\le H$ as proved on page 8. Its CDF is obtained by summing interval lengths times heights and dividing by the total. On each open piece the CDF is affine with positive slope. For a prescribed mass, find the first interval where its cumulative total is reached. Interpolate linearly and round the position. Compute each threshold comparison by cross multiplication of the integer length and height numerators. No normalized mass is dropped. The normalized density is at most $H$.
+
+\sub{Two partitions of the continuous axis}
+\begin{enumerate}
+\item For the fine endpoints $\cU_j$ round the quantiles $k/N$ to nearest for $0\le k\le N$. They are distinct since the original gaps are at least $1/(HN)>2\Delta$. Each adjacent cell has mass at most $1/N+2H\Delta$.
+\item Set $m_j$ to the nearest grid point to the median. Form the coarse partition from the nearest grid quantiles of levels $k\rho$, $0\le k\le1/\rho$, the point $m_j$ and the points
+\[
+  m_j\pm\down{t_0(1+\rho)^k},\quad k\ge0,
+\]
+for which the unrounded position is in $[0,1]$. Sort, remove duplicates and refine to $\nC$ intervals by bisecting the longest side at the lower grid midpoint. This is possible since $\nC\Delta<1/4$. There are at most $1/\rho+4+4\log(1/\zeta)/((p-1)\rho)$ intervals before refinement, by $\log(1+\rho)\ge\rho/2$ and the geometric counts on both sides. This is at most $\nC$ by integrality and $\rho\le1/2$.
+\end{enumerate}
+Assign a common endpoint to the left interval for block lookup. Write $C=C_j(u)$, $r=\dist(C,m_j)$, $\alpha_j(u)=r^{p-1}/2$. For the error and its average use
+\[
+ e_j(u;v)=\up{(\abs C^{p-1}-\zeta)_+}\ind\{v\in C\},
+ \qquad \bar e_j(u)=\E_{v\sim w_j}e_j(u;v).
+\]
+Every coarse mass is at most $\rho+2H\Delta\le3\rho/2$. A cell before the first geometric mark has length at most $t_0$. Otherwise $r\ge t_0-\Delta$ and $\abs C\le\rho r+(1+\rho)\Delta$, by comparing the unrounded consecutive marks, including the final clipped interval. Hence $\abs C\le\rho r(1+1/(2p))$. Raising to $p-1$ costs a factor below two. These bounds persist under refinement, giving $\bar e_j(u)\le 6\rho^p\alpha_j(u)+\Delta$.
+
+\sub{The dual box of dimension $\nc$}
+For a parameter $\psi\in[-2,2]^{\nlin}$ put $\Vh_j(u;\psi)=\ip{\Ph_C(u)}{\psi_{j,C}}$. The profile contains one parameter $\psi^{(i,\sigma)}$ for each $(i,\sigma)\in[d]\times\{\pm1\}$. Write $\sgn_i(v)=+1$ if $v>m_i$ and $-1$ otherwise. In box $\cP^{(i,\sigma)}$ require, on each block $C$ of axis $i$ strictly on the opposite side,
+\[
+ \sigma\psi_{i,C}\ge\down{\dist(C,m_i)^{p-1}/2}\,\ind .
+\]
+All sides have length at least $3/2$. By page 4 the concatenation $\boldsymbol\Psi(y)=(\Psi_C(y_j))_{j,C}$ belongs to this box for $\sgn_i(y_i)=\sigma$. On every block the simplex property forces at least one profile readout to have magnitude $\ge\alpha_j(u)-\Delta$.
+
+\pg{Bang's lemma and the outer response}
+For the $\ell=2d$ hypotheses, form one row $\xi\in\R^\ell$ of the profile readouts at each interior fine endpoint $(j,u)$. There are $T=d(N-1)$ rows. Each readout is a dyadic dot product, exactly comparable using the integer numerators of the stored data. Recompute it from those data when needed. For each nonzero row store $v=\rnd{\xi/\norm[2]\xi}$ and initialize its sign $\chi$ to $+1$. Ignore zero rows.
+
+\sub{Grid sign flips}
+Form $\omega=\frac32\ind+\frac1{2T}\sum\chi v$. For the first row with $\abs{\rnd{\ip{\rnd\omega}{v}}}\le1/(3T)$ flip its sign and recompute. Stop when none qualifies and use $\theta=\simpR(\omega/\ip\omega{\ind})$. The formula for $\omega$ is always evaluated from the signs and stored rows, so previous rounding errors are never added to the next update.
+
+Every entry of $v$ lies in $[-1,1]$, $\norm[2]v\ge1-\sqrt\ell\Delta$, and $1\le\omega_i\le2$. The scalar test differs from $\ip\omega v$ by at most $(\ell+1)\Delta$. Consequently a flip increases the squared norm of the exact expression $\omega$ by at least
+\[
+ \frac{(1-\sqrt\ell\Delta)^2-2/3-2T(\ell+1)\Delta}{T^2}\ge\frac1{4T^2}.
+\]
+There are at most $16\ell T^2$ flips. On termination, for every nonzero row,
+\[
+ \frac{\abs{\ip\theta\xi}}{\norm[2]\xi}
+ \ge\frac{1/(3T)-(\ell+1)\Delta-2\ell\Delta}{2\ell}-\ell\Delta
+ \ge\frac1{12\ell T}=:\kappa .
+\]
+Here the two last losses pay for replacing $v$ by the unit vector and rounding the mixture. Even the smallest nonzero row has norm at least $\Delta^2$. For the convex combination $\bar\psi$ with weights $\theta$ this proves $\abs{\Vh_j(u;\bar\psi)}\ge\kappa(\alpha_j(u)-\Delta)$, also true for a zero row.
+
+\sub{Good-enough response for the outer game}
+On each axis take the first fine endpoint $b_j>0$ with $\Vh_j(b_j;\bar\psi)\le0$ or $b_j=1$, and its predecessor $a_j$. Evaluate the sign as an integer dot product. Call the inner method on $I=\prod_j[a_j,b_j]$. On failure use its coefficients to form
+\[
+\begin{aligned}
+ D^I(\psi)&=\ip{c^{I,+}}{\Vh(b;\psi)}-\ip{c^{I,-}}{\Vh(a;\psi)},\\
+ E^I(y)&=\sum_j[c^{I,+}_je_j(b_j;y_j)+c^{I,-}_je_j(a_j;y_j)],\qquad
+ \bar E^I=\E_{y\sim\prod w_j}E^I(y).
+\end{aligned}
+\]
+Select the hypothesis minimizing $\rnd{D^I(\psi^{(i,\sigma)})}$. Return its row $D^I(\psi^{(i,\sigma)})+8\bar E^I$, rounded as on page 3. Indeed $48\rho^p\le\kappa$ because $T\le dL/\rho$. Thus $8\bar e_j\le\kappa\alpha_j+8\Delta$. The endpoint signs and zero outward coefficients at $0,1$ imply
+\[
+ \sum_a\theta_a D^I(\psi^a)+8\bar E^I
+ = D^I(\bar\psi)+8\bar E^I
+ \le \sum_j(c^{I,+}_j+c^{I,-}_j)(8+\kappa)\Delta\le9d\Delta .
+\]
+Hence the least rounded choice has true payoff $\le(9d+2)\Delta\le\zeta/32$. The gradient norm is at most $d$ and the absolute payoff at most $18d$.
+
+\pg{Conditioning, rewards and termination}
+Let $\pi$ be the rounded outer mixture from page 3. Group it by hypothesis $a=(i,\sigma)$. For each positive group normalize by its actual mass, then apply $\simpR$ within that group. Compute the maximum conditional payoff over $\cP^a$ by choosing the upper endpoint for each nonnegative coefficient and the lower endpoint otherwise. Choose the group with smallest rounded maximum. This is the same box optimization as in Section 4.4.
+
+Before conditional rounding the weighted mean of group maxima is at most $\zeta/2$, since the dual box is a product. Rounding the already normalized group costs at most $18d(\nc+1)\Delta$ and comparing rounded maxima at most $2\Delta$. Thus the chosen law $\pi_\star$ satisfies
+\[
+ \max_{\psi\in\cP^{(i,\sigma)}}\E_{\pi_\star}D^I(\psi)
+ \le \zeta-8\E_{\pi_\star}\bar E^I .
+\]
+Every positive conditioning mass is at least $\Delta$. Importantly the bound uses the rounded outer law from the start. There is no division of a payoff error by a small mass.
+
+\sub{The three reward terms}
+Put $R_j=\bigcup_{I\in\supp\pi_\star}I_j$ and $\nu=\mrg/2+8\E_{\pi_\star}\bar E^I$. Use the exact expression below within the single upward-rounded height update on page 2.
+\[
+ r_j(v)=\ind\{v\in R_j\}+\ind\{j=i,\ \sgn_i(v)\ne\sigma\}
+ +\frac{\E_{\pi_\star}[c^{I,+}_je_j(b_j;v)+c^{I,-}_je_j(a_j;v)]}{\nu}.
+\]
+A point $y\in\cN$ meeting a rewarded interval or the excluded half gets total reward at least one. Otherwise it misses every box and $\boldsymbol\Psi(y)$ lies in the chosen hypothesis. By pages 4 and 6, the readout error is at most $\zeta+e_j(u;y_j)$, also when $y_j\in C_j(u)$ since the witness block is zero there. Page 5 now gives $D^I(\boldsymbol\Psi(y))+E^I(y)\ge3\mrg/4-d\zeta\ge5\mrg/8$. Taking expectations proves $\E_{\pi_\star}E^I(y)\ge5\mrg/8-\zeta+8\E_{\pi_\star}\bar E^I\ge\nu$. Hence $\sum_j r_j(y_j)\ge1$ throughout $\cN$.
+
+The fine intervals cost at most $d(\nc+1)(1/N+2H\Delta)\le1/8$, since $d\nc/N\le1/12$, $d/N\le1/96$. The median half costs at most $1/2+H\Delta$ and the last term at most $1/8$. Thus $\sum_j\E_{w_j}r_j\le3/4+H\Delta$.
+
+\sub{Continuous multiplicative weights}
+As $0\le r_j\le2+4/\mrg$, upward rounding keeps $1\le U_j\le(8/\mrg)^t$ after $t$ updates, proving the height invariant. The integral ratio on axis $j$ is at most $1+\E_{w_j}r_j/2+\Delta$. On $\cN$ the product of the unnormalized factors grows by at least $3/2$. The log probability of $\cN$ under the product law increases by at least
+\[
+ \log(3/2)-3/8-H\Delta/2-d\Delta>1/64.
+\]
+It starts at least $d\log\delta$ and never exceeds zero, so acceptance occurs within $\tmax$ calls.
+
+\pg{LP recovery, precision and arithmetic cost}
+\sub{Which equalities hold after rounding}
+For $m$ recorded rows on the grid box $[l,u]$, the exact recovery LP is
+\[
+ \min_{\lambda,a,b\ge0}\ 
+  \sum_i\lambda_i\widehat h_i+u^\top a-l^\top b
+ \quad\text{subject to}\quad \sum_i\lambda_i=1,\quad
+ a-b=\sum_i\lambda_i\widehat g_i .
+\]
+It has $m+2n$ variables and $n+1$ equations. Any probability law can be completed by the positive and negative parts of its mean gradient. The objective at that completion is its maximum rounded payoff, by coordinatewise maximization. The primal on page 3 is feasible and bounded above, so LP duality and the volume argument give optimum at most $\zeta/4$. The lexicographic optimum is basic, since a nontrivial segment through it would improve its first varying coordinate in one direction. Thus the support of its mixture has size at most $n+1$.
+
+Export only $\lambda'=\simpR(\lambda)$. With the old $a,b$ the vector equality can now err by at most $2n(n+1)\Delta$ in Euclidean norm. The algorithm never uses those old multipliers. Instead, bound the payoff directly on the box.
+\[
+ \max_{x\in\cB}\sum_i\lambda'_i U_i(x)
+ \le \zeta/4+(2n+1)\Delta+20n(n+1)\Delta\le\zeta/2 .
+\]
+A zero recorded gradient at a response center gives a constant rounded row $\le\zeta/16$ and the same conclusion. These bounds concern the actual exported law.
+
+\sub{One precision suffices}
+The inflation in the ellipsoid update gives $A'\succeq\Delta I$ even without the hypothetical ball. For a nonzero grid normal $v$, $v^\top Av\ge\Delta^3$. The largest eigenvalue increases by at most a factor $(1+q_e)^2n^2/(n^2-1)$ plus an additive $(2n+1)\Delta$ per step. The factor is $1+O(n^{-2})$, so over $M(n)$ steps the logarithm of the upper bound is $O(\log(n/\zeta))$. Center sizes obey the same logarithmic estimate by summing the step lengths.
+
+Writing $P=dp\Lambda/\tau$, one has $\log(1/\zeta)=O(p\Lambda)$, $S=O(p^3\Lambda^2/\tau)$ and $L=\poly(P)$. Then $Q\le P^{O(1/\tau)}$ and $\log H=O(dp\Lambda^2)$. The formula on page 2 gives
+\[
+ B=O\!\left(dp\Lambda^2+\frac{p\Lambda+\log P}{\tau}\right).
+\]
+Only $\log Q$ enters the precision, since page 3 needs a thickness bound only if every row could still have high payoff at one point.
+
+\sub{Resource bounds}
+There are at most $\tmax M(\nc)M(\nf)$ evaluations and $\tmax(1+M(\nc))$ LPs, with $m\le M(n)$. A cut takes $O(n^2)$ matrix operations. A sign search takes $O(dTS+d^2T^3)$ arithmetic before sorting for simplex rounding. Each inner response uses $O(d\log(2/h_0))$ feature evaluations, each polynomial in $S$. After $t$ rounds each density has $O(1+t(\nC+\nc))$ pieces from the coarse cells, median and supported boxes. Scanning, sorting, integrating, forming rows and selecting a group are polynomial in these sizes and $Q$. Grid rounding by search costs polynomially many comparisons in $B+\log Q+\log H$. This proves the stated rate without enumerating dyadic sites.
+\end{document}

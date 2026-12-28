@@ -1,0 +1,204 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.87in,top=0.91in,bottom=0.92in,headheight=23pt,headsep=19pt,footskip=32pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\renewcommand{\sfdefault}{qhv}
+\usepackage{amsmath,amssymb,mathtools,newpxmath,microtype}
+\usepackage{xcolor,enumitem,fancyhdr,titlesec,booktabs}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{122A3E}
+\definecolor{accent}{HTML}{086366}
+\definecolor{muted}{HTML}{4B6474}
+\definecolor{rulegray}{HTML}{BBCDCE}
+\definecolor{pale}{HTML}{EDF5F4}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus .5pt minus .7pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\setlist{nosep,leftmargin=1.65em,itemsep=3pt,topsep=2pt}
+\setlist[enumerate,1]{label=\textcolor{accent}{\sffamily\bfseries\arabic*.}}
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\textcolor{accent}{\thesection}}{.6em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{5pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\lead}[1]{\textcolor{ink}{\sffamily\bfseries #1}\enspace}
+\newcommand{\ribbon}[1]{\par\begingroup\setlength{\fboxsep}{8pt}\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}#1\end{minipage}}\par\endgroup}
+\newcommand{\headline}[2]{{\sffamily\bfseries\color{accent}\small #1\par}\vspace{2pt}{\sffamily\bfseries\color{ink}\fontsize{23}{25}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\norm}[2][1]{\lVert #2\rVert_{#1}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\X}{[0,1]^d}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Ftil}{\widetilde F}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\alg}[1]{\textsf{\bfseries #1}}
+\newcommand{\rnd}[1]{\mathsf R\!\left(#1\right)}
+\newcommand{\up}[1]{\left\lceil #1\right\rceil_{\Delta}}
+\newcommand{\down}[1]{\left\lfloor #1\right\rfloor_{\Delta}}
+\newcommand{\simpR}{\mathsf S_{\Delta}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .45pt\hfill}}
+\fancyhead[L]{\sffamily\footnotesize\bfseries\color{ink} FIXED POINTS\quad\textcolor{accent}{/}\quad RATIONAL ALGORITHMS}
+\fancyhead[R]{\sffamily\footnotesize\bfseries\color{muted}\branch}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}\draftfile\quad\textcolor{accent}{/}\quad c56ae35\quad\textcolor{accent}{/}\quad 26 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\small\color{ink}\thepage}
+\raggedbottom
+\emergencystretch=1.35em
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\DL}{\mathcal L}
+\newcommand{\oracle}{\mathcal O}
+\newcommand{\Dt}{\Delta}
+\newcommand{\branch}{CONTINUOUS EXPONENTIAL WEIGHTS\quad /\quad $p=1$}
+\newcommand{\draftfile}{main.tex}
+\newcommand{\ec}{\varepsilon_{\rm c}}
+\newcommand{\eo}{\varepsilon_0}
+\newcommand{\Gh}{\widehat G}
+\hypersetup{pdftitle={Rational concentrated homotopy in the Manhattan norm}}
+\begin{document}
+\headline{01\quad MANHATTAN NORM}{Rational concentrated homotopy}
+Let $F:\X\to\X$ be $\ell_1$-non-expansive and $0<\eps\le1$ rational. We find a rational $x$ with $\norm{F(x)-x}\le\eps$. We count rational operations, comparisons, map evaluations and exact rational LP calls as in the draft. Fix the order of coordinates, signs and support points, and break ties by that order.
+
+\ribbon{\lead{What stays exact.} Use the signed shifts and geometric schedule of \emph{Homotopy}. Its exponential moments become integer powers of a rational base. Double a density on its rewarded interval. The LP optimizer, rank transform, inverse, box endpoints and continuous weights require no rounding. Only an oracle that cannot return exact rationals needs a tolerance.}
+
+\sub{Parameters}
+Write $\gamma=\eps/(4d)$, $\Ftil=(1-\gamma)F$, $\ec=\eps/2$, $\eo=\gamma\ec/8$, $W=1/8$ and $\rho=\eo/d$. For $v\ge1$ let $\DL(v)$ be the least integer $k\ge0$ with $2^k\ge v$. It is computed by doubling. In Section 3.1 of the draft take
+\[
+\begin{aligned}
+ \Lambda&=\DL(2d/\eo),& h&=\frac{W^2}{256d^2\Lambda^2},&
+ K&=2d\Lambda/h,& \lambda_k&=1-(1-h/(2d))^k,\\
+ D&=d+Kh,& \zeta&=\frac{\eo}{4(d+1)D},&
+ \beta&=\frac{W}{8d\Lambda},& q&=1+\beta .
+\end{aligned}
+\]
+Here $K$ is an integer and $\beta^2=4h$. The base-two ceiling only enlarges the draft's natural-log budget. On the shift lattice $z\in h\Z^d$, $q^{\sigma z[j]/h}$ equals $\exp(\sigma\eta z[j])$ for $\eta=\log(q)/h$. This identity is used in the proof. The algorithm evaluates neither exponential nor logarithm.
+
+\sub{Map and LP interfaces}
+If $F$ returns exact rational values on rational inputs, put $\Delta=0$. Otherwise use a fixed rational evaluator $\oracle(x)\in\X$ with $\norm{\oracle(x)-F(x)}\le2d\Delta$ at rational $x$. A sufficient single precision is
+\[
+ B=\DL\!\left(\max\left\{\frac{16d}{h(1-\lambda_K)},\frac{16d}{\eo}\right\}\right),
+ \qquad \Delta=2^{-B}.
+\]
+A reply rounded to the nearest multiple of $\Delta$ suffices. If the device also requires grid inputs, round only the copy sent to it, with ties down. Non-expansiveness then gives $\norm{\oracle(x)-F(x)}\le2d\Delta$, which is the only bound used below. In exact mode $\oracle=F$.
+
+Each LP returns the lexicographically least exact optimum. It exists on the compact feasible polytope and is basic since a nontrivial segment through it could improve its first varying coordinate. Its data and its basic solution are rational. No precision is imposed on its masses. The objective coefficients use $P_k$ exactly, including arbitrarily small positive probabilities.
+
+\pg{The algorithm}
+\sub{ExponentialWeights and WeightedHomotopy}
+Start each unnormalized height $U_j\equiv1$. For at most $T=3d\DL(1/\rho)+1$ rounds do the following.
+\begin{enumerate}
+\item Write $w_j=U_j/\int_0^1 U_j$, $D_j(v)=\int_0^v w_j$, $\psi_j(v)=(v+D_j(v))/2$ and $\phi_j=\psi_j^{-1}$. For any $z\in\Q^d$ use coordinatewise clipping and set
+\[
+ x(z)=\phi(\clip z),\quad Y(x)=(1-\gamma)\oracle(x),\quad
+ \Gh(z)=\clip z+\tfrac12(Y(x(z))-x(z)).
+\]
+Only rational arguments are evaluated. The map call uses the interface on page 1.
+\item Run \alg{Homotopy} below. For the returned law $P$, evaluate $Y$ at the points $x=x(z)$ with $z\in\supp P$. Return the first $x$ with $\norm{Y(x)-x}\le\ec+2d\Delta$.
+\item Otherwise take the exact physical intervals and double the weights on them.
+\[
+ I[j]=\left[\min_{z\in\supp P}x(z)[j],\ \max_{z\in\supp P}x(z)[j]\right],\qquad
+ U_j(v)\gets 2^{\ind\{v\in I[j]\}}U_j(v).
+\]
+\end{enumerate}
+
+\sub{Homotopy}
+Initialize $P_0=\delta_0$. For each $k=0,\ldots,K-1$ form the distinct signed candidates
+\[
+ S_k=\supp P_k+\{\pm he_j:j\in[d]\},\qquad
+ \widehat r_{k+1}(z)=\lambda_{k+1}\Gh(z)-z .
+\]
+For each sign $\sigma=\pm1$ and coordinate $j$ let $M_{j,\sigma}(P)=\E_{Z\sim P}q^{\sigma Z[j]/h}$. Compute the next basic optimal law by the LP
+\[
+ \min_{Q\in\Delta(S_k)}\left\{-2d+
+ \sum_{j,\sigma}\frac{M_{j,\sigma}(Q)}{M_{j,\sigma}(P_k)}\right\},
+ \qquad \E_{Z\sim Q}\widehat r_{k+1}(Z)=0 .
+\]
+Here $\Delta(S_k)$ is the probability simplex. Denominators are computed once at the previous cloud. Finally return $P=P_K(\,\cdot\mid P_K(Z)\ge\zeta)$. The support has at most $d+1$ points at every step because the LP has just $d+1$ equations including normalization.
+
+\sub{Exact interval arithmetic}
+Store sorted rational knots and integer heights, starting with one piece. Endpoint values can be stored separately and have zero mass. If a piece starts at $a$, has height $u$, preceding unnormalized area $A$, and total area $Z_0$, then
+\[
+ D_j(v)=(A+u(v-a))/Z_0,\qquad
+ \phi_j(s)=\frac{2sZ_0-A+ua}{Z_0+u}.
+\]
+Scan the ranks at successive knots to choose the piece. The denominator is positive. Only the two ends of $I[j]$ can add knots. There is no discretization of the experts.
+
+\pg{Feasibility, concentration and truncation}
+\sub{The same independent-shift comparison}
+Let $G$ use $\Ftil$ in place of $Y$ on page 2, extended to all real inputs by the same formula. Then $\norm{\Gh(z)-G(z)}\le d\Delta$. For $x=x(z)$ one has $G(z)=(D(x)+\Ftil(x))/2\in\X$, with $D(x)=(D_j(x[j]))_j$. Monotonicity gives
+\[
+ 2\norm{\psi(x)-\psi(x')}=\norm{x-x'}+\norm{D(x)-D(x')}.
+\]
+Hence $G$ is non-expansive by the triangle inequality and non-expansiveness of clipping. Also $\Gh(z)\in\X$ since $Y(x)\in\X$.
+
+At step $k$ let $Z\sim P_k$. The preceding LP gives $\E(\lambda_k\Gh(Z)-Z)=0$, also true initially. Fix $\norm[\infty]v=1$ and choose a signed unit direction $E$ with $\ip vE=1$. Non-expansiveness of $G$ gives $\norm{\Gh(Z+hE)-\Gh(Z)}\le h+2d\Delta$. Thus
+\[
+\begin{aligned}
+ \ip{v}{\E\widehat r_{k+1}(Z+hE)}
+ &\le d(\lambda_{k+1}-\lambda_k)-h(1-\lambda_{k+1})+2d\Delta\\
+ &\le -h(1-\lambda_k)/4+2d\Delta<0 .
+\end{aligned}
+\]
+Indeed $d(\lambda_{k+1}-\lambda_k)=h(1-\lambda_k)/2$ and $h/(2d)\le1/4$. By separation the convex hull of the $2d$ averaged candidate residuals contains zero. This supplies a feasible comparison law of $Z+hE$ with a random direction independent of $Z$. The procedure only solves the full pool LP.
+
+\sub{Width}
+Write $\Phi(P)=\sum_{j,\sigma}\log M_{j,\sigma}(P)$. By $\log t\le t-1$, the LP objective upper bounds $\Phi(Q)-\Phi(P_k)$. Under the independent shift its value is $q+q^{-1}-2=\beta^2/(1+\beta)\le\beta^2$, since only the two terms for the moved coordinate change conditional on a direction. Optimality gives $\Phi(P_K)\le K\beta^2=8d\Lambda$.
+
+We have $D\le3d\Lambda$, $\Lambda\le2d/\eo$ and $\eo\le1/64$. Thus $1/\zeta\le 24d^2\Lambda/\eo\le(2d/\eo)^4$ and $\log(1/\zeta)\le4\Lambda$. Each retained coordinate extremum $z_\pm[j]$ is attained by an atom of mass at least $\zeta$ before conditioning. Bounding each moment below by this atom yields
+\[
+ \frac{\log q}{h}\sum_j(z_+[j]-z_-[j])
+ \le \Phi(P_K)+2d\log(1/\zeta)\le16d\Lambda .
+\]
+Since $\log q\ge\beta/2$, the width is at most $32hd\Lambda/\beta=W$.
+
+\sub{Expected fixed point}
+Discarded mass $b\le(d+1)\zeta=\eo/(4D)\le1/4$. The last balanced residual has norm at most $D$ on the pool since $\norm Z\le Kh$. As $d(1-\lambda_K)\le d e^{-\Lambda}\le\eo/2$,
+\[
+ \norm{\E_P(G(Z)-Z)}\le \frac{bD}{1-b}+d\Delta+d(1-\lambda_K)
+ \le \eo/3+\eo/16+\eo/2\le\eo .
+\]
+
+\pg{The continuous potential and the cost}
+Let $x^\star$ be the fixed point of $\Ftil$ and $C^\star[j]=[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$. The weighted width satisfies
+\[
+ \sum_j w_j(I[j])\le 2W=1/4
+\]
+because $D_j(b)-D_j(a)\le2(\psi_j(b)-\psi_j(a))$ and clipping shortens each side.
+
+\sub{A failed round covers a whole target interval}
+Suppose no $C^\star[j]$ is contained in $I[j]$. Choose $y[j]\in C^\star[j]\setminus I[j]$ for every $j$. Then $\norm{y-x^\star}\le\eo$, and $s=\sgn(y-x)$ is constant over all physical support points $x=x(Z)$. For each of them,
+\[
+ \ip{s}{\clip Z-Z}\ge0,\qquad
+ \ip{s}{\Ftil(x)-x}\ge \norm{y-x}-\norm{y-\Ftil(x)}
+ \ge\gamma\norm{x-x^\star}-2\eo .
+\]
+The first sign follows because clipping below zero gives $x[j]=0$ and clipping above one gives $x[j]=1$. Taking expectations and applying page 3 to $G(Z)-Z$ gives $\E\norm{x-x^\star}\le4\eo/\gamma=\ec/2$. On failure every support point has $\norm{\Ftil(x)-x}>\ec$ by the oracle bound, forcing $\norm{x-x^\star}>\ec/2$. This contradiction proves coverage.
+
+\sub{Doubling is sufficient}
+Writing $a_j=w_j(I[j])$, the normalized update has the exact form
+\[
+ w'_j(v)=\frac{(1+\ind\{v\in I[j]\})w_j(v)}{1+a_j}.
+\]
+The log potential $\sum_j\log w_j(C^\star[j])$ increases on every failure by at least
+\[
+ \log2-\sum_j\log(1+a_j)\ge\log2-1/4>1/3 .
+\]
+It starts at least $d\log\rho$ and never exceeds zero. Thus a point is returned within $T$ rounds. It satisfies $\norm{F(x)-x}\le\ec+4d\Delta+\gamma d\le\eps$.
+
+\sub{Resource bounds and scope}
+With $m=2d(d+1)$ there are at most $TK$ basic LPs, each with at most $m$ variables and $d+1$ equalities, and $T(Km+d+1)$ map calls. Since $K=O(d^3\Lambda^3)$, one can precompute the $2K+1$ integer powers of $q$ once. Each rank scan visits $O(T)$ pieces. For each step $O(m^2d+md(T+d+1))$ rational operations suffice to form the pool, sample, and build the LP. Each outer pass adds $O(d(T+d+1)^2)$ for the weights and tests.
+
+Finally $\log(1/(1-\lambda_K))\le Kh/d=2\Lambda$ by $-\log(1-v)\le2v$ for $0\le v\le1/2$. Thus the optional oracle precision is $O(\Lambda+\log d)$ bits after the binary point. All operation counts are polynomial in $d,\log(1/\eps)$. This argument does not bound the bit lengths of every rational breakpoint or LP solution. No bit-time claim is made.
+\end{document}

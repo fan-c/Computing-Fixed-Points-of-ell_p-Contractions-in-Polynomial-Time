@@ -1,0 +1,357 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{amsmath,amssymb,amsthm,mathtools,upgreek}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{enumitem,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+\crefname{algorithm}{Algorithm}{Algorithms}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\newcommand{\deq}{\coloneqq}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\E}{\mathbb E}
+\newcommand{\X}{[0,1]^d}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[2][1]{\left\lVert#2\right\rVert_{#1}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\ip}[2]{\langle#1,#2\rangle}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Ftil}{\widetilde F}
+\newcommand{\Gh}{\widehat G}
+\newcommand{\Vh}{\widehat V}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rd}{\operatorname{rd}}
+\newcommand{\lgc}[1]{\lceil #1\rceil_2}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\Pw}{\mathcal V}
+\newcommand{\LP}{\mathsf{LP}}
+\newcommand{\Rec}{\mathsf{Rec}}
+\newcommand{\Serv}{\mathfrak S}
+\newcommand{\mrg}{\mathfrak m_{\Q}}
+\newcommand{\bpsi}{\boldsymbol\psi}
+\newcommand{\Tmw}{T_{\rm MW}}
+\newcommand{\nf}{n_{\rm f}}
+\newcommand{\nc}{n_{\rm c}}
+\newcommand{\nlin}{n_{\rm lin}}
+\newcommand{\nC}{n_{\cC}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\emergencystretch=2em
+
+\title{Computing Fixed Points of $\ell_p$-Contractions:\\ the Algorithms Verified in Lean}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+This note specifies the algorithms formalized in the Lean development in this folder, in exact rational arithmetic and on binary oracle machines, and states the theorems proved there. The notation follows the $\ell_1$ paper (\texttt{ell\_1.tex}) for $p=1$ and the $\ell_p$ draft (\texttt{ell\_p.tex}) for $1<p<\infty$. Proofs and motivation are omitted. The specification departs from the drafts only by the rational parameter choices and roundings stated below. Lean names are in typewriter font; \cref{sec:lean} lists them.
+
+\section{Model}\label{sec:model}
+
+\subsection{Notation}
+We write $[d]\deq\{1,\ldots,d\}$, $\X$ for the cube, $\norm[p]{v}\deq(\sum_j\abs{v[j]}^p)^{1/p}$, and $\clip(x)[j]\deq\min\{1,\max\{0,x[j]\}\}$. A map $F:\X\to\X$ is \emph{$\ell_p$-non-expansive} if $\norm[p]{F(x)-F(y)}\le\norm[p]{x-y}$ for all $x,y\in\X$. $\Delta(S)$ is the set of finitely supported probability distributions on $S$, $\updelta_x$ is the point mass at $x$, and $e_1,\ldots,e_d$ are the standard basis vectors. For $v>0$ let $\lgc v\deq\min\{k\in\N:2^k\ge v\}$. For $b\in\N$ and $t\in\R$ let
+\begin{equation*}
+ \rd_b(t)\deq2^{-b}\bigl\lceil 2^bt-\tfrac12\bigr\rceil,
+\end{equation*}
+the nearest multiple of $2^{-b}$ with ties rounded down, applied coordinatewise to vectors. A \emph{rational step function} on $[0,1]$ has finitely many rational knots and a positive rational height on each open interval between consecutive knots.
+
+\subsection{Inputs and encodings}
+An \emph{input} is $x=(d,p,\eps,\sigma)$ with $d\in\N$, $d\ge1$, rational $p\ge1$, rational $\eps\in(0,1]$ and a flag $\sigma\in\{0,1\}$ selecting whether queries to the map are rounded (\cref{sec:oracles}). Its size is
+\begin{equation*}
+ s(x)\deq d+\lfloor\log_2\abs{\mathrm{num}\,p}\rfloor+\lfloor\log_2\mathrm{den}\,p\rfloor+\lfloor\log_2\abs{\mathrm{num}\,\eps}\rfloor+\lfloor\log_2\mathrm{den}\,\eps\rfloor+11,
+\end{equation*}
+for reduced fractions, with $\lfloor\log_2 0\rfloor\deq0$. Data are written on tapes by a binary prefix code $\langle\cdot\rangle$: a leaf is $0$ and a pair is $1$ followed by the codes of its two components; a list is a chain of pairs ending in a leaf; a natural number is the list of its binary digits, least significant first; an integer $a$ is the pair $(\max(a,0),\max(-a,0))$; a rational is its reduced numerator and positive denominator. The input is coded as $\langle x\rangle\deq\langle(0^d,p,\eps,\sigma)\rangle$, with $d$ in unary. An output is a list $y$ of $d$ rationals, coded as $\langle y\rangle$.
+
+\subsection{Oracle machines}
+A \emph{machine} $M$ has a finite set of control states, a start state and a transition table on the current state and the four scanned symbols of tapes $\mathrm A,\mathrm B,\mathrm C,\mathrm D$ over the alphabet $\{0,1,\sqcup\}$. A \emph{local transition} writes one symbol on each tape and moves each head by at most one cell. The only other action is an \emph{exchange}: tape $\mathrm B$ must contain exactly $\langle\varrho\rangle$ for a request $\varrho$, and its contents are replaced by $\langle\omega\rangle$, where $(\omega,\xi')=o(\xi,\varrho)$ for a \emph{service} $o$ with current state $\xi$; the state becomes $\xi'$. The machine has no access to $\xi$. A run on input $x$ starts with $\langle x\rangle$ on tape $\mathrm A$ and blank tapes $\mathrm B,\mathrm C,\mathrm D$, and \emph{outputs} $y$ if it halts with $\langle y\rangle$ on tape $\mathrm A$ and the other tapes blank. We count local transitions; exchanges are counted separately and cost no local transitions. Requests are pairs $(k,\ell)$ of a port $k\in\{0,\ldots,5\}$ and a list $\ell$ of rationals; replies are lists of rationals.
+
+\subsection{Oracles and the service}\label{sec:oracles}
+
+\begin{definition}[Exact LP oracle]\label{def:lp}
+For finite sets $I,J$, rational $c\in\Q^I$, $V=(V_i)_{i\in I}\in(\Q^J)^I$ and a face $S\subseteq I$, consider
+\begin{equation}\label{eq:lp}
+ \min\Bigl\{\sum_{i\in I}\mu_ic_i:\ \mu\in\Delta(I),\ \supp\mu\subseteq S,\ \sum_{i\in I}\mu_iV_i=0\Bigr\}.
+\end{equation}
+An \emph{exact LP oracle} $\LP$ returns, for every such instance, either \emph{infeasible} if the feasible set is empty, or the optimal value $\beta\in\Q$ together with an optimal $\mu$ with rational masses. (The Lean type \lean{PolyOracle.LP.Solver} also records, as propositions, a vector $x\in\R^J$ with $c_i+\ip{V_i}x\ge\beta$ for all $i\in S$, respectively $c_i+\ip{V_i}x\ge0$ in the infeasible case. By LP duality such vectors always exist.)
+\end{definition}
+
+\emph{Basic optimum.} $\Rec_{\LP}(c,V,S)$ returns \emph{infeasible} if $\LP$ does. Otherwise let $\beta$ be the reported value. Visit the indices of $S$ in a fixed order, and delete $i$ from the current face exactly when $\LP$ on the face without $i$ is feasible with value at most $\beta$. Return the optimal law reported by $\LP$ on the final face. On its support the vectors $(1,V_i)$ are linearly independent, so it has at most $\abs J+1$ atoms. This uses at most $\abs S+2$ calls of $\LP$. The $\ell_1$ paper allows any basic optimal law; this deletion rule, not a lexicographic choice, fixes the one returned.
+
+\begin{definition}[Rounding map oracle]\label{def:map}
+A \emph{rounding map oracle} for $F:\X\to\X$ is a function $\cO$ from pairs $(b,z)$, with $b\in\N$ and $z$ a list of rationals, to lists of rationals, such that $\cO(b,z)=\rd_b(F(z))$, a list of $d$ rationals, for every $b$ and every $z\in\X\cap\Q^d$. (Lean: \lean{Rounds F q}.)
+\end{definition}
+
+\begin{definition}[Service]\label{def:service}
+For an exact LP oracle $\LP$ and a rounding map oracle $\cO$, the service $\Serv(\LP,\cO)$ has as state two independent session slots, \emph{outer} and \emph{inner}, each empty or holding an EAH session of \cref{sec:eah}. Both are empty initially. Its ports are:
+\begin{enumerate}[label=\arabic*.,start=0,nosep]
+\item \emph{map}: $(b,z)\mapsto\cO(b,z)$;
+\item \emph{basic LP}: an instance $(\abs I,\abs J,V,c)$ with $S=I\mapsto$ the masses of $\Rec_{\LP}(c,V,I)$, or the empty list if infeasible;
+\item \emph{outer opening} and 3.~\emph{inner opening}: the data of an EAH game $\mapsto$ start a session in that slot and return its first center;
+\setcounter{enumi}{3}
+\item \emph{outer row} and 5.~\emph{inner row}: an affine row $\mapsto$ advance the session in that slot and return its next center or its final law.
+\end{enumerate}
+\end{definition}
+
+\section{Theorems proved in Lean}\label{sec:thm}
+
+\begin{theorem}[$p=1$; \lean{FixedPoint.Binary.signedLP}]\label{thm:one}
+There are a machine $M$, a polynomial $P$ and $c\in\N$ with the following property. Let $x=(d,1,\eps,\sigma)$ be an input, $F:\X\to\X$ an $\ell_1$-non-expansive map, $\LP$ an exact LP oracle and $\cO$ a rounding map oracle for $F$. Then the run of $M$ on $x$ with service $\Serv(\LP,\cO)$, started with both slots empty, outputs $y\in\X\cap\Q^d$ with
+\begin{equation*}
+ \norm[1]{F(y)-y}\le\eps,
+\end{equation*}
+makes at most $P(s(x))$ exchanges and at most $(\abs{\langle x\rangle}+2)^c$ local transitions.
+\end{theorem}
+
+\begin{theorem}[fixed rational $p>1$; \lean{FixedPoint.Binary.finiteLP}]\label{thm:p}
+For every rational $p_0>1$ there are a machine $M$, a polynomial $P$ and $c\in\N$ with the following property. Let $x=(d,p_0,\eps,\sigma)$ be an input, $F_0:\X\to\X$ an $\ell_{p_0}$-non-expansive map, $\LP$ an exact LP oracle and $\cO$ a rounding map oracle for $F_0$. Then the run of $M$ on $x$ with service $\Serv(\LP,\cO)$, started with both slots empty, outputs $y\in\X\cap\Q^d$ with
+\begin{equation*}
+ \norm[p_0]{F_0(y)-y}\le\eps,
+\end{equation*}
+makes at most $P(s(x))$ exchanges and at most $(\abs{\langle x\rangle}+2)^c$ local transitions.
+\end{theorem}
+
+\begin{proposition}[\lean{PolyOracle.LP.solver\_nonempty}]\label{prop:lp}
+An exact LP oracle exists.
+\end{proposition}
+
+In both theorems $M$, $P$ and $c$ are fixed before the input, the map, $\LP$ and $\cO$. The work of $\LP$ and of the EAH sessions inside the service is not counted in the local transitions. Neither statement mentions an algorithm. The machines constructed in the proofs implement \cref{alg:ew,alg:mw} as described below, but this correspondence is not itself a Lean statement.
+
+\section{The algorithm for \texorpdfstring{$p=1$}{p=1}}\label{sec:one}
+
+\subsection{Parameters}
+Given $d$ and $\eps$, set $\gamma\deq\eps/(4d)$, $\Ftil\deq(1-\gamma)F$, $\eps_{\rm c}\deq\eps/2$, $\eps_0\deq\gamma\eps_{\rm c}/8$, $W\deq1/8$, $\rho\deq\eps_0/d$, and
+\begin{equation*}
+\begin{aligned}
+ \Lambda&\deq\lgc{2d/\eps_0},& h&\deq\frac{W^2}{256d^2\Lambda^2},& K&\deq\frac{2d\Lambda}h,\\
+ \lambda_k&\deq1-\Bigl(1-\frac h{2d}\Bigr)^k,& D&\deq d+Kh,& \zeta&\deq\frac{\eps_0}{4(d+1)D},\\
+ q&\deq1+\frac W{8d\Lambda},& T&\deq3d\lgc{1/\rho}+1,& \Delta&\deq2^{-B},\\
+ B&\deq\Bigl\lceil\max\Bigl\{\frac{16d}{h(1-\lambda_K)},\frac{16d}{\eps_0}\Bigr\}\Bigr\rceil_2.
+\end{aligned}
+\end{equation*}
+For $x\in\X\cap\Q^d$ let $\tilde x\deq x$ if $\sigma=0$ and $\tilde x\deq\rd_B(x)$ if $\sigma=1$, and let $Y(x)\deq(1-\gamma)\,\cO(B,\tilde x)$, computed by one request to port~0.
+
+\subsection{Weights and ranks}
+Each coordinate $j$ carries a rational step function $U_j$. Put $Z_j\deq\int_0^1U_j$, $s_j\deq\lceil2Z_j\rceil/2$ and
+\begin{equation*}
+ \psi_j(v)\deq\frac{s_jv+\int_0^vU_j}{s_j+Z_j},\qquad \phi_j\deq\psi_j^{-1},\qquad v\in[0,1].
+\end{equation*}
+If $\psi_j(v)=r$ with $v$ on a piece starting at $a$ with height $u$ and $A=\int_0^aU_j$, then $\phi_j(r)=(r(s_j+Z_j)-A+ua)/(s_j+u)$. For $z\in\Q^d$ let
+\begin{equation*}
+ x(z)\deq\phi(\clip z),\qquad \Gh(z)\deq\clip z+\tfrac12\bigl(Y(x(z))-x(z)\bigr).
+\end{equation*}
+
+\begin{algorithm}[ht]
+\caption{\textsc{ExponentialWeights} ($p=1$)}\label{alg:ew}
+\begin{algorithmic}[1]
+\Require $d$, $\eps$, $\sigma$; access to $F$ through port~0
+\State $U_j\gets1$ on $[0,1]$ for all $j\in[d]$
+\For{$t=1,\ldots,T$}
+  \State $P\gets\textsc{Homotopy}(\Gh)$ \Comment{\cref{alg:homotopy}, with $\psi,\phi,\Gh$ from the current $U$}
+  \State compute $Y(x(z))$ for every $z\in\supp P$, in a fixed order
+  \If{$\norm[1]{Y(x(z))-x(z)}\le\eps_{\rm c}+2d\Delta$ for some $z\in\supp P$} \Return $x(z)$ for the first such $z$ \EndIf
+  \State $I[j]\gets\bigl[\min_{z\in\supp P}x(z)[j],\ \max_{z\in\supp P}x(z)[j]\bigr]$ for $j\in[d]$
+  \State $U_j(v)\gets2^{\ind\{v\in I[j]\}}\,U_j(v)$ for $j\in[d]$, $v\in[0,1]$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[ht]
+\caption{\textsc{Homotopy}}\label{alg:homotopy}
+\begin{algorithmic}[1]
+\Require the map $\Gh$
+\State $P_0\gets\updelta_0$
+\For{$k=0,\ldots,K-1$}
+  \State columns: $(z',\pm e_j)$ for $z'\in\supp P_k$ and $j\in[d]$, at the points $z=z'\pm he_j$; let $S_k$ be the multiset of these points
+  \State $\widehat r_{k+1}(z)\gets\lambda_{k+1}\Gh(z)-z$ and $M_{j,\varsigma}(P)\deq\E_{Z\sim P}\,q^{\varsigma Z[j]/h}$ for $\varsigma\in\{\pm1\}$
+  \State $P_{k+1}\gets$ the basic optimal law returned by port~1 for the LP
+  \begin{equation*}
+   \min_{Q\in\Delta(S_k)}\ \E_{Z\sim Q}\Bigl[\sum_{j=1}^d\sum_{\varsigma=\pm1}\frac{q^{\varsigma Z[j]/h}}{M_{j,\varsigma}(P_k)}\Bigr]
+   \quad\text{subject to}\quad\E_{Z\sim Q}\,\widehat r_{k+1}(Z)=0
+  \end{equation*}
+\EndFor
+\State \Return $P_K$ conditioned on $\{z:P_K(z)\ge\zeta\}$
+\end{algorithmic}
+\end{algorithm}
+
+All points lie in $h\Z^d$, so every power of $q$ above has an integer exponent. Coincident points of $S_k$ are separate columns. The $\ell_1$ paper's objective also contains the constant $-2d$; omitting it does not change the law returned by $\Rec_{\LP}$.
+
+\section{The algorithm for fixed rational \texorpdfstring{$p>1$}{p>1}}\label{sec:p}
+
+\subsection{Parameters}
+Write $a\deq p-1$, $\tau\deq\min\{1,a\}$ and, as in the $\ell_p$ draft, $F\deq(1-\gamma)F_0$ for the discounted map. Set
+\begin{equation*}
+\begin{aligned}
+ \gamma&\deq\frac\eps{8d},& \delta&\deq\frac{\gamma\eps}{1024d},& \mrg&\deq\frac\gamma2\Bigl(\frac\eps8\Bigr)^{\lceil p\rceil},\\
+ \zeta&\deq\frac{\mrg}{8d},& B&\deq\lgc{16d^2/\mrg},& \Delta&\deq2^{-B},
+\end{aligned}
+\end{equation*}
+and for $x\in\X\cap\Q^d$ let $\tilde x$ be as in \cref{sec:one}, $Y(x)\deq(1-\gamma)\,\cO(B,\tilde x)$ and $\Gh(x)\deq Y(x)-x$. Further set
+\begin{equation*}
+\begin{aligned}
+ M&\deq\bigl\lceil\lgc{2/\zeta}/a\bigr\rceil,& t_0&\deq2^{-M},& h_0&\deq2^{-\lceil\lgc{4p/\zeta}/\tau\rceil},\\
+ q&\deq1+\frac1{4p},& k_0&\deq\min\{k\in\N:q^kh_0\ge1\},& n_\zeta&\deq\lgc{4/\zeta},\\
+ S&\deq2(k_0+1)(n_\zeta+1),& L&\deq\lceil96d^3S(1+M)\rceil,& \rho&\deq2^{-\lceil\lgc{192d^2L}/a\rceil},\\
+ N&\deq L/\rho,& T&\deq d(N-1),& \Tmw&\deq64d\lgc{1/\delta}+1,\\
+ L_\rho&\deq\max\{k\in\N:t_0(1+\rho)^k\le1\},& \nC&\deq\lceil1/\rho\rceil+2L_\rho+3,& \nlin&\deq dS\nC,\\
+ \nf&\deq dS,& \nc&\deq2d\nlin.
+\end{aligned}
+\end{equation*}
+
+\begin{algorithm}[ht]
+\caption{\textsc{MultiplicativeWeights} ($p>1$)}\label{alg:mw}
+\begin{algorithmic}[1]
+\Require $d$, $p$, $\eps$, $\sigma$; access to $F_0$ through port~0
+\State $U_j\gets1$ on $[0,1]$ for all $j\in[d]$
+\For{$t=1,\ldots,\Tmw$}
+  \State compute $w_j$, $\cU_j$, $m_j$ and the cells from $U$
+  \State run the outer game; if it returns an accepted point $x$, \Return $x$
+  \State compute $\widehat r_j$ from its final law and set $U_j(v)\gets U_j(v)\bigl(1+\widehat r_j(v)/2\bigr)$ for $j\in[d]$, $v\in[0,1]$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+The outer game and the rewards $\widehat r_j$ are defined in \cref{sec:outer,sec:rewards}.
+
+\subsection{Rational powers and acceptance}
+If $a\in\Z$, let $\Pw(z)\deq z^a$. Otherwise write $a=s+\lambda$ with $s=\lfloor a\rfloor$ and $0<\lambda<1$, let $P_\lambda(u)\deq\sum_{i=0}^{M+6}\binom{\lambda}{i}(-u)^i$ and $c_\lambda\deq P_\lambda(1/2)$, and for $z\in[0,1]$
+\begin{equation*}
+ \Pw(z)\deq\begin{cases}
+ z^s\,c_\lambda^k\,P_\lambda(1-2^kz), & z\ge t_0,\ k\deq\min\{k\in\N:2^kz\ge1/2\},\\
+ z^s\,c_\lambda^M\,(z/t_0), & 0<z<t_0,\\
+ 0, & z=0.
+ \end{cases}
+\end{equation*}
+A query $x$ is \emph{accepted} if $\sum_j\abs{\Gh_j(x)}^p\le(\eps/2)^p$ when $p\in\Z$, and if $\sum_j\abs{\Gh_j(x)}\,\Pw(\abs{\Gh_j(x)})\le\frac34\cdot\frac\eps2\,\Pw(\eps/2)$ otherwise.
+
+\subsection{Local features}
+For a rational interval $C=[a',b']$ let $\mu\deq(b'-a')/2$. Its \emph{pieces} are the end pieces $[a',a'+\mu q^{-k_0}]$ and $[b'-\mu q^{-k_0},b']$ and the inner pieces $[a'+\mu q^{-k},a'+\mu q^{1-k}]$ and $[b'-\mu q^{1-k},b'-\mu q^{-k}]$ for $1\le k\le k_0$. The index set $[S]$ is the disjoint union of one block of size $n_\zeta+1$ per piece. A point $u\in C$ is assigned to the leftmost piece containing it. If that piece is $[c,c+h']$ and $\theta\deq(u-c)/h'$, then $\Phi^\circ_C(u)\in\Delta_{[S]}$ is zero outside the block of the piece and equals
+\begin{equation*}
+ (1-\theta,\ \theta-\theta^2,\ \ldots,\ \theta^{n_\zeta-1}-\theta^{n_\zeta},\ \theta^{n_\zeta})
+\end{equation*}
+on it. Let $k_1\deq\lceil(b'-a')/h_0\rceil$, $g\deq(b'-a')/k_1$ and $z^{(k)}\deq a'+kg$. For $u=z^{(k)}+\theta g$ with $\theta\in[0,1]$ set $\Phi_C(u)\deq(1-\theta)\Phi^\circ_C(z^{(k)})+\theta\,\Phi^\circ_C(z^{(k+1)})$.
+
+\subsection{Inner method}
+Fix a box $I=\prod_jI_j$, $I_j=[a_j,b_j]$, $a_j<b_j$ rational. $\textsc{Inner}(I)$ runs an EAH session (\cref{sec:eah}) in the inner slot on $\cB\deq([-2,2]^S)^d$ of dimension $\nf$ with allowance $\zeta/2$. Its response at $\psi=(\psi_j)_j\in\cB$ is as follows. Let $f_j(u)\deq\ip{\psi_j}{\Phi_{I_j}(u)}$. Set $x_j\deq a_j$ if $f_j(a_j)\le0$, else $x_j\deq b_j$ if $f_j(b_j)\ge0$; otherwise find consecutive sites $z^{(k)},z^{(k+1)}$ of $I_j$ with $f_j(z^{(k)})>0\ge f_j(z^{(k+1)})$ by bisection over $k$, and set $x_j\deq z^{(k)}+g\,f_j(z^{(k)})/(f_j(z^{(k)})-f_j(z^{(k+1)}))$. Query $x$. If $x$ is accepted, return it. Otherwise let
+\begin{equation*}
+ \Gh^\perp_I(x)_j\deq\begin{cases}\min\{\Gh_j(x),0\},&x_j=a_j,\\ \max\{\Gh_j(x),0\},&x_j=b_j,\\ 0,&a_j<x_j<b_j,\end{cases}\qquad \Gh^\parallel_I(x)\deq\Gh(x)-\Gh^\perp_I(x),
+\end{equation*}
+and respond with the row $\psi'\mapsto\sum_j\Gh^\parallel_I(x)_j\,\ip{\psi'_j}{\Phi_{I_j}(x_j)}$. If the session ends with a law $\lambda_I$ on the queried points, set
+\begin{equation*}
+ c^{I,+}_j\deq\E_{x\sim\lambda_I}\bigl[\max\{\Gh_j(x),0\}\,\ind\{x_j=b_j\}\bigr],\qquad
+ c^{I,-}_j\deq\E_{x\sim\lambda_I}\bigl[\max\{-\Gh_j(x),0\}\,\ind\{x_j=a_j\}\bigr].
+\end{equation*}
+
+\subsection{Partitions}
+Fix probability densities $w_j=U_j/\int_0^1U_j$. For $s\in[0,1]$ let $Q_j(s)\deq\min\{v:w_j([0,v])\ge s\}$, computed exactly on the piece where the cumulative mass reaches $s$. The fine points are $\cU_j\deq\{Q_j(k/N):0\le k\le N\}$ and the median is $m_j\deq Q_j(1/2)$. The coarse \emph{addresses} are
+\begin{equation*}
+ \cA\deq\{\mathsf q_k:0\le k<\lceil1/\rho\rceil\}\cup\{\mathsf m\}\cup\{\mathsf g^\pm_k:0\le k\le L_\rho\},
+\end{equation*}
+in this order, with $\abs\cA=\nC$ and values $\mu_j(\mathsf q_k)\deq Q_j(k\rho)$, $\mu_j(\mathsf m)\deq m_j$ and $\mu_j(\mathsf g^\pm_k)\deq m_j\pm t_0(1+\rho)^k$, where a value outside $[0,1)$ is replaced by $0$. The cell of $\alpha\in\cA$ is $C_{j,\alpha}\deq[\mu_j(\alpha),\mu_j^+(\alpha)]$, where $\mu_j^+(\alpha)$ is the least value $\mu_j(\alpha')>\mu_j(\alpha)$, or $1$ if there is none. For $u\in(0,1]$, $C_j(u)\deq C_{j,\alpha}$ for the first $\alpha$ maximizing $\mu_j(\alpha)$ subject to $\mu_j(\alpha)<u$, and $C_j(0)\deq C_{j,\mathsf q_0}$. Unlike the $\ell_p$ draft, which refines its partition to exactly $\nC$ intervals, no interval is bisected: addresses with equal values have the same cell, so there may be fewer than $\nC$ distinct cells. Let
+\begin{equation*}
+ e_j(u;v)\deq\bigl(\Pw(\abs{C_j(u)})-\zeta\bigr)_+\,\ind\{v\in C_j(u)\},\qquad
+ \sgn_j(v)\deq\begin{cases}+1,&v>m_j,\\-1,&v\le m_j,\end{cases}
+\end{equation*}
+and $\vartheta_i(C)\deq\frac9{16}\Pw(\dist(C,m_i))$ if $p\notin\Z$, $\vartheta_i(C)\deq\frac12\dist(C,m_i)^{p-1}$ if $p\in\Z$.
+
+\subsection{Outer method}\label{sec:outer}
+A \emph{parameter} $\psi\in[-2,2]^{\nlin}$ has blocks $\psi_{j,\alpha}\in[-2,2]^S$ for $j\in[d]$, $\alpha\in\cA$, and gives $\Vh_j(u;\psi)\deq\ip{\Phi_{C}(u)}{\psi_{j,\alpha}}$ for $C=C_{j,\alpha}=C_j(u)$. The hypotheses are $\cL\deq[d]\times\{\pm1\}$, and
+\begin{equation*}
+ \cP^{(i,\sigma)}\deq\bigl\{\psi\in[-2,2]^{\nlin}:\ \sigma\psi_{i,\alpha}\ge\vartheta_i(C_{i,\alpha})\,\ind\ \text{for every $\alpha$ with $\sigma(m_i-v)>0$ for all $v\in C_{i,\alpha}$}\bigr\}.
+\end{equation*}
+A \emph{profile} is $\bpsi=(\psi^{\ell})_{\ell\in\cL}\in\prod_{\ell}\cP^\ell\subseteq[-2,2]^{\nc}$. The outer game is an EAH session in the outer slot on $\prod_\ell\cP^\ell$ with allowance $\zeta/2$ and the response of \cref{alg:ger}. With $\cT\deq\{(j,u):j\in[d],\ u\in\cU_j\setminus\{0,1\}\}$, $\abs\cT=T$, and a failed box $I$ with vectors $c^{I,\pm}$, write $a=(a_j)_j$, $b=(b_j)_j$ and
+\begin{equation*}
+ D^I(\psi)\deq\ip{c^{I,+}}{\Vh(b;\psi)}-\ip{c^{I,-}}{\Vh(a;\psi)},\qquad
+ \bar E^I\deq\sum_j\Bigl(c^{I,+}_j\E_{v\sim w_j}e_j(b_j;v)+c^{I,-}_j\E_{v\sim w_j}e_j(a_j;v)\Bigr).
+\end{equation*}
+
+\begin{algorithm}[ht]
+\caption{Good-enough response for the outer game}\label{alg:ger}
+\begin{algorithmic}[1]
+\Require a profile $\bpsi=(\psi^\ell)_{\ell\in\cL}$
+\State For $(j,u)\in\cT$ let $\xi_{(j,u)}\deq(\Vh_j(u;\psi^\ell))_{\ell\in\cL}\in\R^{2d}$; keep the nonzero rows and set $v_{(j,u)}\deq\xi_{(j,u)}/\norm[\infty]{\xi_{(j,u)}}$
+\State $\chi_{(j,u)}\gets+1$ for every kept row; $\omega\deq\frac32\ind+\frac1{2T}\sum\chi_{(j,u)}v_{(j,u)}$
+\While{some kept row has $\abs{\ip\omega{v_{(j,u)}}}\le1/(3T)$}
+  \State flip $\chi$ of the first such row
+\EndWhile
+\State $\theta\deq\omega/\ip\omega\ind$ and $\bar\psi\deq\sum_\ell\theta_\ell\psi^\ell$
+\For{$j\in[d]$}
+  \State $b_j\gets$ the least $u\in\cU_j\setminus\{0\}$ with $\Vh_j(u;\bar\psi)\le0$ or $u=1$; $a_j\gets$ its predecessor in $\cU_j$
+\EndFor
+\State Run $\textsc{Inner}(I)$ for $I=\prod_j[a_j,b_j]$; if it returns an accepted point, \Return it
+\State $(i,\sigma)\gets$ the first minimizer of $D^I(\psi^\ell)$ over $\ell\in\cL$
+\State \Return the row $\bpsi'\mapsto D^I(\psi'^{(i,\sigma)})+8\bar E^I$, recording $(i,\sigma)$, $I$ and $c^{I,\pm}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Rewards}\label{sec:rewards}
+Let $\pi$ be the final law of the outer session on its recorded responses. For each $\ell\in\cL$ with $\pi(\ell)>0$ let $v_\ell\deq\max_{\psi\in\cP^\ell}\E_{\pi(\cdot\mid\ell)}[D^I(\psi)+8\bar E^I]$, attained at a corner of the box. Let $(i,\sigma)$ be the first minimizer of $v_\ell$ and $\pi_\star\deq\pi(\cdot\mid(i,\sigma))$. Set $R_j\deq\bigcup_{I\in\supp\pi_\star}I_j$, $\nu\deq\mrg/2+8\,\E_{\pi_\star}\bar E^I$,
+\begin{gather*}
+ r_j(v)\deq\ind\{v\in R_j\}+\ind\{j=i,\ \sgn_i(v)\ne\sigma\}+\frac1\nu\,\E_{I\sim\pi_\star}\bigl[c^{I,+}_je_j(b_j;v)+c^{I,-}_je_j(a_j;v)\bigr],\\
+ \widehat r_j(v)\deq\frac{\lceil64d\,r_j(v)\rceil}{64d}.
+\end{gather*}
+
+
+\section{Rational ellipsoid against hope}\label{sec:eah}
+A session receives a rational box $\cP=\prod_{i=1}^n[l_i,h_i]\subseteq[-2,2]^n$, $n\ge1$, and a rational allowance $\eta\in(0,1]$. Each response to a center $q\in\cP$ is a rational affine row $r(x)=r_0+\ip gx$ with $r(q)\le0$ and $\abs{g_i}\le2$. Let $R\deq3\sqrt n$, $\nu\deq\eta/(4n)$ and $N_E\deq\lceil2n(n+1)\ln(R/\nu)\rceil+1$. The session maintains an ideal ellipsoid $c+A\,B_2$, where $B_2$ is the Euclidean unit ball, starting from $c=0$, $A=RI$. A \emph{cut in direction $g$} replaces $(c,A)$ by
+\begin{equation*}
+ c'\deq c+A\frac t{1+t}u,\qquad A'\deq A\,\alpha^{-1}\Bigl(I+\Bigl(\frac\alpha{1+t}-1\Bigr)uu^\top\Bigr),
+\end{equation*}
+with $u\deq A^\top g/\norm[2]{A^\top g}$, $t\deq1/n$, and $\alpha\deq1$ if $n=1$, $\alpha\deq\sqrt{1-t^2}$ otherwise. The entries of $c$ and $A$ are represented by rational approximation rules with controlled error (\lean{RationalEAH.Arithmetic}); all decisions below are exact rational comparisons.
+\begin{enumerate}[nosep]
+\item Let $z$ be a rational approximation of $c$ with $\abs{z_i-c_i}\le\nu/4$. If for the first $i$ either $z_i+3\nu/2\le l_i$ or $h_i+3\nu/2\le z_i$, cut in direction $e_i$, respectively $-e_i$, and repeat. Otherwise send the center $q\deq\min\{h,\max\{l,z\}\}$.
+\item On receiving a row, decide by the exact LP oracle whether the set of $x\in\cP$ with $r(x)\ge2\eta$ for all received rows is empty: take as columns the affine functions $r-2\eta$ for the received rows and $x_j-l_j$, $h_j-x_j$ for $j\in[n]$, as costs their constant terms and as vectors their slopes in \eqref{eq:lp}. If $\LP$ reports infeasible or a value $\ge0$, cut in direction $g$ and go to step~1.
+\item If the value is negative, apply $\Rec_{\LP}$ to this instance, visiting the received rows in order, then the lower faces, then the upper faces. Discard the weights of the face columns of the resulting law and divide by its total row weight. Return the resulting law on the received rows.
+\end{enumerate}
+\begin{proposition}[\lean{PolyOracle.Provider.rational\_game}, \lean{Live.room}, \lean{counted}]\label{prop:eah}
+For every sequence of responses as above, step~3 is reached after $m\le N_E$ responses. It returns a law $\lambda$ on at most $n+1$ received rows with $\max_{x\in\cP}\E_{r\sim\lambda}r(x)\le2\eta$, and the session uses $2m+2n+1$ calls of $\LP$.
+\end{proposition}
+
+\section{Lean correspondence}\label{sec:lean}
+Module paths are relative to this folder.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}@{}}
+\toprule
+Object & Lean \\
+\midrule
+\cref{thm:one,thm:p} & \lean{FixedPoint.Binary.signedLP}, \lean{finiteLP} in \lean{Machine/RSResults.lean} \\
+\cref{prop:lp} & \lean{PolyOracle.LP.solver\_nonempty} in \lean{Machine/SolverExists.lean} \\
+machines, exchanges, runs & \lean{Machine}, \lean{Operates}, \lean{OnlineRun} in \lean{Machine/MTGraph.lean}, \lean{MTOnline.lean} \\
+step and exchange bounds & \lean{Certified} in \lean{Machine/MTLowering.lean} \\
+input, size, codes & \lean{Online.Input}, \lean{inputSize}, \lean{code} in \lean{Machine/OnlineSession.lean}, \lean{OnlineDrive.lean}, \lean{MTPacket.lean} \\
+service, rounding oracle & \lean{ServiceBridge.service}, \lean{Rounds} in \lean{Machine/RSPorts.lean} \\
+exact LP oracle, $\Rec$ & \lean{PolyOracle.LP.Solver}, \lean{recover} in \lean{RationalLP/Faces.lean}, \lean{RationalLP.lean} \\
+EAH session, \cref{prop:eah} & \lean{PolyOracle.Provider} in \lean{RationalEAH.lean}, \lean{RationalEAH/} \\
+\cref{alg:ew,alg:homotopy} & \lean{FixedPoint/Paper*.lean}; rank rounding \lean{Machine/BitRank.lean}; controller \lean{Machine/NumSigned.lean} \\
+\cref{alg:mw,alg:ger}, \cref{sec:p} & \lean{FixedPoint/Rational*.lean}; reward rounding \lean{Machine/BitReward.lean}; controller \lean{Machine/FnComplete.lean} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In Lean, the two theorems carry an additional cutoff parameter $k\ge k_0$ fixed before the machine; the statements above are the case $k=k_0$. The machine's requests are those of the Lean controller \lean{Online.run}, which implements \cref{sec:one,sec:p,sec:eah}.
+
+\end{document}

@@ -1,4 +1,3 @@
-
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,bbm,microtype}
 \usepackage[margin=1in,marginparwidth=0.85in]{geometry}
@@ -17,13 +16,13 @@
 ]{hyperref}
 \usepackage[capitalize,nameinlink]{cleveref}
 \usepackage{etoolbox}
-\mathtoolsset{showonlyrefs}
-\makeatletter
+\mathtoolsset{showonlyrefs}  %
+\makeatletter  %
 \renewcommand*\MT@newlabel[1]{\global\@namedef{MT_r_#1}{}\global\@namedef{MT_r_{#1}}{}}
 \makeatother
-\usepackage{thmtools}
+\usepackage{thmtools} %
 \makeatletter
-\def\theHALG@line{\thealgorithm.\arabic{ALG@line}}
+\def\theHALG@line{\thealgorithm.\arabic{ALG@line}}  %
 \makeatother
 
 \newtheorem{theorem}{Theorem}
@@ -37,6 +36,8 @@
 \theoremstyle{remark}
 \newtheorem{remark}[lemma]{Remark}
 \theoremstyle{plain}
+
+\newenvironment{prevproof}[2]{\begin{proof}[Proof of #1~\ref{#2}]}{\end{proof}}
 
 \crefname{assumption}{Assumption}{Assumptions}
 \crefname{algorithm}{Algorithm}{Algorithms}
@@ -55,7 +56,7 @@
 
 \providecommand{\mathcolor}[2]{{\color{#1}#2}}
 \newcommand{\gedit}[1]{\ifmmode\expandafter\geditmath\else\expandafter\gedittext\fi{#1}}
-\newcommand{\geditmath}[1]{\mathcolor{blue}{#1}}
+\newcommand{\geditmath}[1]{\mathcolor{blue}{#1}}  %
 \newcommand{\gedittext}[1]{{\color{blue}#1}}
 \newcommand{\gptcomment}[1]{\todo[color=blue!15]{GPT: #1}}
 \newcommand{\gcomment}[1]{\todo[color=blue!10]{#1}}
@@ -64,13 +65,13 @@
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Reg}{\operatorname{Reg}}
 \newcommand{\KL}{\operatorname{KL}}
-\newcommand{\norm}[2][1]{\left\lVert#2\right\rVert_{#1}}
+\newcommand{\norm}[2][1]{\left\lVert#2\right\rVert_{#1}}   %
 \newcommand{\nrm}[1]{\left\lVert#1\right\rVert_2}
 
 \newcommand{\indicator}{\mathbbm{1}}
 \newcommand{\iter}[1]{^{(#1)}}
 \makeatletter
-\DeclareRobustCommand{\ind}{\@ifnextchar\bgroup{\iter}{\indicator}}
+\DeclareRobustCommand{\ind}{\@ifnextchar\bgroup{\iter}{\indicator}}  %
 \makeatother
 
 \newcommand{\unif}{\mathrm{unif}}
@@ -87,13 +88,15 @@
 \newcommand{\CCEGap}{\operatorname{CCEGap}}
 \newcommand{\CEGap}{\operatorname{CEGap}}
 \newcommand{\poly}{\operatorname{poly}}
+\newcommand{\costis}[1]{\textcolor{red}{{\bf Costis:}#1}}
+\newcommand{\fan}[1]{\textcolor{blue}{{\bf Fan:}#1}}
 
 \newcommand{\R}{\mathbb R}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\deq}{\coloneqq}
-\newcommand{\X}{[0,1]^d}
+\newcommand{\X}{[0,1]^d}            %
 \IfFileExists{upgreek.sty}{\usepackage[Euler]{upgreek}}{\providecommand{\updelta}{\delta}}
-\newcommand{\dirac}{\updelta}
+\newcommand{\dirac}{\updelta}       %
 \providecommand{\geqsim}{\gtrsim}
 \newcommand{\Gtil}{\widetilde G}
 \newcommand{\Ftil}{\widetilde F}
@@ -102,9 +105,9 @@
 \newcommand{\Xtil}{\widetilde X}
 \newcommand{\xtil}{\tilde x}
 \newcommand{\cQ}{\mathcal Q}
-\DeclarePairedDelimiter{\prn}{(}{)}
-\DeclarePairedDelimiter{\brk}{[}{]}
-\DeclarePairedDelimiter{\crl}{\{}{\}}
+\DeclarePairedDelimiter{\prn}{(}{)}   %
+\DeclarePairedDelimiter{\brk}{[}{]}   %
+\DeclarePairedDelimiter{\crl}{\{}{\}} %
 \DeclareMathOperator{\clip}{clip}
 \DeclareMathOperator{\supp}{supp}
 \DeclareMathOperator{\sgn}{sgn}
@@ -122,8 +125,14 @@
   \providecommand{\cP}{\mathcal P}%
   \providecommand{\cR}{\mathcal R}%
   \providecommand{\cT}{\mathcal T}%
+  \providecommand{\cX}{\mathcal X}%
+  \providecommand{\cI}{\mathcal I}%
+  \providecommand{\cU}{\mathcal U}%
+  \providecommand{\tri}[2]{\langle #1,#2\rangle}%
   \providecommand{\bPhi}{\boldsymbol\Phi}%
   \providecommand{\bPsi}{\boldsymbol\Psi}%
+  \providecommand{\bpsi}{\boldsymbol\psi}%
+  \providecommand{\Inner}{\textup{\alg{Inner}}}%
   \providecommand{\NE}{N_{\mathrm E}}%
   \providecommand{\Nc}{N_{\mathrm c}}%
   \providecommand{\Nf}{N_{\mathrm f}}%

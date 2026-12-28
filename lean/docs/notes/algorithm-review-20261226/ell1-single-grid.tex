@@ -1,0 +1,223 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.87in,top=0.91in,bottom=0.92in,headheight=23pt,headsep=19pt,footskip=32pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\renewcommand{\sfdefault}{qhv}
+\usepackage{amsmath,amssymb,mathtools,newpxmath,microtype}
+\usepackage{xcolor,enumitem,fancyhdr,titlesec,booktabs}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{122A3E}
+\definecolor{accent}{HTML}{00685E}
+\definecolor{muted}{HTML}{4B6474}
+\definecolor{rulegray}{HTML}{BBCDCE}
+\definecolor{pale}{HTML}{EDF5F4}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus .5pt minus .7pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\setlist{nosep,leftmargin=1.65em,itemsep=3pt,topsep=2pt}
+\setlist[enumerate,1]{label=\textcolor{accent}{\sffamily\bfseries\arabic*.}}
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\textcolor{accent}{\thesection}}{.6em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{5pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\lead}[1]{\textcolor{ink}{\sffamily\bfseries #1}\enspace}
+\newcommand{\ribbon}[1]{\par\begingroup\setlength{\fboxsep}{8pt}\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}#1\end{minipage}}\par\endgroup}
+\newcommand{\headline}[2]{{\sffamily\bfseries\color{accent}\small #1\par}\vspace{2pt}{\sffamily\bfseries\color{ink}\fontsize{23}{25}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\norm}[2][1]{\lVert #2\rVert_{#1}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\X}{[0,1]^d}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Ftil}{\widetilde F}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\alg}[1]{\textsf{\bfseries #1}}
+\newcommand{\rnd}[1]{\mathsf R\!\left(#1\right)}
+\newcommand{\up}[1]{\left\lceil #1\right\rceil_{\Delta}}
+\newcommand{\down}[1]{\left\lfloor #1\right\rfloor_{\Delta}}
+\newcommand{\simpR}{\mathsf S_{\Delta}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .45pt\hfill}}
+\fancyhead[L]{\sffamily\footnotesize\bfseries\color{ink} FIXED POINTS\quad\textcolor{accent}{/}\quad ALGORITHM REVIEW}
+\fancyhead[R]{\sffamily\footnotesize\bfseries\color{muted}\branch}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}\draftfile\quad\textcolor{accent}{/}\quad c56ae35\quad\textcolor{accent}{/}\quad 26 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\small\color{ink}\thepage}
+\raggedbottom
+\emergencystretch=1.35em
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\branch}{MANHATTAN NORM\quad /\quad $p=1$}
+\newcommand{\draftfile}{main.tex}
+\newcommand{\ec}{\varepsilon_{\rm c}}
+\newcommand{\eo}{\varepsilon_0}
+\newcommand{\hstep}{h_{\rm s}}
+\newcommand{\ggrid}{\widehat G}
+\hypersetup{pdftitle={Concentrated homotopy on one dyadic grid}}
+\begin{document}
+\headline{01\quad SIGNED SHIFTS AND CONTINUOUS EXPONENTIAL WEIGHTS}{Concentrated homotopy on one dyadic grid}
+For an $\ell_1$-non-expansive $F:\X\to\X$ and $0<\eps\le1$, the goal is to return a grid point $X$ with $\norm{F(X)-X}\le\eps$. The single mesh is $\Delta=2^{-B}$, denoted separately from the homotopy step $h$ in the draft. Choose $B$ once by the formula on page 2.
+
+\ribbon{\lead{Result.} The procedure uses $\poly(d,\log(1/\eps))$ evaluations, LP solves and other arithmetic operations. Each LP has at most $2d(d+1)$ variables and $d+1$ equality constraints. The bound is for rounded numerical interfaces with exact scalar work inside them. It does not assert bit complexity or correctness under rounding after every elementary instruction.}
+
+\sub{What changes in the draft}
+\begin{enumerate}
+\item \textbf{Section 3.1, Homotopy.} Keep the geometric $\lambda_k$, the signed pool, and the linearized log-moment objective with denominators at $P_k$. Round the shift down once. Scale the objective before rounding. Solve the rounded equalities exactly, then round the basic distribution. A strict directional margin proves the next LP is feasible.
+\item \textbf{Section 3.2, WeightedHomotopy.} Compute the same mixture rank and its inverse by integration and linear interpolation. Query at the rounded inverse image. Enlarge the two ends of the returned physical interval by outward rounding only.
+\item \textbf{Section 4, ExponentialWeights.} Keep experts at every $v\in[0,1]$. Round the unnormalized heights upward after multiplication and integrate the resulting step function exactly. Include the error of the physical query and reply in the acceptance test.
+\end{enumerate}
+
+\sub{Interface conventions}
+\lead{Arithmetic contract.} As in the draft, count each real scalar operation, comparison and elementary function at unit cost. Count exact LP calls and their sizes separately. The grid is $\Delta\Z$ with unbounded integer part. Write $\mathsf R$ for coordinatewise nearest rounding (ties down) and $\down{\cdot},\up{\cdot}$ for directed rounding. Use the first eligible index in a fixed order for every tie. A displayed rounded expression is evaluated as written on its inputs, with exact intermediates and a single rounding at its boundary. Only the specified grid values persist between numerical calls, along with input constants and integer indices. Ordered grid indices can be found by doubling and binary search. No loop scans the grid. The input $\eps$ is an exact scalar. A call at grid point $X$ returns only $\rnd{F(X)}$.
+
+\lead{LP contract.} All LP data are grid numbers. The oracle selects the lexicographically least exact optimum, a basic optimum for the programs below. Only the specified rounded coordinates are exported. For a probability vector $P$, $\simpR(P)$ floors each mass, then adds one grid unit to the entries with largest fractional remainders until the sum is one. The number of added units equals the sum of the remainders measured in grid units, so no zero entry is used. Support can only shrink. Every coordinate changes by at most $\Delta$, and a support of size $s$ costs at most $s\Delta$ in $\ell_1$. Other equalities require a separate error bound.
+
+\pg{Parameters and the two loops}
+Write $\gamma=\eps/(4d)$, $\Ftil=(1-\gamma)F$, $\ec=\eps/2$, $\eo=\gamma\ec/8$, $W=1/8$ and $\rho=\eo/d$. All logarithms without a subscript are natural. Use the parameters of \emph{Homotopy} at tolerance $\eo$.
+\[
+\begin{aligned}
+ \Lambda&=\lceil\log(2d/\eo)\rceil,& h&=\frac{W^2}{256d^2\Lambda^2},&
+ K&=\lceil 2d\Lambda/h\rceil,& \lambda_k&=1-(1-h/(2d))^k,\\
+ D&=d+Kh,& \zeta&=\frac{\eo}{4(d+1)D},&
+ u&=\sqrt{d\log(1/\zeta)/K},& \eta&=u/h .
+\end{aligned}
+\]
+Let $T=\lceil 2d\log(1/\rho)\rceil+1$, $H=4^T$, $C=8d+2(d+1)D$, $J=2^{4K+\lceil\log_2(2d)\rceil}$. Use
+\[
+ \boxed{\displaystyle B=\left\lceil\log_2\max\left\{
+ \frac{64C e^{3\Lambda}}h,\ \frac{32C}{\eo},\
+ \frac{4(d+3)J}{u^2},\ 256dH\right\}\right\rceil,\qquad
+ \hstep=\down h .}
+\]
+Thus $7h/8\le\hstep\le h$. All rounds, including all LPs and all evaluations of $F$, use this same $\Delta$. The exact parameters above are scalar constants.
+
+\sub{ExponentialWeights and WeightedHomotopy}
+Initialize each unnormalized height function $U_j\equiv1$. For at most $T$ rounds do the following.
+\begin{enumerate}
+\item Normalize implicitly, $w_j=U_j/\int_0^1 U_j$. Form $D_j(v)=\int_0^v w_j$, $\psi_j(v)=(v+D_j(v))/2$ and $\phi_j=\psi_j^{-1}$. For any $z\in\R^d$ put $x(z)=\phi(\clip z)$ using coordinatewise clipping to $[0,1]$. Evaluate the map through the single interface below.
+\[
+ X=\rnd{x(z)},\quad Y=\rnd{(1-\gamma)\rnd{F(X)}},\quad
+ \ggrid(z)=\rnd{\clip z+(Y-X)/2}.
+\]
+\item Run \alg{Homotopy} below. For each retained $z$, return $X$ if $\norm{Y-X}\le\ec+4d\Delta$.
+\item Let $I[j]$ be the closed interval from $\min_z x(z)[j]$ rounded down to $\max_z x(z)[j]$ rounded up, over the retained support. Replace $U_j(v)$ by $\up{e^{\ind\{v\in I[j]\}}U_j(v)}$.
+\end{enumerate}
+
+\sub{Homotopy}
+Start at $P_0=\delta_0$. For $k=0,\ldots,K-1$ form $S_k=\supp P_k+\{\pm\hstep e_j:j\in[d]\}$, merging duplicates. For $z\in S_k$ form the grid columns
+\[
+ \widehat r_{k+1}(z)=\rnd{\rnd{\lambda_{k+1}}\ggrid(z)-z},\qquad
+ \widehat c_k(z)=\rnd{\frac1J\sum_{\substack{j\in[d]\\\sigma=\pm1}}
+ \frac{\exp(\sigma\eta z[j])}{\E_{P_k}\exp(\sigma\eta Z[j])}} .
+\]
+Minimize $\E_Q\widehat c_k$ over $Q\in\Delta(S_k)$ with $\E_Q\widehat r_{k+1}=0$. Set $P_{k+1}=\simpR(Q^\star)$ for its basic optimum. Return $P_K$ conditioned on $P_K(z)\ge\zeta$. The caller needs only this support. Test $P_K(z)\ge\zeta$ by comparing the stored mass with $\up\zeta$.
+
+\pg{Why the next LP is feasible}
+\sub{Rank transformation and the error of one column}
+The reference map is $G(z)=\clip z+(\Ftil(x(z))-x(z))/2$. If $x=x(z)$, then $G(z)=(D(x)+\Ftil(x))/2\in\X$, with $D(x)=(D_j(x[j]))_j$. Each $\psi_j$ is strictly increasing onto $[0,1]$. Monotonicity gives
+\[
+ 2\norm{\psi(x)-\psi(x')}=\norm{x-x'}+\norm{D(x)-D(x')}.
+\]
+Hence $G$ is non-expansive on $\R^d$ by the triangle inequality, non-expansiveness of clipping and the contraction bound on $\Ftil$. Its implementation uses one grid query, with
+\[
+ \norm{X-x}\le d\Delta,\qquad \norm{Y-\Ftil(X)}\le2d\Delta,\qquad
+ \norm{\ggrid(z)-G(z)}\le3d\Delta .
+\]
+Indeed the change in the reply from moving $x$ to $X$ costs at most $d\Delta$. Including rounding of $\lambda_k$ and of the column gives, for $r_k(z)=\lambda_k G(z)-z$,
+\[
+ \norm{\widehat r_k(z)-r_k(z)}\le5d\Delta .
+\]
+Use $\widehat r_0(0)=0$. All pool points through step $K$ obey $\norm z\le Kh$, so $\norm{r_k(z)}\le D$.
+
+\sub{An induction with fresh error at every step}
+Suppose the preceding LP was feasible. A basic law has at most $d+1$ positive entries because its columns, including the normalization row, must be independent on the support. Thus rounding the optimizer yields
+\[
+ \norm{\E_{P_k}r_k}\le [5d+(d+1)D]\Delta\le C\Delta .
+\]
+Indeed, on the unrounded optimum the column error is at most $5d\Delta$, then each changed mass multiplies a column of norm at most $D$. The same bound holds at $k=0$. The estimate uses the new LP's zero right-hand side, so there is no factor $k$ in the balance error.
+
+For every $v\in\R^d$ with $\norm[\infty]v=1$ choose a signed unit vector $E$ with $\ip vE=1$. Put $Z\sim P_k$. Non-expansiveness of $G$ gives
+\[
+\begin{aligned}
+ \ip{v}{\E\widehat r_{k+1}(Z+\hstep E)}
+ &\le (C+5d)\Delta + d(\lambda_{k+1}-\lambda_k)-\hstep(1-\lambda_{k+1})\\
+ &\le 2C\Delta-\tfrac14 h(1-\lambda_k)<0 .
+\end{aligned}
+\]
+Indeed $d(\lambda_{k+1}-\lambda_k)=h(1-\lambda_k)/2$, $h\le1/32$, and $\hstep\ge7h/8$. Also $Kh\le 2d\Lambda+h\le3d\Lambda$, so $\log(1-v')\ge-2v'$ for $v'=h/(2d)$ gives $1-\lambda_k\ge e^{-3\Lambda}$. The first precision condition pays for both perturbations.
+
+Consequently zero lies in the convex hull of the $2d$ averaged rounded columns, by separation. Equivalently there exists a random signed direction independent of $Z$ whose shifted law is feasible. This is the comparison law in the draft's feasibility lemma. The algorithm only solves the full pool LP, and the induction closes.
+
+\pg{Concentration and truncation}
+\sub{The same linearization at the previous cloud}
+Write $M_{j,\sigma}(P)=\E_P e^{\sigma\eta Z[j]}$ and $\Phi(P)=\sum_{j,\sigma}\log M_{j,\sigma}(P)$. Let $c_k$ denote the unscaled, unrounded sum on page 2. The elementary inequality $\log t\le t-1$ gives
+\[
+ \Phi(Q)-\Phi(P_k)\le L_k(Q)
+ =-2d+\E_Q c_k=-2d+\sum_{j,\sigma}
+   \frac{M_{j,\sigma}(Q)}{M_{j,\sigma}(P_k)} .
+\]
+Here $u\le1/4$. To check this, $2d\Lambda\le Kh\le3d\Lambda$, $K\ge64d\Lambda$, $D\le4d\Lambda$ and $\Lambda\le 2d/\eo$ give
+\[
+ 1/\zeta\le 32d^2\Lambda/\eo\le(2d/\eo)^4,
+ \qquad \log(1/\zeta)\le4\Lambda
+\]
+using $\eo\le1/64$. Since $\eta\abs{Z[j]}\le Ku$, all moments are positive and each ratio of an atom to a previous moment is at most $e^{2K}$. Hence $0\le c_k\le J$. Scaling by $J$ preserves the minimizing order before rounding. The full ratio is evaluated within the coefficient formula before export. No small denominator is rounded to zero. The scaled objective may lose ties or create new ones. Only the following value comparison is used.
+
+Let $Q_{\rm sh}$ be the independent shifted law proved feasible on page 3. Conditional on its direction, the two exponential terms at the moved coordinate change by factors $e^{\pm\eta\hstep}$. The other ratios stay one after averaging, so
+\[
+ L_k(Q_{\rm sh})= e^{\eta\hstep}+e^{-\eta\hstep}-2
+ \le \tfrac32 u^2 .
+\]
+For $\abs t\le1$ the even power series bounds $e^t+e^{-t}-2$ by $(e+e^{-1}-2)t^2<3t^2/2$ for $t\ne0$. Two objective roundings in the comparison cost at most $2J\Delta$. Rounding the optimal masses costs at most $(d+1)J\Delta$. Therefore
+\[
+ \Phi(P_{k+1})-\Phi(P_k)\le L_k(P_{k+1})
+ \le\tfrac32 u^2+(d+3)J\Delta\le2u^2.
+\]
+
+\sub{Width and expected fixed point}
+Conditioning discards mass $b\le(d+1)\zeta=\eo/(4D)\le1/4$. Write $P$ for the retained law and $z_\pm[j]$ for its extrema. Each extremal atom had mass at least $\zeta$ in $P_K$. Bounding each log moment below by that atom's contribution yields
+\[
+ \eta\sum_j(z_+[j]-z_-[j])\le\Phi(P_K)+2d\log(1/\zeta)
+ \le4d\log(1/\zeta).
+\]
+Thus the width is at most $4h\sqrt{Kd\log(1/\zeta)}\le4\sqrt{12}\,d\Lambda\sqrt h\le W$. Finally $d(1-\lambda_K)\le d e^{-Kh/(2d)}\le\eo/2$. Page 3 gives
+\[
+ \norm{\E_P(G(Z)-Z)}
+ \le\frac{C\Delta+bD}{1-b}+d(1-\lambda_K)
+ \le \frac{\eo/32+\eo/4}{3/4}+\eo/2\le\eo .
+\]
+
+\pg{Why a continuous interval is rewarded}
+Let $x^\star$ be the unique fixed point of $\Ftil$ and $C^\star[j]=[x^\star[j]-\rho,x^\star[j]+\rho]\cap[0,1]$. Write $x=x(Z)$ under the retained law. Before outward rounding the total interval mass is at most $2W=1/4$, since $D_j(b)-D_j(a)\le2(\psi_j(b)-\psi_j(a))$ and clipping shortens each side.
+
+\sub{The weighted dichotomy}
+If no $C^\star[j]$ is contained in $I[j]$, choose $y[j]\in C^\star[j]\setminus I[j]$. Then $\norm{y-x^\star}\le\eo$ and $s=\sgn(y-x)$ is constant on the support. For every atom,
+\[
+ \ip{s}{\clip Z-Z}\ge0,\qquad
+ \ip{s}{\Ftil(x)-x}\ge \norm{y-x}-\norm{y-\Ftil(x)}
+ \ge \gamma\norm{x-x^\star}-2\eo .
+\]
+The first inequality holds coordinatewise because clipping below zero gives $x[j]=0$, and clipping above one gives $x[j]=1$. Combining this with $G(Z)-Z$ and page 4 proves $\E\norm{x-x^\star}\le4\eo/\gamma=\ec/2$. Yet a failed test implies $\norm{\Ftil(x)-x}>\ec$ at every atom, since the test discrepancy is at most $4d\Delta$. This forces $\norm{x-x^\star}>\ec/2$, a contradiction. Thus on failure at least one whole target interval is covered.
+
+\sub{The continuous potential}
+After $t\le T$ updates, $1\le U_j\le4^t\le H$, so $w_j\le H$. Outward rounding costs at most $2dH\Delta$ in total. Put $q_j=w_j(I[j])$. Upward rounding of heights adds at most $\Delta$ to each integral, whose prior value is at least one. Thus the normalizing ratio is at most $1+(e-1)q_j+\Delta$. On a covered target interval the numerator grows by at least $e$. Consequently the increase in $\sum_j\log w_j(C^\star[j])$ is at least
+\[
+ 1-(e-1)(1/4+2dH\Delta)-d\Delta>1/2 .
+\]
+The potential starts at least $d\log\rho$ and never exceeds zero. There are fewer than $T$ failures. At acceptance the original residual is at most $\ec+6d\Delta+\gamma d\le\eps$.
+
+\sub{Representation and cost}
+Keep sorted endpoints with one height per open piece. Endpoint values can be stored separately and have zero integral. At most two cuts per coordinate are added each round. Prefix sums of length times height give the CDF, and scanning the strictly increasing mixed rank and interpolating gives its inverse in $O(T)$ arithmetic. For instance the rank at a knot is a ratio of integer sums of grid numerators and can be compared by cross multiplication. The density is integrated over intervals, including their fractional lengths.
+
+With $m=2d(d+1)$ there are at most $TK$ basic LPs and $T(Km+d+1)$ queries. Per LP, $O(m^2d+md(T+d+1))$ scalar operations suffice for pooling, all ranks, coefficients, objectives, support and rounding, using precomputed previous moments. Each outer pass also costs $O(d(T+d+1)^2)$ for tests and step functions. Grid indexing by comparison adds a polynomial factor at most $O(B+K+T+\log(d+1))$ per rounding. Since $u^2\ge1/K$ and $\log J=O(K+\log d)$, the displayed $B$ is $O(K+T+\Lambda+\log(d+1))$, polynomial in the claimed parameters.
+\end{document}

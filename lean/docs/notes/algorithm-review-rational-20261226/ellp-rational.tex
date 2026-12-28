@@ -1,0 +1,300 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.87in,top=0.91in,bottom=0.92in,headheight=23pt,headsep=19pt,footskip=32pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\renewcommand{\sfdefault}{qhv}
+\usepackage{amsmath,amssymb,mathtools,newpxmath,microtype}
+\usepackage{xcolor,enumitem,fancyhdr,titlesec,booktabs}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{122A3E}
+\definecolor{accent}{HTML}{086366}
+\definecolor{muted}{HTML}{4B6474}
+\definecolor{rulegray}{HTML}{BBCDCE}
+\definecolor{pale}{HTML}{EDF5F4}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus .5pt minus .7pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\setlist{nosep,leftmargin=1.65em,itemsep=3pt,topsep=2pt}
+\setlist[enumerate,1]{label=\textcolor{accent}{\sffamily\bfseries\arabic*.}}
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\textcolor{accent}{\thesection}}{.6em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{5pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\lead}[1]{\textcolor{ink}{\sffamily\bfseries #1}\enspace}
+\newcommand{\ribbon}[1]{\par\begingroup\setlength{\fboxsep}{8pt}\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}#1\end{minipage}}\par\endgroup}
+\newcommand{\headline}[2]{{\sffamily\bfseries\color{accent}\small #1\par}\vspace{2pt}{\sffamily\bfseries\color{ink}\fontsize{23}{25}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\norm}[2][1]{\lVert #2\rVert_{#1}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\X}{[0,1]^d}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Ftil}{\widetilde F}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\alg}[1]{\textsf{\bfseries #1}}
+\newcommand{\rnd}[1]{\mathsf R\!\left(#1\right)}
+\newcommand{\up}[1]{\left\lceil #1\right\rceil_{\Delta}}
+\newcommand{\down}[1]{\left\lfloor #1\right\rfloor_{\Delta}}
+\newcommand{\simpR}{\mathsf S_{\Delta}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .45pt\hfill}}
+\fancyhead[L]{\sffamily\footnotesize\bfseries\color{ink} FIXED POINTS\quad\textcolor{accent}{/}\quad RATIONAL ALGORITHMS}
+\fancyhead[R]{\sffamily\footnotesize\bfseries\color{muted}\branch}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}\draftfile\quad\textcolor{accent}{/}\quad c56ae35\quad\textcolor{accent}{/}\quad 26 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\small\color{ink}\thepage}
+\raggedbottom
+\emergencystretch=1.35em
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\DL}{\mathcal L}
+\newcommand{\oracle}{\mathcal O}
+\newcommand{\Dt}{\Delta}
+\newcommand{\branch}{FINITE NORMS\quad /\quad $1<p<\infty$}
+\newcommand{\draftfile}{overview.tex}
+\newcommand{\mrg}{\mathfrak m}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\nlin}{n_{\rm lin}}
+\newcommand{\nf}{n_{\rm f}}
+\newcommand{\nc}{n_{\rm c}}
+\newcommand{\nC}{n_{\cC}}
+\newcommand{\Vh}{\widehat V}
+\newcommand{\Ph}{\widehat\Phi}
+\newcommand{\bh}{\boldsymbol\psi}
+\newcommand{\Gh}{\widehat G}
+\newcommand{\tmax}{T_{\rm MW}}
+\newcommand{\Pw}{\mathcal V}
+\newcommand{\acal}{\mathcal A}
+\newcommand{\mi}{\mathfrak m_{\Q}}
+\newcommand{\lorcl}{\mathcal O}
+\hypersetup{pdftitle={Rational localization for finite p greater than one}}
+\begin{document}
+\headline{02\quad FINITE NORMS}{Rational localization with exact boxes}
+Let $1<p<\infty$ and $0<\eps\le1$ be rational. Given an $\ell_p$-non-expansive $F_0:\X\to\X$, find $x\in\X\cap\Q^d$ with $\norm[p]{F_0(x)-x}\le\eps$. Write $\tau=\min\{1,p-1\}$ and $\Lambda=\lceil\log_2(2d/\eps)\rceil$.
+
+\ribbon{\lead{Main change.} Maintain the continuous weights exactly. A rational step density has a rational piecewise-linear CDF, so its median, quantiles and every resulting query box are exact. The two games only need a rational distribution with a payoff guarantee. Their returned masses are used without rounding.}
+
+For nonintegral rational $p$, a rational base need not have a rational $(p-1)$st power. Page 2 gives one explicit piecewise polynomial for the few places where that power enters the computation. The signed power $V$ and the dual witnesses $\Psi_C$ remain real objects in the proof. At integral $p$ even the rational substitute is unnecessary.
+
+\sub{Input and oracle conventions}
+Let $\DL(v)$ be the smallest integer $k\ge0$ with $2^k\ge v$, computed by doubling. Use the draft's discount, neighborhood and a rational lower bound on its Minty margin,
+\[
+ \gamma=\frac{\eps}{8d},\quad F=(1-\gamma)F_0,\quad G=F-\mathrm{id},\quad
+ \delta=\frac{\gamma\eps}{1024d},\quad
+ \mi=\frac\gamma2(\eps/8)^{\lceil p\rceil},\quad \zeta=\frac{\mi}{8d}.
+\]
+Let $x^\star$ be the fixed point of $F$ and $\cN=\{y\in\X:\norm[\infty]{y-x^\star}\le\delta\}$. Fix a deterministic order for all coordinates, signs, cells and LP ties.
+
+\lead{Evaluation.} If $F_0$ returns rational values at rational inputs, set $\lorcl=F_0$, $\Delta=0$. Otherwise choose $B=\DL(16d^2/\mi)$, $\Delta=2^{-B}$ once and require a rational $\lorcl(x)\in\X$ with $\norm[p]{\lorcl(x)-F_0(x)}\le2d\Delta$. A reply rounded to the nearest multiple of $\Delta$ suffices. If the device also requires grid inputs, send the nearest grid copy of $x$, breaking ties down. Non-expansiveness gives the same bound. The game always uses the original $x$ and its exact face labels. Write $\Gh(x)=(1-\gamma)\lorcl(x)-x$.
+
+\lead{Ellipsoid against hope (EAH).} Give the routine a rational box $\cB\subseteq[-2,2]^n$ with sides of length at least one, and a good-enough response at any rational $b\in\cB$. The response accepts or returns a rational affine row $U$ of gradient norm at most $n$ with $U(b)\le0$. Require acceptance or a rational law $\lambda$ on at most $n+2$ returned rows satisfying
+\[
+ \max_{b\in\cB}\E_{\lambda}U(b)\le\zeta .
+\]
+This is the only game interface used below. The distribution and its support are supplied with the actual response records. The guarantee holds for the entire real box. Page 7 accounts for its cost. The analysis counts rational operations and exact rational LP calls, with no claim about total bit complexity.
+
+\pg{A rational substitute for fractional powers}
+Put $a=p-1$, $M=\lceil\DL(2/\zeta)/a\rceil$ and $t_0=2^{-M}$. We need a rational value for each rational $z\in[0,1]$ satisfying
+\[
+ 0\le\Pw(z)\le\tfrac98 z^a,\qquad
+ z^a\le\Pw(z)\quad(z\ge t_0).
+\]
+Since $t_0^a\le\zeta/2$, smaller arguments are immaterial for the coarse-cell error. If $a$ is an integer take $\Pw(z)=z^a$.
+
+\sub{One short polynomial on each dyadic scale}
+Otherwise write $a=s+\lambda$, $s=\lfloor a\rfloor$ and $0<\lambda<1$. Define
+\[
+ P(u)=\sum_{i=0}^{M+6}\binom{\lambda}{i}(-u)^i,\qquad c=P(1/2).
+\]
+For $z\ge t_0$ pick the smallest $0\le k\le M$ with $v=2^kz\in[1/2,1]$. Define
+\[
+ \Pw(z)=
+ \begin{cases}
+ z^s c^kP(1-v),&z\ge t_0,\\
+ z^s c^M(z/t_0),&0<z<t_0,\\
+ 0,&z=0 .
+ \end{cases}
+\]
+The formulas agree at scale boundaries. This is an exact piecewise polynomial with rational coefficients. The algorithm needs only doubling, the binomial recurrence and integer powers. In particular it never takes a root of degree equal to the denominator of $p$.
+
+For $0\le u\le1/2$, every term of the binomial series after the constant is nonpositive, and $\abs{\binom{\lambda}{i}}\le1$. Therefore
+\[
+ 0\le P(u)-(1-u)^\lambda\le 2^{-(M+6)},\qquad
+ \frac{P(u)}{(1-u)^\lambda}\le 1+2^{-(M+5)} .
+\]
+At most $M+1$ factors occur, so their product has relative factor at most $\exp((M+1)2^{-(M+5)})\le e^{1/32}<9/8$. Below $t_0$, use $z/t_0\le(z/t_0)^\lambda$ to get the upper bound.
+
+\sub{Acceptance and the true Minty inequality}
+Put $b=\eps/2$. For integral $p$ accept if $\sum_j\abs{\Gh_j(x)}^p\le b^p$. For nonintegral $p$ accept if
+\[
+ \sum_j\abs{\Gh_j(x)}\Pw(\abs{\Gh_j(x)})\le \tfrac34 b\Pw(b).
+\]
+For the second test, $t_0\le\eps/8$ and $dt_0^p\le d\zeta/2\le b^p/32$. Acceptance gives $\norm[p]{\Gh(x)}^p\le(27/32+1/32)b^p$ by charging all terms below $t_0$ separately. Rejection gives $\norm[p]{\Gh(x)}^p>(2/3)b^p$. Thus either test on acceptance bounds the original residual by $b+2d\Delta+\gamma d\le\eps$. Either test on rejection gives $\norm[p]{\Gh(x)}>\eps/3$. For $y\in\cN$ this implies $A=\norm[p]{y-x}\ge(\eps/3-2d\Delta)/2-d\delta\ge\eps/8$.
+
+Writing $V(z)=\sgn(z)\abs z^{p-1}$ coordinatewise, H\"older's inequality and $\norm[p]{F(x)-y}\le(1-\gamma)A+2d\delta$ give
+\[
+ \ip{\Gh(x)}{V(y-x)}
+ \ge(\gamma A-2d\delta)A^{p-1}-2d^2\Delta
+ \ge(63/64)\gamma A^p-2d^2\Delta\ge\mi .
+\]
+
+\pg{Local features and the inner game}
+Use rational scales $h_0=2^{-\lceil\DL(4p/\zeta)/\tau\rceil}$, $q=1+1/(4p)$, $k_0=\min\{k\ge0:q^k h_0\ge1\}$, $n_\zeta=\DL(4/\zeta)$ and $S=2(k_0+1)(n_\zeta+1)$. Thus $ph_0^\tau\le\zeta/4$.
+
+\sub{The simplex of Appendix B}
+For a rational interval $C=[a',b']$ put $\mu=(b'-a')/2$. Use the left end piece $[a',a'+\mu q^{-k_0}]$, the intervals $[a'+\mu q^{-k},a'+\mu q^{1-k}]$ for $1\le k\le k_0$, and their reflections on the right. At a shared point take the leftmost piece. On a piece $[c,c+h']$ use $\theta=(u-c)/h'$ and place
+\[
+ (1-\theta,\ \theta-\theta^2,\ldots,\theta^{n_\zeta-1}-\theta^{n_\zeta},\ \theta^{n_\zeta})
+\]
+in its block of $\Phi^\circ_C(u)$, zero elsewhere. Interpolate these vectors linearly at the $k_1+1$ sites $a'+i(b'-a')/k_1$, $k_1=\lceil(b'-a')/h_0\rceil$, to form $\Phi_C$. All entries are rational at rational inputs. Locate the adjacent sites by index bisection, without constructing the whole list.
+
+For the proof set $\Psi_C(v)=0$ on $C$. Otherwise on each block take the partial sums of $V(v-c)\binom{p-1}{i}\omega^i$ up to each index $0,\ldots,n_\zeta$, with $\omega=-h'/(v-c)$ on inner pieces and zero on end pieces. Since $\abs\omega\le1/(4p)$ and $\abs{\binom{p-1}i}\le p^i$, the nonconstant factors sum in absolute value to at most $1/3$. Every entry has sign $\sgn(v-u)$ and magnitude between $\frac23\dist(v,C)^{p-1}$ and $4/3$.
+
+Telescoping the simplex pairing gives the binomial expansion truncated at $n_\zeta$, with tail $\le2^{-n_\zeta}$. End pieces and interpolation each cost at most $ph_0^\tau$ by $\abs{V(s)-V(t)}\le p\abs{s-t}^\tau$ on each half of $[-1,1]$ (concavity or differentiation). Thus $\abs{\ip{\Phi_C(u)}{\Psi_C(v)}-V(v-u)}\le\zeta$ outside $C$.
+
+\sub{Inner response in dimension $\nf=dS$}
+For a box $I=\prod_j[a_j,b_j]$ and $\psi\in[-2,2]^{\nf}$ write $f_j(u)=\ip{\psi_j}{\Phi_{I_j}(u)}$. Choose $a_j$ if $f_j(a_j)\le0$, else $b_j$ if $f_j(b_j)\ge0$. Otherwise bisect the site indices to find consecutive values $L>0\ge R$ and interpolate with fraction $L/(L-R)$. This gives an exact rational zero, without assuming monotonicity.
+
+Query at $x$ and test page 2. On rejection put $\Gh_j^\perp=\min(\Gh_j,0)$ at $a_j$, $\max(\Gh_j,0)$ at $b_j$, and zero elsewhere. Write $\Gh^\parallel=\Gh-\Gh^\perp$. Return $U_x(\psi)=\sum_j\Gh_j^\parallel f_j(x_j)$, nonpositive by construction with gradient norm at most $d$. For the EAH law $\lambda_I$ set $c^{I,\pm}_j=\E_{\lambda_I}(\pm\Gh_j^\perp)_+$. Their sum is at most one and the outward coefficients vanish at $0,1$. If $y\in\cN$ misses $I$ on every axis, test at $\psi_j=\Psi_{I_j}(y_j)$ and subtract the parallel part from the Minty bound. Then
+\[
+ \ip{c^{I,+}}{V(y-b)}-\ip{c^{I,-}}{V(y-a)}
+ \ge \mi-(d+1)\zeta\ge3\mi/4.
+\]
+
+\pg{Continuous weights and exact partitions}
+\sub{MultiplicativeWeights}
+Use the following rational size parameters in Section 4.4 of the draft, with $M,t_0$ from page 2.
+\[
+ L=96d^3 S(1+M),\quad
+ \rho=2^{-\lceil\DL(192d^2L)/(p-1)\rceil},\quad
+ N=L/\rho,\quad \nC=4(1+M)/\rho .
+\]
+In particular $\rho\le1/2$ and $\rho^{p-1}\le1/(192d^2L)$. Start with $w_j\equiv1$ and repeat for at most $\tmax=64d\DL(1/\delta)+1$ rounds.
+\begin{enumerate}
+\item Construct the two partitions below. Use the current density throughout this round.
+\item Run the outer EAH game of page 5. Every response invokes the inner method once. Propagate an accepted point immediately.
+\item Otherwise extract the rewards on page 6 and use the exact update
+\[
+ w'_j(v)=\frac{(1+r_j(v)/2)w_j(v)}{1+\E_{w_j} r_j/2},\qquad v\in[0,1].
+\]
+\end{enumerate}
+
+\sub{Quantiles need no rounding}
+Store each positive rational step density by its ordered rational knots and its height on each open interval. Endpoints may be stored separately and have zero mass. If cumulative mass first reaches a rational target $s$ on a piece starting at $u$ with previous mass $A$ and height $w>0$, the quantile is exactly $u+(s-A)/w$. All integrals are sums of length times height.
+
+For the fine set $\cU_j$ take the quantiles $k/N$, $0\le k\le N$. Every adjacent interval has mass exactly $1/N$. Let $m_j$ be the exact median. Form $\cC_j$ from the quantiles $k\rho$ for $0\le k\le1/\rho$, the median, and the points
+\[
+ m_j\pm t_0(1+\rho)^k,\qquad k\ge0,
+\]
+that lie in $[0,1]$. Sort, remove duplicates and bisect the longest interval until there are exactly $\nC$ cells. There are initially at most $1/\rho+4+4M/\rho$ intervals by $\log(1+\rho)\ge\rho/2$. The target count suffices. Use closed intervals with disjoint interiors, assigning common endpoints to the left cell for feature lookup.
+
+\sub{Why the power substitute preserves the budget}
+For $C=C_j(u)$, let $r=\dist(C,m_j)$ and define
+\[
+ e_j(u;v)=(\Pw(\abs C)-\zeta)_+\ind\{v\in C\},\quad
+ \alpha_j(u)=\tfrac9{16}\Pw(r),\quad \bar e_j(u)=\E_{w_j}e_j(u;v).
+\]
+Every cell has mass at most $\rho$. Cells with $r<t_0$ have length at most $t_0$ and zero error. All others satisfy $\abs C\le\rho r$. In fact their inner and outer distances lie between successive geometric marks $u$ and $(1+\rho)u$, possibly clipped at the cube boundary. Hence $\abs C\le\rho u\le\rho r$. Thus
+\[
+ \bar e_j(u)\le\tfrac98\rho^p r^{p-1}
+ \le 2\rho^p\alpha_j(u)
+\]
+on those other cells. The last inequality also holds on zero-error cells. The factor $9/16$ keeps this bound and fits the sign margin on page 5. At integral $p$ use the original $\alpha_j(u)=r^{p-1}/2$ throughout, since $\Pw$ is exact.
+
+\pg{The outer game and Bang's sign flips}
+\sub{Exact rational hypothesis boxes}
+Let $\nlin=dS\nC$, $\nc=2d\nlin$. A parameter $\psi\in[-2,2]^{\nlin}$ gives $\Vh_j(u;\psi)=\ip{\Phi_C(u)}{\psi_{j,C}}$ on $C=C_j(u)$. The dual profile contains one copy $\psi^{(i,\sigma)}$ for each $(i,\sigma)\in[d]\times\{\pm1\}$. In its box $\cP^{(i,\sigma)}$, on axis $i$ and cells strictly opposite the specified side of $m_i$, require
+\[
+ \sigma\psi_{i,C}\ge \tfrac9{16}\Pw(\dist(C,m_i))\,\ind .
+\]
+For integral $p$ replace the right side by the original $\dist(C,m_i)^{p-1}\ind/2$. In general $(9/16)\Pw(r)\le(81/128)r^{p-1}\le(2/3)r^{p-1}$. Hence page 3 implies that $\boldsymbol\Psi(y)=(\Psi_C(y_j))_{j,C}$ belongs to this box whenever $\sgn_i(y_i)=\sigma$, taking sign $+1$ above $m_i$ and $-1$ otherwise. All sides have length at least one. The simplex property gives a readout of magnitude at least $\alpha_j(u)$ in at least one copy for each $j,u$. No endpoint or box constraint is numerically rounded. For fractional $p$ the rational threshold replaces the original real-valued one.
+
+\sub{Rational Bang procedure}
+At each of the $T=d(N-1)$ interior fine endpoints form its row $\xi$ of $\ell=2d$ profile readouts. Ignore zero rows. Use $v=\xi/\norm[\infty]\xi$ for a nonzero row, so $\norm[\infty]v=1$ and $\norm[2]v\ge1$. Initialize every sign $\chi$ to $+1$. Set
+\[
+ \omega=\tfrac32\ind+\frac1{2T}\sum\chi v .
+\]
+While any $\abs{\ip\omega v}\le1/(3T)$, flip the first such sign. Each entry of $\omega$ lies in $[1,2]$, and the change in its squared norm is
+\[
+ \frac{\norm[2]v^2}{T^2}-\frac{2\chi\ip\omega v}{T}\ge\frac1{3T^2}.
+\]
+After at most $9\ell T^2$ flips, normalize $\theta=\omega/\ip\omega{\ind}$. The mixture $\bar\psi$ with weights $\theta$ has $\abs{\Vh_j(u;\bar\psi)}\ge\kappa\alpha_j(u)$ at every interior endpoint, since $\abs{\ip\theta\xi}\ge\norm[\infty]\xi/(6\ell T)$ and $\kappa=1/(12dT)$. This change of normalization removes the square root and preserves the draft's constant.
+
+\sub{Good-enough response}
+For each $j$ take the first $b_j>0$ in $\cU_j$ with $\Vh_j(b_j;\bar\psi)\le0$ or $b_j=1$, and let $a_j$ be its predecessor. Run the inner game on $I=\prod_j[a_j,b_j]$. On failure write
+\[
+\begin{aligned}
+ D^I(\psi)&=\ip{c^{I,+}}{\Vh(b;\psi)}-\ip{c^{I,-}}{\Vh(a;\psi)},\\
+ E^I(y)&=\sum_j[c^{I,+}_je_j(b_j;y_j)+c^{I,-}_je_j(a_j;y_j)],\qquad
+ \bar E^I=\E_{y\sim\prod w_j}E^I(y).
+\end{aligned}
+\]
+Return the hypothesis minimizing $D^I(\psi^{(i,\sigma)})$ and its row $D^I(\psi^{(i,\sigma)})+8\bar E^I$. By page 4, $8\bar e_j\le16\rho^p\alpha_j\le\kappa\alpha_j$ since $T\le dL/\rho$. The endpoint signs and vanishing coefficients at $0,1$ imply $D^I(\bar\psi)+8\bar E^I\le0$. The minimum is no larger than this mixture. The row gradient has norm at most $d$.
+
+\pg{Extracting the rewards}
+Group the outer EAH law $\pi$ by hypothesis. For each group of strictly positive mass, condition exactly and compute the maximum conditional row over its hypothesis box. This is just a corner evaluation of an affine function. A positive coefficient selects the upper end of its interval, and every other coefficient selects the lower end.
+
+The dual domain is a product, so the weighted mean of these maxima equals the maximum of the overall expected payoff. Choose a minimizing group $(i,\sigma)$ and denote its conditional law by $\pi_\star$. Then
+\[
+ \max_{\psi\in\cP^{(i,\sigma)}}\E_{\pi_\star}D^I(\psi)
+ \le\zeta-8\E_{\pi_\star}\bar E^I .
+\]
+Even very small group masses are kept exactly. No lower bound on a positive probability is needed.
+
+\sub{The three terms of Section 4.4}
+Set $R_j=\bigcup_{I\in\supp\pi_\star}I_j$ and $\nu=\mi/2+8\E_{\pi_\star}\bar E^I$. Return
+\[
+ r_j(v)=\ind\{v\in R_j\}+\ind\{j=i,\ \sgn_i(v)\ne\sigma\}
+ +\frac{\E_{\pi_\star}[c^{I,+}_je_j(b_j;v)+c^{I,-}_je_j(a_j;v)]}{\nu}.
+\]
+All quantities used in the update are rational and $\nu>0$. Breakpoints come only from the supported intervals, the median and the coarse cells.
+
+\lead{Coverage.} A point $y\in\cN$ meeting a rewarded interval or the excluded half receives at least one. Otherwise it misses all boxes and $\boldsymbol\Psi(y)$ lies in the chosen hypothesis. For $u\in C=C_j(u)$ the error in the readout at this witness is at most $\zeta+e_j(u;y_j)$. This holds outside $C$ by page 3. Inside $C$ the witness is zero, and $\abs C^{p-1}\le\zeta+(\Pw(\abs C)-\zeta)_+$ by page 2, separating $\abs C<t_0$ from $\abs C\ge t_0$. Hence
+\[
+ D^I(\boldsymbol\Psi(y))+E^I(y)\ge3\mi/4-d\zeta\ge5\mi/8 .
+\]
+Averaging gives $\E_{\pi_\star}E^I(y)\ge5\mi/8-\zeta+8\E_{\pi_\star}\bar E^I\ge\nu$, which proves $\sum_j r_j(y_j)\ge1$.
+
+\lead{Cost.} The interval unions cost at most $d(\nc+2)/N\le1/8$ since $d\nc/N=1/12$ and $2d/N\le1/24$. The excluded half has mass exactly $1/2$. The last term costs $\E_{\pi_\star}\bar E^I/\nu\le1/8$. Thus $\sum_j\E_{w_j}r_j\le3/4$.
+
+\sub{Termination}
+The product of the pointwise update factors on $\cN$ is at least $1+\sum_j r_j(y_j)/2\ge3/2$ before normalization. The product of normalizers is at most $e^{3/8}$. Thus the log mass of $\cN$ increases by at least $\log(3/2)-3/8>1/64$. It starts at least $d\log\delta$ and never exceeds zero. An accepted point is returned within $\tmax$ rounds. Exponentials and logarithms in this argument are used only in the analysis.
+
+\pg{Operation count and scope of the EAH interface}
+Put $P=dp\Lambda/\tau$. We have $\log(1/\zeta)=O(p\Lambda)$, $M=O(p\Lambda/\tau)$ and $k_0=O(p\log(4p/\zeta)/\tau)$, using $\log q\ge1/(8p)$. Thus $S,L$ are polynomial in $P$, while $1/\rho,N,\nc\le P^{O(1/\tau)}$. All scalar sizes used for loop limits are found by multiplication, doubling and integer bisection. The optional map precision is $B=O(p\Lambda)$.
+
+\sub{Calls and tables}
+Use the page 1 interface in dimension $n$ with at most $M_e(n)=O(n^2\log(2n/\zeta))$ responses and a rational LP of size polynomial in $n,M_e(n)$ per invocation. One outer response makes one inner call, and one inner response makes one map evaluation. The totals are bounded by
+\[
+ \tmax\,M_e(\nc)M_e(\nf)\quad\text{evaluations},\qquad
+ \tmax(1+M_e(\nc))\quad\text{EAH calls}.
+\]
+After $t$ rounds each density has $O(1+t(\nC+\nc))$ pieces. Sorting the knots, integrating, solving affine rank equations and updating all heights take polynomially many operations in these counts. The function $\Pw$ needs $O(p+M)$ rational steps per argument. Each local zero uses $O(\log(2/h_0))$ vertex evaluations of cost $O(S)$. Bang's procedure needs $O(dTS+d^2T^3)$ operations with precomputed endpoint features. Forming and conditioning the remaining rows and rewards is polynomial in the dimensions and support sizes. All counts are $P^{O(1/\tau)}$.
+
+\sub{Why the interface is consistent with rational arithmetic}
+The following implementation check can be omitted when EAH is taken as a primitive. For the standard central cut, represent an ellipsoid by $c+A^{1/2}B_2$ and initialize $c=0,A=4nI$. Use the inward box normal at an infeasible center, or the response gradient otherwise. A zero gradient gives a pure answer. Keep the half $v^\top(b-c)\ge0$ through the current center. Normalize the normal $v$ in $\ell_\infty$, set $w=Av$, $t=v^\top Av$, and take
+\[
+ B_*=\frac{n^2}{n^2-1}\left(A-\frac{2ww^\top}{(n+1)t}\right),\quad
+ c'=c+u w/(n+1),\qquad A'=(1+\xi)^2B_*,\quad \xi=1/(64n^2).
+\]
+Choose rational $u>0$ with $\abs{u\sqrt t-1}\le n\xi$ by squared comparisons. The exact central enclosure uses $u=1/\sqrt t$ and shape $B_*$. In unit-ball coordinates its quadratic form on the retained half at axial coordinate $s\in[0,1]$ is at most $((n+1)s-1)^2/n^2+(1-1/n^2)(1-s^2)\le1$. Center displacement in the $B_*$ norm is $\abs{u\sqrt t-1}/n\le\xi$, paid by the inflation. The volume ratio is at most
+\[
+ (1+\xi)^n\frac n{n+1}\left(\frac{n^2}{n^2-1}\right)^{(n-1)/2}\le e^{-1/(4n)} .
+\]
+Since $A/4\preceq A'\preceq3A$, bracketing $u$ by doubling and bisection takes polynomially many operations. If all recorded responses exceeded $\zeta$ at one box point, a ball of radius $\zeta/(4n^{3/2})$ shifted inward would survive every cut, by the gradient bound. Volume excludes this after $M_e(n)=4n^2\DL(16n^2/\zeta)+1$ cuts. The dual of $\max\{s:b\in\cB,\ s\le U_i(b)\ \forall i\}$ then gives a rational basic mixture on at most $n+1$ responses, by LP duality and its $n+1$ equations. This internal tolerance never changes a query box or weight.
+\end{document}
